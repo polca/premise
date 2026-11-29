@@ -106,6 +106,18 @@ def test_power_plant_reference_capacity_from_product_name(name, expected):
         ),
         ("The plant class covers capacities from 100 MW to 500 MW.", None),
         ("The dust collector connects to a furnace with capacity between 500 and 1000 kW.", None),
+        (
+            "Based on reference plants of 100 MW and 500 MW with a share of 30 % and 70 %, respectively.",
+            380_000,
+        ),
+        (
+            "Reference plants of 500 MW and 100 MW have a share of 30 % and 70 %, respectively.",
+            220_000,
+        ),
+        (
+            "Reference plants of 100 MW and 500 MW have a share of 30 % and 70 %.",
+            None,
+        ),
     ],
 )
 def test_power_plant_reference_capacity_from_comment(comment, expected):
@@ -118,7 +130,7 @@ def test_power_plant_reference_capacity_uses_supplier_mix_for_market():
         "reference product": "sample power plant",
         "location": "GLO",
         "unit": "unit",
-        "comment": "A market mix of two plant sizes.",
+        "comment": "A market mix of 100 MW and 500 MW with shares of 30 % and 70 %, respectively.",
         "exchanges": [
             {"type": "production", "product": "sample power plant", "unit": "unit", "amount": 1.0},
             {"type": "technosphere", "name": "sample power plant construction, 100MW", "product": "sample power plant", "location": "GLO", "unit": "unit", "amount": 0.25},

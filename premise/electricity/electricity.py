@@ -64,6 +64,11 @@ PLANT_MIX_CAPACITY_PATTERN = re.compile(
     r"(?P<total>\d[\d,]*(?:\.\d+)?)\s*(?P<unit>MWel|MWe|MWp|MW)\b",
     re.I,
 )
+PLANT_MIX_SHARE_PATTERN = re.compile(
+    r"\bshare\s+of\s+(?P<first>\d+(?:\.\d+)?)\s*%\s*"
+    r"(?:and|,)\s*(?P<second>\d+(?:\.\d+)?)\s*%",
+    re.I,
+)
 PLANT_INFRASTRUCTURE_TERMS = (
     "plant",
     "factory",
@@ -158,6 +163,10 @@ def power_plant_reference_capacity_kw(
         if count > 0:
             return total_kw / count
 
+    weighted_mix_capacity = _weighted_capacity_from_mix_comment(comment)
+    if weighted_mix_capacity is not None:
+        return weighted_mix_capacity
+
     # A comment can support a direct capacity only when it states one distinct
     # rating. Multiple ratings require supplier-share information or review.
     return _single_capacity_value(
@@ -181,6 +190,31 @@ def _single_capacity_value(text: str, matches: list[re.Match]) -> float | None:
         value = float(match.group("value").replace(",", ""))
         capacities.add(value * (1000 if unit.startswith("mw") else 1))
     return capacities.pop() if len(capacities) == 1 else None
+
+
+def _weighted_capacity_from_mix_comment(comment: str) -> float | None:
+    """Calculate a mix capacity only from explicitly paired shares and ratings."""
+
+    shares = PLANT_MIX_SHARE_PATTERN.search(comment)
+    if shares is None or not re.search(r"\brespectively\b", comment[shares.end() :], re.I):
+        return None
+
+    capacities = []
+    for match in PLANT_CAPACITY_PATTERN.finditer(comment):
+        prefix = comment[: match.start()]
+        if re.search(r"(?:\d[\d,]*(?:\.\d+)?)\s*(?:-|–|—|to)\s*$", prefix, re.I):
+            return None
+        value = float(match.group("value").replace(",", ""))
+        unit = match.group("unit").lower()
+        capacities.append(value * (1000 if unit.startswith("mw") else 1))
+    capacities = list(dict.fromkeys(capacities))
+    if len(capacities) != 2:
+        return None
+
+    weights = [float(shares.group("first")), float(shares.group("second"))]
+    if not np.isclose(sum(weights), 100, atol=1e-6):
+        return None
+    return sum(capacity * weight for capacity, weight in zip(capacities, weights)) / 100
 
 
 def _reference_capacity_from_infrastructure_exchange(
@@ -225,13 +259,13 @@ def _reference_capacity_from_infrastructure_exchange(
         return None, None
     provider = providers[0]
 
-    comment_capacity = power_plant_reference_capacity_kw(
-        provider.get("name", ""), provider.get("comment", "")
-    )
-    if comment_capacity is not None:
-        return comment_capacity, "capacity stated or derived from provider comment"
-
-    if not str(provider.get("name", "")).lower().startswith("market for "):
+    is_market = str(provider.get("name", "")).lower().startswith("market for ")
+    if not is_market:
+        comment_capacity = power_plant_reference_capacity_kw(
+            provider.get("name", ""), provider.get("comment", "")
+        )
+        if comment_capacity is not None:
+            return comment_capacity, "capacity stated or derived from provider comment"
         return None, None
 
     output_amount = sum(
@@ -252,19 +286,29 @@ def _reference_capacity_from_infrastructure_exchange(
 
     weighted_capacity = 0.0
     supplied_amount = 0.0
+    all_suppliers_resolved = True
     for supplier in suppliers:
         supplier_capacity, _ = _reference_capacity_from_infrastructure_exchange(
             supplier, database, seen
         )
         amount = float(supplier.get("amount", 0))
         if supplier_capacity is None or amount < 0:
-            return None, None
+            all_suppliers_resolved = False
+            break
         weighted_capacity += amount * supplier_capacity
         supplied_amount += amount
 
-    if not np.isclose(supplied_amount, output_amount, rtol=1e-3, atol=1e-9):
-        return None, None
-    return weighted_capacity / output_amount, "supplier-share-weighted market capacity"
+    if all_suppliers_resolved and np.isclose(
+        supplied_amount, output_amount, rtol=1e-3, atol=1e-9
+    ):
+        return weighted_capacity / output_amount, "supplier-share-weighted market capacity"
+
+    comment_capacity = power_plant_reference_capacity_kw(
+        provider.get("name", ""), provider.get("comment", "")
+    )
+    if comment_capacity is not None:
+        return comment_capacity, "capacity stated or derived from provider comment"
+    return None, None
 
 
 def _iam_capacity_kw(value: float, unit: str) -> float | None:
