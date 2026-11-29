@@ -40,6 +40,10 @@ Biomass CHP:
     tiam-ucl: Secondary Energy|Electricity|Biomass CHP|w/o CCS
     witch: Secondary Energy|Electricity|Biomass|w/o CCS
   max_efficiency: 0.3
+  capacity_aliases:
+    remind: Cap|Electricity|Biomass|CHP
+  lifetime_aliases:
+    remind: Tech|Electricity|Biomass|Combined Heat and Power w/o CC|Lifetime
 Biomass CHP (existing):
   ecoinvent_aliases:
     fltr:
@@ -140,6 +144,10 @@ Biomass IGCC CCS:
     tiam-ucl: Secondary Energy|Electricity|Biomass gasification|w CCS
     witch: Secondary Energy|Electricity|Biomass|w/ CCS
   max_efficiency: 0.4
+  capacity_aliases:
+    remind: Cap|Electricity|Biomass|w/ CC
+  lifetime_aliases:
+    remind: Tech|Electricity|Biomass|Gasification Combined Cycle w/ CC|Lifetime
 Biomass MSW:
   ecoinvent_aliases:
     fltr:
@@ -269,6 +277,10 @@ Coal CHP:
     remind-eu: SE|Electricity|Coal|++|Combined Heat and Power w/o CC
     tiam-ucl: Secondary Energy|Electricity|CHP existing coal|w/o CCS
   max_efficiency: 0.45
+  capacity_aliases:
+    remind: Cap|Electricity|Coal|CHP
+  lifetime_aliases:
+    remind: Tech|Electricity|Coal|Combined Heat and Power w/o CC|Lifetime
 Coal CHP CCS:
   ecoinvent_aliases:
     fltr:
@@ -313,6 +325,10 @@ Coal IGCC:
     remind-eu: SE|Electricity|Coal|++|Gasification Combined Cycle w/o CC
     tiam-ucl: Secondary Energy|Electricity|Coal IGCC|w/o CCS
   max_efficiency: 0.55
+  capacity_aliases:
+    remind: Cap|Electricity|Coal|IGCC|+|w/o CC
+  lifetime_aliases:
+    remind: Tech|Electricity|Coal|Gasification Combined Cycle w/o CC|Lifetime
 Coal IGCC CCS:
   ecoinvent_aliases:
     fltr:
@@ -349,6 +365,10 @@ Coal IGCC CCS:
     witch: Secondary Energy|Electricity|Coal|w/ CCS|2
   max_efficiency: 0.45
 
+  capacity_aliases:
+    remind: Cap|Electricity|Coal|IGCC|+|w/ CC
+  lifetime_aliases:
+    remind: Tech|Electricity|Coal|Gasification Combined Cycle w/ CC|Lifetime
 Coal PC:
   ecoinvent_aliases:
     fltr:
@@ -550,6 +570,10 @@ Gas CC:
     remind-eu: SE|Electricity|Gas|++|Combined Cycle w/o CC
     tiam-ucl: Secondary Energy|Electricity|Gas CCGT|w/o CCS
   max_efficiency: 0.65
+  capacity_aliases:
+    remind: Cap|Electricity|Gas|CC|+|w/o CC
+  lifetime_aliases:
+    remind: Tech|Electricity|Gas|Combined Cycle w/o CC|Lifetime
 Gas CC CCS:
   ecoinvent_aliases:
     fltr:
@@ -587,6 +611,10 @@ Gas CC CCS:
     tiam-ucl: Secondary Energy|Electricity|Gas CCGT|w CCS
     witch: Secondary Energy|Electricity|Gas|w/ CCS|1
   max_efficiency: 0.55
+  capacity_aliases:
+    remind: Cap|Electricity|Gas|CC|+|w/ CC
+  lifetime_aliases:
+    remind: Tech|Electricity|Gas|Combined Cycle w/ CC|Lifetime
 Gas CHP:
   ecoinvent_aliases:
     fltr:
@@ -621,6 +649,10 @@ Gas CHP:
     remind-eu: SE|Electricity|Gas|++|Combined Heat and Power w/o CC
     tiam-ucl: Secondary Energy|Electricity|Gas CHP|w/o CCS
   max_efficiency: 0.6
+  capacity_aliases:
+    remind: Cap|Electricity|Gas|CHP
+  lifetime_aliases:
+    remind: Tech|Electricity|Gas|Combined Heat and Power w/o CC|Lifetime
 Gas CHP CCS:
   ecoinvent_aliases:
     fltr:
@@ -703,6 +735,10 @@ Gas OC:
     tiam-ucl: Secondary Energy|Electricity|Existing gas generation|w/o CCS
     witch: Secondary Energy|Electricity|Gas|w/o CCS|1
   max_efficiency: 0.5
+  capacity_aliases:
+    remind: Cap|Electricity|Gas|GT
+  lifetime_aliases:
+    remind: Tech|Electricity|Gas|Gas Turbine|Lifetime
 Gas ST:
   ecoinvent_aliases:
     fltr:
@@ -740,6 +776,10 @@ Gas ST:
     new efficiency: 0.35
     new name: electricity production, natural gas, subcritical, steam cycle
     reference product: electricity, high voltage
+  capacity_aliases:
+    remind: Cap|Electricity|Gas|GT
+  lifetime_aliases:
+    remind: Tech|Electricity|Gas|Gas Turbine|Lifetime
 Geothermal:
   ecoinvent_aliases:
     fltr:
@@ -751,6 +791,10 @@ Geothermal:
     remind: SE|Electricity|+|Geothermal
     remind-eu: SE|Electricity|+|Geothermal
     tiam-ucl: Secondary Energy|Electricity|Geothermal
+  capacity_aliases:
+    remind: Cap|Electricity|+|Geothermal
+  lifetime_aliases:
+    remind: Tech|Electricity|Geothermal|Lifetime
 Hydro:
   ecoinvent_aliases:
     fltr:
@@ -768,6 +812,10 @@ Hydro:
     remind-eu: SE|Electricity|+|Hydro
     tiam-ucl: Secondary Energy|Electricity|Impoundment hydro
     witch: Secondary Energy|Electricity|Hydro|1
+  capacity_aliases:
+    remind: Cap|Electricity|+|Hydro
+  lifetime_aliases:
+    remind: Tech|Electricity|Hydro|Lifetime
 Hydro, run-of-river:
   ecoinvent_aliases:
     fltr:
@@ -805,6 +853,10 @@ Nuclear:
     remind-eu: SE|Electricity|+|Nuclear
     tiam-ucl: Secondary Energy|Electricity|Nuclear
     witch: Secondary Energy|Electricity|Nuclear|1
+  capacity_aliases:
+    remind: Cap|Electricity|+|Nuclear
+  lifetime_aliases:
+    remind: Tech|Electricity|Nuclear|Lifetime
 Nuclear_EPR:
   ecoinvent_aliases:
     fltr:
@@ -936,6 +988,10 @@ Oil ST:
     tiam-ucl: Secondary Energy|Electricity|Existing oil electric generation|w/o CCS
     witch: Secondary Energy|Electricity|Oil|w/o CCS|1
   max_efficiency: 0.5
+  capacity_aliases:
+    remind: Cap|Electricity|Oil|w/o CC
+  lifetime_aliases:
+    remind: Tech|Electricity|Oil|DOT|Lifetime
 Solar CSP:
   ecoinvent_aliases:
     fltr:
@@ -949,6 +1005,10 @@ Solar CSP:
     remind-eu: SE|Electricity|Solar|+|CSP
     tiam-ucl: Secondary Energy|Electricity|Concentrated Solar CSP centralised
     witch: Secondary Energy|Electricity|Solar|CSP
+  capacity_aliases:
+    remind: Cap|Electricity|Solar|+|CSP
+  lifetime_aliases:
+    remind: Tech|Electricity|Solar|CSP|Lifetime
 Solar CSP autonomous:
   ecoinvent_aliases:
     fltr:
@@ -968,6 +1028,10 @@ Solar PV Centralized:
     remind-eu: SE|Electricity|Solar|+|PV
     tiam-ucl: Secondary Energy|Electricity|Concentrated Solar PV centralised
     witch: Secondary Energy|Electricity|Solar|PV
+  capacity_aliases:
+    remind: Cap|Electricity|Solar|+|PV
+  lifetime_aliases:
+    remind: Tech|Electricity|Solar|PV|Lifetime
 Solar PV Residential:
   ecoinvent_aliases:
     fltr:
@@ -992,6 +1056,10 @@ Storage, Hydrogen:
   iam_aliases:
     remind: SE|Electricity|+|Hydrogen
     remind-eu: SE|Electricity|+|Hydrogen
+  capacity_aliases:
+    remind: Cap|Electricity|+|Hydrogen
+  lifetime_aliases:
+    remind: Tech|Electricity|Hydrogen|Lifetime
 Wave:
   ecoinvent_aliases:
     fltr:
@@ -1014,6 +1082,10 @@ Wind Offshore:
     remind-eu: SE|Electricity|Wind|+|Offshore
     tiam-ucl: Secondary Energy|Electricity|Offshore wind centralised
     witch: Secondary Energy|Electricity|Wind|Offshore
+  capacity_aliases:
+    remind: Cap|Electricity|Wind|+|Offshore
+  lifetime_aliases:
+    remind: Tech|Electricity|Wind|Offshore|Lifetime
 Wind Onshore:
   ecoinvent_aliases:
     fltr:
@@ -1032,3 +1104,7 @@ Wind Onshore:
     remind-eu: SE|Electricity|Wind|+|Onshore
     tiam-ucl: Secondary Energy|Electricity|Onshore wind centralised
     witch: Secondary Energy|Electricity|Wind|Onshore
+  capacity_aliases:
+    remind: Cap|Electricity|Wind|+|Onshore
+  lifetime_aliases:
+    remind: Tech|Electricity|Wind|Onshore|Lifetime
