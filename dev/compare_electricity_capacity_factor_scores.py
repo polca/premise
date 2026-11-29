@@ -15,6 +15,7 @@ import hashlib
 import json
 import statistics
 import sys
+from collections import defaultdict
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -113,6 +114,36 @@ def score_database(database_name: str) -> dict[tuple[str, ...], dict]:
     return results
 
 
+def infrastructure_exchange_amounts(database_name: str) -> dict[tuple, dict[tuple, float]]:
+    """Return unit-based technosphere inputs for matched electricity outputs."""
+    result = {}
+    for activity in bd.Database(database_name):
+        if not is_electricity_production(activity):
+            continue
+        exchanges = defaultdict(float)
+        for exchange in activity.exchanges():
+            if exchange.get("type") != "technosphere" or exchange.get("unit") != "unit":
+                continue
+            provider = exchange.input
+            key = (str(provider.get("name", "")), str(provider.get("location", "")))
+            exchanges[key] += float(exchange.get("amount", 0))
+        result[activity_identity(activity)] = dict(exchanges)
+    return result
+
+
+def compare_infrastructure_exchange_amounts(before: dict, after: dict) -> tuple[int, int]:
+    changed_activities = 0
+    changed_exchanges = 0
+    for activity in before.keys() & after.keys():
+        exchanges_changed = False
+        for provider in before[activity].keys() | after[activity].keys():
+            if before[activity].get(provider) != after[activity].get(provider):
+                changed_exchanges += 1
+                exchanges_changed = True
+        changed_activities += int(exchanges_changed)
+    return changed_activities, changed_exchanges
+
+
 def run_variant(
     *,
     enabled: bool,
@@ -202,6 +233,12 @@ def main() -> int:
         scenario_csv_dir=args.scenario_dir,
         source_version=args.source_version,
     )
+    infrastructure_changed_activities, infrastructure_changed_exchanges = (
+        compare_infrastructure_exchange_amounts(
+            infrastructure_exchange_amounts(before_name),
+            infrastructure_exchange_amounts(after_name),
+        )
+    )
 
     all_ids = sorted(set(before) | set(after))
     rows = []
@@ -266,6 +303,15 @@ def main() -> int:
             "matched": len(matched),
             "unmatched": len(rows) - len(matched),
         },
+        "changed_infrastructure_inputs": {
+            "activities": infrastructure_changed_activities,
+            "exchange_provider_edges": infrastructure_changed_exchanges,
+        },
+        "score_change_counts": {
+            "decreased": sum(row["absolute_change"] < 0 for row in matched),
+            "increased": sum(row["absolute_change"] > 0 for row in matched),
+            "unchanged": sum(row["absolute_change"] == 0 for row in matched),
+        },
         "delta_percent_summary": {
             "mean": statistics.mean(deltas) if deltas else None,
             "median": statistics.median(deltas) if deltas else None,
@@ -284,6 +330,10 @@ def main() -> int:
     print(json.dumps(summary["activity_counts"], indent=2), flush=True)
     print(f"Wrote {comparison_path}", flush=True)
     print(f"Wrote {args.output_dir / 'summary.json'}", flush=True)
+    for database_name in (before_name, after_name):
+        if database_name in bd.databases:
+            del bd.databases[database_name]
+            print(f"Removed temporary Brightway database {database_name}", flush=True)
     return 0
 
 
