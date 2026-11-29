@@ -99,6 +99,10 @@ def test_power_plant_reference_capacity_from_product_name(name, expected):
 @pytest.mark.parametrize(
     "comment,expected",
     [
+        (
+            "The sample includes Donaukraftwerk Greifenstein (Brux 1983; max. Leistung 237 MW).",
+            237_000,
+        ),
         ("This gas power plant has a net capacity of 250 MWe.", 250_000),
         (
             "A representative sample of 42 run-of-river power plants combine for 13,787 MW.",
@@ -126,6 +130,16 @@ def test_power_plant_reference_capacity_from_product_name(name, expected):
 )
 def test_power_plant_reference_capacity_from_comment(comment, expected):
     assert power_plant_reference_capacity_kw("generic power plant", comment) == expected
+
+
+def test_run_of_river_uses_greifenstein_reference_capacity():
+    comment = (
+        "The sample includes Donaukraftwerk Greifenstein "
+        "(Brux 1983; max. Leistung 237 MW)."
+    )
+    assert power_plant_reference_capacity_kw(
+        "market for hydropower plant, run-of-river", comment
+    ) == 237_000
 
 
 def test_power_plant_reference_capacity_uses_supplier_mix_for_market():

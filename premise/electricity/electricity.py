@@ -157,6 +157,16 @@ def power_plant_reference_capacity_kw(
         return capacity
 
     comment = comment or ""
+    # The ecoinvent run-of-river inventory is based on a representative sample
+    # that includes Greifenstein (237 MW). Use that cited reference plant as
+    # the representative unit capacity for this infrastructure class.
+    if (
+        "run-of-river" in (name or "").lower()
+        and re.search(r"Donaukraftwerk\s+Greifenstein", comment, re.I)
+        and re.search(r"max\.?\s*(?:Leistung|capacity)\s*237\s*MW", comment, re.I)
+    ):
+        return 237_000
+
     plant_mix = PLANT_MIX_CAPACITY_PATTERN.search(comment)
     if plant_mix:
         count = float(plant_mix.group("count").replace(",", ""))
