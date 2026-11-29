@@ -59,8 +59,9 @@ PLANT_CAPACITY_PATTERN = re.compile(
 )
 WIND_TURBINE_1_3_MW_PATTERN = re.compile(r"\b1\s*[-–—]\s*3\s*MW\b", re.I)
 PLANT_MIX_CAPACITY_PATTERN = re.compile(
-    r"(?P<count>\d[\d,]*)\s+(?:run.of.river\s+)?(?:power\s+)?plants?"
-    r".{0,200}?(?:combine(?:d)?\s+for|with\s+a\s+total\s+capacity\s+of)\s*"
+    r"(?P<count>\d[\d,]*)\s+(?:(?:run.of.river|reservoir|hydro|hydropower|power)\s+){0,3}plants?"
+    r".{0,250}?(?:combine(?:d)?\s+for|with\s+a\s+total\s+capacity\s+of|"
+    r"with\s+an?\s+installed\s+capacity\s+of|and\s+an?\s+installed\s+capacity\s+of)\s*"
     r"(?P<total>\d[\d,]*(?:\.\d+)?)\s*(?P<unit>MWel|MWe|MWp|MW)\b",
     re.I,
 )

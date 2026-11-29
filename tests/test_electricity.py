@@ -104,6 +104,10 @@ def test_power_plant_reference_capacity_from_product_name(name, expected):
             "A representative sample of 42 run-of-river power plants combine for 13,787 MW.",
             pytest.approx(13_787_000 / 42),
         ),
+        (
+            "A sample of 52 reservoir power plants has an annual gross production output of 17.8 TWh and an installed capacity of 9,130 MW.",
+            pytest.approx(9_130_000 / 52),
+        ),
         ("The plant class covers capacities from 100 MW to 500 MW.", None),
         ("The dust collector connects to a furnace with capacity between 500 and 1000 kW.", None),
         (
