@@ -20,6 +20,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
+# Executing this script by path puts ``dev/`` first on sys.path. Force imports
+# from this checkout so the run actually tests the committed Premise revision,
+# not a separately installed package in the environment.
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPOSITORY_ROOT))
+
 import bw2data as bd
 import bw2calc as bc
 import numpy as np
@@ -239,6 +245,7 @@ def main() -> int:
     summary = {
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "premise_version": premise.__version__,
+        "premise_source_file": str(Path(premise.__file__).resolve()),
         "premise_git_commit": __import__("subprocess").check_output(
             ["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parents[1], text=True
         ).strip(),
