@@ -627,9 +627,13 @@ def _update_electricity(
     else:
         print("No electricity efficiencies found in IAM data. Skipping.")
 
+    electricity.relink_datasets()
+
+    # Scale plant construction after relinking. Indexed inventories cache
+    # exchange amounts for relinking, so adjusting them before this pass can
+    # cause the cached pre-adjustment amount to be written back.
     electricity.update_power_plant_infrastructure()
 
-    electricity.relink_datasets()
     replace_scenario_inventory(scenario, electricity.database)
     scenario["index"] = electricity.index
     scenario["cache"] = electricity.cache
