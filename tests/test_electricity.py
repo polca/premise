@@ -251,6 +251,71 @@ def test_remind_power_plant_infrastructure_uses_lifetime_generation():
     assert logs == [{"dataset": dataset, "status": "updated"}]
 
 
+def test_remind_coal_pc_capacity_subtracts_igg_and_chp():
+    technology = "Coal PC"
+
+    def iam_data(variables, values, unit):
+        return xr.DataArray(
+            np.asarray(values, dtype=float).reshape(1, len(variables), 1),
+            dims=("region", "variables", "year"),
+            coords={"region": ["World"], "variables": variables, "year": [2050]},
+            attrs={"unit": dict.fromkeys(variables, unit)},
+        )
+
+    dataset = {
+        "name": "electricity production, hard coal",
+        "reference product": "electricity, high voltage",
+        "location": "GLO",
+        "unit": "kilowatt hour",
+        "exchanges": [
+            {
+                "name": "electricity production, hard coal",
+                "product": "electricity, high voltage",
+                "unit": "kilowatt hour",
+                "amount": 1.0,
+                "type": "production",
+            },
+            {
+                "name": "market for gas power plant, 100MW electrical",
+                "product": "gas power plant, 100MW electrical",
+                "unit": "unit",
+                "amount": 1e-11,
+                "type": "technosphere",
+            },
+        ],
+    }
+    electricity = Electricity.__new__(Electricity)
+    electricity.model = "remind"
+    electricity.year = 2050
+    electricity.iam_data = SimpleNamespace(
+        electricity_generation=iam_data([technology], [1.5768], "EJ/yr"),
+        electricity_capacity=iam_data(
+            ["Coal PC", "Coal IGCC", "Coal CHP"], [200, 50, 10], "GW"
+        ),
+        electricity_technology_lifetimes=iam_data([technology], [40], "years"),
+    )
+    electricity.geo = SimpleNamespace(
+        ecoinvent_to_iam_location=lambda location: "World"
+    )
+    electricity.database = []
+    electricity.powerplant_map = {technology: [dataset]}
+    electricity.write_log = lambda **kwargs: None
+
+    electricity.update_power_plant_infrastructure()
+
+    generation_kwh = 1.5768e18 / 3.6e6
+    load_factor = generation_kwh / (140e6 * 8760)
+    assert dataset["exchanges"][1]["amount"] == pytest.approx(
+        1 / (100_000 * load_factor * 8760 * 40)
+    )
+    assert dataset["log parameters"]["calculated electricity load factor"] == pytest.approx(
+        load_factor
+    )
+    assert dataset["log parameters"][
+        "REMIND electricity capacity subtracted technologies"
+    ] == ["Coal IGCC", "Coal CHP"]
+
+
 def test_biomass_chp_scales_components_on_orc_electrical_capacity():
     technology = "Biomass CHP"
 

@@ -407,6 +407,14 @@ Coal PC:
     tiam-ucl: Secondary Energy|Electricity|Existing coal generation|w/o CCS
     witch: Secondary Energy|Electricity|Coal|w/o CCS|1
   max_efficiency: 0.4
+  capacity_aliases:
+    remind: Cap|Electricity|Coal|+|w/o CC
+  capacity_subtract_technologies:
+    remind:
+    - Coal IGCC
+    - Coal CHP
+  lifetime_aliases:
+    remind: Tech|Electricity|Coal|Pulverised Coal w/o CC|Lifetime
 
 Coal PC CCS:
   ecoinvent_aliases:

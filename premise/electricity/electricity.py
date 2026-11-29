@@ -2199,14 +2199,15 @@ class Electricity(BaseTransformation):
             capacity_variable = mapping.get("capacity_aliases", {}).get(self.model)
             lifetime_variable = mapping.get("lifetime_aliases", {}).get(self.model)
 
-            def select_mapped_value(data, alias_key):
-                alias = mappings.get(technology, {}).get(alias_key, {}).get(self.model)
-                candidates = [technology]
+            def select_mapped_value(data, alias_key, mapped_technology=None):
+                mapped_technology = mapped_technology or technology
+                alias = mappings.get(mapped_technology, {}).get(alias_key, {}).get(self.model)
+                candidates = [mapped_technology]
                 if alias:
                     candidates.extend(
                         candidate
                         for candidate, candidate_mapping in mappings.items()
-                        if candidate != technology
+                        if candidate != mapped_technology
                         and candidate_mapping.get(alias_key, {}).get(self.model) == alias
                     )
                 for candidate in candidates:
@@ -2302,6 +2303,28 @@ class Electricity(BaseTransformation):
                 iam_region = self.geo.ecoinvent_to_iam_location(dataset["location"])
                 generation = select_mapped_value(generation_data, "iam_aliases")
                 capacity = select_mapped_value(capacity_data, "capacity_aliases")
+                capacity_subtract_technologies = mapping.get(
+                    "capacity_subtract_technologies", {}
+                ).get(self.model, [])
+                if capacity is not None and capacity_subtract_technologies:
+                    capacity_value, capacity_unit = capacity
+                    for subtract_technology in capacity_subtract_technologies:
+                        subtract_capacity = select_mapped_value(
+                            capacity_data,
+                            "capacity_aliases",
+                            mapped_technology=subtract_technology,
+                        )
+                        if (
+                            subtract_capacity is None
+                            or subtract_capacity[1] != capacity_unit
+                        ):
+                            capacity = None
+                            break
+                        capacity_value -= subtract_capacity[0]
+                    else:
+                        capacity = (capacity_value, capacity_unit)
+                        if not np.isfinite(capacity_value) or capacity_value <= 0:
+                            capacity = None
                 lifetime = select_mapped_value(lifetime_data, "lifetime_aliases")
                 if generation is None or capacity is None or lifetime is None:
                     logger.warning(
@@ -2472,6 +2495,7 @@ class Electricity(BaseTransformation):
                         "REMIND electricity plant lifetime": float(lifetime_years),
                         "REMIND electricity plant lifetime unit": "years",
                         "REMIND electricity capacity variable": capacity_variable,
+                        "REMIND electricity capacity subtracted technologies": capacity_subtract_technologies,
                         "REMIND electricity generation variable": mapping[
                             "iam_aliases"
                         ][self.model],
