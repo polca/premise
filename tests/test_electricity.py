@@ -142,6 +142,18 @@ def test_run_of_river_uses_greifenstein_reference_capacity():
     ) == 237_000
 
 
+def test_run_of_river_row_copy_uses_greifenstein_reference_capacity():
+    comment = (
+        "Only a representative sample of 5 run-of-river power plants in "
+        "Switzerland and Austria is used for calculating the inputs. "
+        "The data have been directly applied to preliminary describe "
+        "plant-mixes in other countries."
+    )
+    assert power_plant_reference_capacity_kw(
+        "hydropower plant construction, run-of-river", comment
+    ) == 237_000
+
+
 def test_power_plant_reference_capacity_uses_supplier_mix_for_market():
     market = {
         "name": "market for sample power plant",

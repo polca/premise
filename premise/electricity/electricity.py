@@ -166,6 +166,19 @@ def power_plant_reference_capacity_kw(
         and re.search(r"max\.?\s*(?:Leistung|capacity)\s*237\s*MW", comment, re.I)
     ):
         return 237_000
+    if (
+        "run-of-river" in (name or "").lower()
+        and re.search(
+            r"representative sample of \d+ run-of-river power plants in "
+            r"Switzerland and Austria",
+            comment,
+            re.I,
+        )
+        and re.search(r"directly applied to .* plant-mixes in other countries", comment, re.I)
+    ):
+        # ecoinvent's RoW provider explicitly reuses the Swiss/Austrian sample;
+        # use the same user-approved 237 MW reference capacity for that copy.
+        return 237_000
 
     plant_mix = PLANT_MIX_CAPACITY_PATTERN.search(comment)
     if plant_mix:
