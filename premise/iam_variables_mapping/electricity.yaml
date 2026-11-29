@@ -115,6 +115,13 @@ Biomass IGCC:
     remind-eu: SE|Electricity|Biomass|++|Gasification Combined Cycle w/o CC
     tiam-ucl: Secondary Energy|Electricity|Biomass gasification|w/o CCS
   max_efficiency: 0.45
+  capacity_aliases:
+    remind: Cap|Electricity|Biomass|w/o CC
+  capacity_subtract_technologies:
+    remind:
+    - Biomass CHP
+  lifetime_aliases:
+    remind: Tech|Electricity|Biomass|Gasification Combined Cycle w/o CC|Lifetime
 
 Biomass IGCC CCS:
   ecoinvent_aliases:
