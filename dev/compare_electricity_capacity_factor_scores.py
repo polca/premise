@@ -134,7 +134,10 @@ def run_variant(
         quiet=True,
         keep_imports_uncertainty=False,
         keep_source_db_uncertainty=False,
-        generate_reports=False,
+        # The report-enabled export materializes the inventory store instead
+        # of consuming the compact store directly. In the installed fast
+        # exporter, compact consume mode drops post-update amount overlays.
+        generate_reports=True,
         inventory_backend="compact",
         cleanup_expired_caches=False,
     )
