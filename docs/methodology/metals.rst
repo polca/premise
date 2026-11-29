@@ -296,10 +296,12 @@ For certain markets where data was available, *premise* incorporates projections
 from `BNEF <https://about.bnef.com/>`_ regarding the development of future mining and refining projects to
 forecast the market shares' evolution up to 2030.
 
-Replacement markets are built only within the years declared in this inventory source
-(currently 2020–2030). Interpolation uses the actual year labels. Outside that
-range, source markets are preserved instead of carrying the 2030 shares
-forward implicitly. Zero-share routes do not require a production provider.
+Replacement markets use the years declared in this inventory source (currently
+2020–2030). Interpolation uses the actual year labels, and years after the last
+observation hold the final shares (currently the 2030 shares). Years before the
+first observation preserve source markets. A replacement is also skipped when
+any positive primary route lacks a supplier or transport coverage. Zero-share
+routes do not require a production provider.
 
 The global supply markets for mined and refined metals use the configured
 mining and refining production-share series. The linked CLIC records below
@@ -330,15 +332,19 @@ The scenario mapping at ``mapping["metals"]["methodology"]`` records these
 limitations and decision counts. ``material decisions``, ``market diagnostics``
 and ``resource diagnostics`` give activity-level evidence. Passing numerical
 validation does not mean that all configured markets or materials were updated.
-For example, a 2050 build now preserves all markets whose share data end in 2030.
+For example, a 2050 build uses the final available mining shares for markets
+whose series end in 2030, unless a supplier or transport coverage gap preserves
+the source market. Material-intensity overlays have their own year-support rules.
 
-Market-preservation warnings for unsupported years are grouped by requested year
-and source-year range. Each summary gives the number of preserved products;
+Market-preservation warnings for years before mining-share support are grouped by
+requested year and source-year range. Years after the final share observation use
+the final mining shares and do not produce an unsupported-year warning. Each
+summary gives the number of preserved products;
 its ``actual.market_decisions`` field in the validation certificate retains every
 original product-level diagnostic. The rule's checked-object count remains the
 number of affected markets. Other preservation reasons remain separate
-diagnostics. This grouping changes reporting; the missing future mining-share
-data and source-preservation policy remain explicit.
+diagnostics. This grouping changes reporting; pre-support source preservation and
+other source-market preservation reasons remain explicit.
 
 Removing the remaining methodological barriers requires independently sourced
 inputs: component bills of materials; grades and recovery yields with consistent

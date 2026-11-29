@@ -1271,7 +1271,7 @@ def correct_metal_resource_exchanges(
 
 
 def mining_shares_for_year(df: pd.DataFrame, year: int) -> pd.Series | None:
-    """Select/interpolate declared shares, without inventing endpoint forecasts."""
+    """Select/interpolate shares, holding the final value beyond their support."""
     columns = {int(str(c)): c for c in df.columns if str(c).isdigit()}
     if not columns:
         raise MetalsConfigError("Mining shares have no observation-year columns.")
@@ -1281,10 +1281,12 @@ def mining_shares_for_year(df: pd.DataFrame, year: int) -> pd.Series | None:
         raise MetalsConfigError(
             "Invalid mining shares: must be finite and nonnegative."
         )
-    if not years[0] <= year <= years[-1]:
+    if year < years[0]:
         return None
     if year in columns:
         return values[columns[year]]
+    if year > years[-1]:
+        return values[columns[years[-1]]]
     lower = max(y for y in years if y < year)
     upper = min(y for y in years if y > year)
     weight = (year - lower) / (upper - lower)
@@ -3355,7 +3357,10 @@ class Metals(BaseTransformation):
         return {
             "system model": self.system_model,
             "requested year": self.year,
-            "unsupported years": "preserve source; no extrapolation or endpoint hold",
+            "unsupported years": (
+                "preserve source before first observation; hold final market shares "
+                "after last observation"
+            ),
             "consequential supply": "preserve source marginal markets and substitution resource flows",
             "attributional resource correction": "declared attribution convention; not a physical recovery model",
             "recycling": "source-market shares; no dynamic scrap-stock model",

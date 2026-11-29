@@ -10,7 +10,7 @@ from premise.validation.validation_framework import ValidationReport
 YEAR_RULE = "LEGACY.METAL_MARKET_PRESERVED_YEAR_OUTSIDE_SUPPORT"
 
 
-def year_decision(metal, requested=2050, first=2020, last=2030):
+def year_decision(metal, requested=2019, first=2020, last=2030):
     return {
         "reason": "market_preserved_year_outside_support",
         "metal": metal,
@@ -22,7 +22,7 @@ def year_decision(metal, requested=2050, first=2020, last=2030):
 
 def validator_for(decisions):
     validator = MetalsValidation(
-        "image", "path", 2050, ["WEU"], [], SimpleNamespace(), "cutoff", "3.12"
+        "image", "path", 2019, ["WEU"], [], SimpleNamespace(), "cutoff", "3.12"
     )
     validator.metals_list = []
     validator.market_diagnostics = decisions
@@ -42,14 +42,14 @@ def test_shared_market_year_gap_keeps_all_decisions_in_serialized_certificate():
     issue = restored.warnings[0]
     assert issue.rule_id == YEAR_RULE
     assert issue.checked_object_count == 103
-    assert issue.expected == {"requested_year_within": (2020, 2030)}
-    assert issue.actual["requested_year"] == 2050
+    assert issue.expected == {"requested_year_at_least": 2020}
+    assert issue.actual["requested_year"] == 2019
     assert issue.actual["first_year"] == 2020
     assert issue.actual["last_year"] == 2030
     assert issue.actual["preserved_market_count"] == 103
     assert [dict(d) for d in issue.actual["market_decisions"]] == before
     assert "Preserved 103 metal markets" in issue.message
-    assert "2050" in issue.message and "2020–2030" in issue.message
+    assert "2019" in issue.message and "2020" in issue.message
     (result,) = restored.get_phase("sector:metals").rule_results
     assert result.checked_object_count == 103
     assert result.actual == {"issue_count": 1}
@@ -62,7 +62,7 @@ def test_distinct_requested_years_and_source_ranges_remain_separate_warnings():
         year_decision("copper"),
         year_decision("zinc"),
         year_decision("lead", last=2025),
-        year_decision("nickel", requested=2060),
+        year_decision("nickel", requested=2018),
     ]
     validator = validator_for(decisions)
 
@@ -76,9 +76,9 @@ def test_distinct_requested_years_and_source_ranges_remain_separate_warnings():
         for i in report.warnings
     }
     assert groups == {
-        (2050, 2020, 2030): {"copper", "zinc"},
-        (2050, 2020, 2025): {"lead"},
-        (2060, 2020, 2030): {"nickel"},
+        (2019, 2020, 2030): {"copper", "zinc"},
+        (2019, 2020, 2025): {"lead"},
+        (2018, 2020, 2030): {"nickel"},
     }
     (result,) = report.get_phase("sector:metals").rule_results
     assert result.checked_object_count == 4

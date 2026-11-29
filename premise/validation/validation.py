@@ -4943,11 +4943,12 @@ class MetalsValidation(BaseDatasetValidator):
                 {"name": "metals markets"},
                 "metal market_preserved_year_outside_support",
                 f"Preserved {len(diagnostics)} metal markets: requested year "
-                f"{requested} is outside mining-share support {first}–{last}. "
-                "Source markets retained without endpoint hold or extrapolation. "
+                f"{requested} is before mining-share support beginning in {first}. "
+                f"After the final observation in {last}, mining shares hold at their "
+                "last values. Source markets are retained before the first observation. "
                 "See this issue's actual.market_decisions for all affected products.",
                 checked_object_count=len(diagnostics),
-                expected={"requested_year_within": [first, last]},
+                expected={"requested_year_at_least": first},
                 actual={
                     "requested_year": requested,
                     "first_year": first,

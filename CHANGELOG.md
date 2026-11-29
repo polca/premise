@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- Hold the final declared mining and refining market shares after the last
+  observation year when creating future World markets; years before the first
+  observation still preserve source markets.
+
 ## [2.7.0] - 2026-11-17
 
 This release makes CLIC the standard supplemental inventory pipeline, adds an

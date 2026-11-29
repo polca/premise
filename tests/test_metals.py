@@ -2485,7 +2485,7 @@ def test_transport_sums_all_modes_and_routes_with_one_primary_weight():
 
 def test_mining_shares_keep_small_producers_and_sum_duplicate_country_routes():
     metals = object.__new__(Metals)
-    metals.year = 2030
+    metals.year = 2050
     df = pd.DataFrame(
         {
             "Country": ["Chile", "Chile", "Peru"],
@@ -2496,6 +2496,55 @@ def test_mining_shares_keep_small_producers_and_sum_duplicate_country_routes():
     shares = metals.get_shares(df, {"Chile": "CL", "Peru": "PE"}, "mine", "copper")
     assert shares[("mine", "copper", "PE")] == pytest.approx(0.005)
     assert shares[("mine", "copper", "CL")] == pytest.approx(0.995)
+
+
+def test_create_market_holds_last_mining_shares_after_support():
+    metals = object.__new__(Metals)
+    metals.system_model = "cutoff"
+    metals.year = 2050
+    metals.country_codes = {"Chile": "CL", "Peru": "PE"}
+    provider = market_dataset("primary copper production", "copper", "CL", [])
+    metals.database = [provider]
+    metals.get_weighted_average_distance = lambda *_: pd.DataFrame({"distance": [1]})
+    metals.get_datasets_matching_filters = lambda *_: [provider]
+    metals.build_secondary_market_exchanges_from_existing_market = lambda _: []
+    metals.add_transport_to_market = lambda *_: []
+    metals.activity_exists = lambda _: True
+    metals.remove_from_index = lambda _: None
+    metals.is_in_index = lambda _: False
+
+    frame = pd.DataFrame(
+        {
+            "Country": ["Chile", "Peru"],
+            "2020": [0.4, 0.6],
+            "2030": [0.8, 0.2],
+            "Process": ["{'equals': 'primary copper production'}"] * 2,
+            "Reference product": ["{'equals': 'copper'}"] * 2,
+        }
+    )
+
+    def create_region_specific_markets(df):
+        shares = metals.get_shares(
+            df,
+            {"Chile": "CL", "Peru": "PE"},
+            "primary copper production",
+            "copper",
+        )
+        return [
+            technosphere_exchange("primary copper production", "copper", loc, amount)
+            for (_, _, loc), amount in shares.items()
+        ]
+
+    metals.create_region_specific_markets = create_region_specific_markets
+    market = metals.create_market("copper", frame)
+
+    shares = {
+        exchange["location"]: exchange["amount"]
+        for exchange in market["exchanges"]
+        if exchange["type"] == "technosphere" and exchange["unit"] == "kilogram"
+    }
+    assert market["location"] == "World"
+    assert shares == pytest.approx({"CL": 0.8, "PE": 0.2})
 
 
 def test_serialized_reference_product_selector_relinks_grade_fallback():
@@ -3106,12 +3155,14 @@ def test_consequential_market_preserved_before_any_supplier_changes():
     assert metals.market_diagnostics[0]["reason"] == "market_preserved_consequential"
 
 
-def test_mining_share_interpolation_and_no_endpoint_forecast():
+def test_mining_share_interpolation_and_final_endpoint_hold():
     frame = pd.DataFrame(
         {"Country": ["A", "B"], "2020": [0.4, 0.6], "2030": [0.8, 0.2]}
     )
     assert mining_shares_for_year(frame, 2025).tolist() == pytest.approx([0.6, 0.4])
-    assert mining_shares_for_year(frame, 2050) is None
+    assert mining_shares_for_year(frame, 2030).tolist() == pytest.approx([0.8, 0.2])
+    assert mining_shares_for_year(frame, 2031).tolist() == pytest.approx([0.8, 0.2])
+    assert mining_shares_for_year(frame, 2050).tolist() == pytest.approx([0.8, 0.2])
     assert mining_shares_for_year(frame, 2019) is None
     frame.loc[0, "2030"] = -1
     with pytest.raises(MetalsConfigError, match="nonnegative"):
@@ -3119,7 +3170,7 @@ def test_mining_share_interpolation_and_no_endpoint_forecast():
 
 
 @pytest.mark.parametrize(
-    "year,reason", [(2050, "year_outside_support"), (2020, "transport_missing")]
+    "year,reason", [(2019, "year_outside_support"), (2020, "transport_missing")]
 )
 def test_market_gaps_preserve_source_before_mutating_proxies(year, reason):
     metals = object.__new__(Metals)
