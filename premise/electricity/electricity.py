@@ -53,6 +53,36 @@ from .photovoltaic import identity as pv_identity, module_area, module_exchange
 from ..validation.validation_framework import record_validation_phase
 
 POWERPLANT_TECHS = VARIABLES_DIR / "electricity.yaml"
+PLANT_CAPACITY_PATTERN = re.compile(
+    r"(?P<value>\d+(?:,\d{3})*(?:\.\d+)?)\s*(?P<unit>MWel|MWe|MWp|kWel|kWe|kWp|MW|kW)\b",
+    re.IGNORECASE,
+)
+WIND_TURBINE_1_3_MW_PATTERN = re.compile(r"\b1\s*[-–—]\s*3\s*MW\b", re.I)
+PLANT_MIX_CAPACITY_PATTERN = re.compile(
+    r"(?P<count>\d[\d,]*)\s+(?:run.of.river\s+)?(?:power\s+)?plants?"
+    r".{0,200}?(?:combine(?:d)?\s+for|with\s+a\s+total\s+capacity\s+of)\s*"
+    r"(?P<total>\d[\d,]*(?:\.\d+)?)\s*(?P<unit>MWel|MWe|MWp|MW)\b",
+    re.I,
+)
+PLANT_INFRASTRUCTURE_TERMS = (
+    "plant",
+    "factory",
+    "installation",
+    "construction",
+    "turbine",
+    "generator",
+    "reactor",
+    "dam",
+    "power station",
+    "wind farm",
+    "photovoltaic",
+    "hydropower",
+    "furnace",
+    "boiler",
+    "dust collector",
+    "co-generation",
+    "cogeneration",
+)
 
 logger = create_logger("electricity")
 
@@ -104,6 +134,189 @@ def load_electricity_variables() -> dict:
         techs = yaml.full_load(stream)
 
     return techs
+
+
+def power_plant_reference_capacity_kw(
+    name: str, comment: str | None = None
+) -> float | None:
+    """Read nameplate capacity from an ecoinvent infrastructure name or comment."""
+
+    if WIND_TURBINE_1_3_MW_PATTERN.search(name or "") and "turbine" in (name or "").lower():
+        # User-approved representative capacity for ecoinvent's 1-3 MW class.
+        return 2_000
+
+    matches = list(PLANT_CAPACITY_PATTERN.finditer(name or ""))
+    capacity = _single_capacity_value(name or "", matches)
+    if capacity is not None:
+        return capacity
+
+    comment = comment or ""
+    plant_mix = PLANT_MIX_CAPACITY_PATTERN.search(comment)
+    if plant_mix:
+        count = float(plant_mix.group("count").replace(",", ""))
+        total_kw = float(plant_mix.group("total").replace(",", "")) * 1000
+        if count > 0:
+            return total_kw / count
+
+    # A comment can support a direct capacity only when it states one distinct
+    # rating. Multiple ratings require supplier-share information or review.
+    return _single_capacity_value(
+        comment, list(PLANT_CAPACITY_PATTERN.finditer(comment))
+    )
+
+
+def _single_capacity_value(text: str, matches: list[re.Match]) -> float | None:
+    capacities = set()
+    for match in matches:
+        prefix = text[: match.start()]
+        if re.search(r"(?:\d[\d,]*(?:\.\d+)?)\s*(?:-|–|—|to)\s*$", prefix, re.I):
+            return None
+        if re.search(
+            r"\bbetween\s+\d[\d,]*(?:\.\d+)?\s+and\s*$", prefix, re.I
+        ):
+            return None
+        if re.search(r"(?:<|>|≤|≥)\s*$", prefix):
+            return None
+        unit = match.group("unit").lower()
+        value = float(match.group("value").replace(",", ""))
+        capacities.add(value * (1000 if unit.startswith("mw") else 1))
+    return capacities.pop() if len(capacities) == 1 else None
+
+
+def _reference_capacity_from_infrastructure_exchange(
+    exchange: dict, database: list, seen: set | None = None
+) -> tuple[float | None, str | None]:
+    """Resolve a provider's capacity from its name, comment, or market suppliers."""
+
+    seen = seen or set()
+    key = (
+        exchange.get("name"),
+        exchange.get("product"),
+        exchange.get("location"),
+        exchange.get("unit"),
+    )
+    if key in seen:
+        return None, None
+    seen.add(key)
+
+    provider_name = str(exchange.get("name", ""))
+    provider_product = str(exchange.get("product", ""))
+    direct_capacity = power_plant_reference_capacity_kw(
+        f"{provider_name} {provider_product}"
+    )
+    if direct_capacity is not None:
+        basis = (
+            "2 MW representative capacity for 1-3 MW wind turbine class"
+            if WIND_TURBINE_1_3_MW_PATTERN.search(f"{provider_name} {provider_product}")
+            else "capacity stated in provider name or product"
+        )
+        return direct_capacity, basis
+
+    providers = list(
+        ws.get_many(
+            database,
+            ws.equals("name", provider_name),
+            ws.equals("reference product", provider_product),
+            ws.equals("location", exchange.get("location")),
+            ws.equals("unit", exchange.get("unit")),
+        )
+    )
+    if len(providers) != 1:
+        return None, None
+    provider = providers[0]
+
+    comment_capacity = power_plant_reference_capacity_kw(
+        provider.get("name", ""), provider.get("comment", "")
+    )
+    if comment_capacity is not None:
+        return comment_capacity, "capacity stated or derived from provider comment"
+
+    if not str(provider.get("name", "")).lower().startswith("market for "):
+        return None, None
+
+    output_amount = sum(
+        float(exc.get("amount", 0))
+        for exc in ws.production(provider)
+        if exc.get("unit") == provider.get("unit")
+        and exc.get("product", provider.get("reference product"))
+        == provider.get("reference product")
+    )
+    suppliers = [
+        exc
+        for exc in ws.technosphere(provider)
+        if exc.get("unit") == provider.get("unit")
+        and exc.get("product") == provider.get("reference product")
+    ]
+    if output_amount <= 0 or not suppliers:
+        return None, None
+
+    weighted_capacity = 0.0
+    supplied_amount = 0.0
+    for supplier in suppliers:
+        supplier_capacity, _ = _reference_capacity_from_infrastructure_exchange(
+            supplier, database, seen
+        )
+        amount = float(supplier.get("amount", 0))
+        if supplier_capacity is None or amount < 0:
+            return None, None
+        weighted_capacity += amount * supplier_capacity
+        supplied_amount += amount
+
+    if not np.isclose(supplied_amount, output_amount, rtol=1e-3, atol=1e-9):
+        return None, None
+    return weighted_capacity / output_amount, "supplier-share-weighted market capacity"
+
+
+def _iam_capacity_kw(value: float, unit: str) -> float | None:
+    normalized = unit.strip().lower().replace(" ", "")
+    factors = {"kw": 1.0, "kwel": 1.0, "kwp": 1.0, "mw": 1e3, "mwel": 1e3, "mwp": 1e3, "gw": 1e6}
+    factor = factors.get(normalized)
+    return value * factor if factor is not None else None
+
+
+def _iam_generation_kwh(value: float, unit: str) -> float | None:
+    normalized = unit.strip().lower().replace(" ", "")
+    factors = {
+        "ej/yr": 1e18 / 3.6e6,
+        "ej/year": 1e18 / 3.6e6,
+        "pj/yr": 1e15 / 3.6e6,
+        "pj/year": 1e15 / 3.6e6,
+        "twh/yr": 1e9,
+        "twh/year": 1e9,
+        "gwh/yr": 1e6,
+        "gwh/year": 1e6,
+        "mwh/yr": 1e3,
+        "mwh/year": 1e3,
+        "kwh/yr": 1.0,
+        "kwh/year": 1.0,
+    }
+    factor = factors.get(normalized)
+    return value * factor if factor is not None else None
+
+
+def _iam_lifetime_years(value: float, unit: str) -> float | None:
+    normalized = unit.strip().lower()
+    if normalized not in {"year", "years", "yr", "yrs"}:
+        return None
+    return value
+
+
+def _select_iam_technology_value(data, technology, region, year):
+    """Return an interpolated scalar and its source unit, or None if unmapped."""
+
+    if data is None or "variables" not in data.dims:
+        return None
+    if technology not in data.coords["variables"].values:
+        return None
+    if "region" not in data.dims or region not in data.coords["region"].values:
+        return None
+    value = select_or_interpolate(
+        data, year, region=region, variables=[technology]
+    )
+    unit = data.attrs.get("unit", {}).get(technology)
+    if unit is None:
+        return None
+    return float(value), str(unit)
 
 
 def get_losses_per_country(database: list) -> Dict[str, Dict[str, float]]:
@@ -345,6 +558,8 @@ def _update_electricity(
         electricity.update_electricity_efficiency()
     else:
         print("No electricity efficiencies found in IAM data. Skipping.")
+
+    electricity.update_power_plant_infrastructure()
 
     electricity.relink_datasets()
     replace_scenario_inventory(scenario, electricity.database)
@@ -1894,6 +2109,317 @@ class Electricity(BaseTransformation):
         # update self.powerplant_map
         self.powerplant_map = self.mapping.generate_powerplant_map()
         self.complete_consequential_powerplant_map()
+
+    def update_power_plant_infrastructure(self) -> None:
+        """Allocate plant construction over REMIND lifetime electricity output.
+
+        A plant infrastructure exchange is changed only when the IAM mapping
+        supplies generation, installed capacity and lifetime and the ecoinvent
+        plant product name states its reference capacity. The plant lifetime is
+        assumed to equal the REMIND lifetime.
+        """
+
+        generation_data = getattr(self.iam_data, "electricity_generation", None)
+        capacity_data = getattr(self.iam_data, "electricity_capacity", None)
+        lifetime_data = getattr(
+            self.iam_data, "electricity_technology_lifetimes", None
+        )
+        mappings = load_electricity_variables()
+
+        for technology, datasets in self.powerplant_map.items():
+            mapping = mappings.get(technology, {})
+            capacity_variable = mapping.get("capacity_aliases", {}).get(self.model)
+            lifetime_variable = mapping.get("lifetime_aliases", {}).get(self.model)
+
+            def select_mapped_value(data, alias_key):
+                alias = mappings.get(technology, {}).get(alias_key, {}).get(self.model)
+                candidates = [technology]
+                if alias:
+                    candidates.extend(
+                        candidate
+                        for candidate, candidate_mapping in mappings.items()
+                        if candidate != technology
+                        and candidate_mapping.get(alias_key, {}).get(self.model) == alias
+                    )
+                for candidate in candidates:
+                    value = _select_iam_technology_value(
+                        data, candidate, iam_region, self.year
+                    )
+                    if value is not None:
+                        return value
+                return None
+
+            for dataset in datasets:
+                if (
+                    dataset.get("unit") != "kilowatt hour"
+                    or "electricity" not in str(dataset.get("reference product", "")).lower()
+                ):
+                    continue
+
+                infrastructure_exchanges = [
+                    exchange
+                    for exchange in dataset.get("exchanges", [])
+                    if exchange.get("type") == "technosphere"
+                    and exchange.get("unit") == "unit"
+                    and any(
+                        term in str(exchange.get("name", "")).lower()
+                        or term in str(exchange.get("product", "")).lower()
+                        for term in PLANT_INFRASTRUCTURE_TERMS
+                    )
+                ]
+                if not infrastructure_exchanges:
+                    dataset.setdefault("log parameters", {}).update(
+                        {
+                            "electricity infrastructure exchange audit": "no matching unit-based infrastructure exchange",
+                            "electricity infrastructure exchanges": [],
+                        }
+                    )
+                    logger.warning(
+                        "No unit-based infrastructure exchange found in mapped "
+                        "electricity production dataset %s (%s), technology %s.",
+                        dataset.get("name"),
+                        dataset.get("location"),
+                        technology,
+                    )
+                    continue
+
+                infrastructure_records = []
+                unresolved = []
+                for exchange in infrastructure_exchanges:
+                    provider_name = " ".join(
+                        str(exchange.get(key, "")) for key in ("name", "product")
+                    ).strip()
+                    reference_capacity_kw, capacity_basis = (
+                        _reference_capacity_from_infrastructure_exchange(
+                            exchange, self.database
+                        )
+                    )
+                    infrastructure_records.append(
+                        {
+                            "provider": provider_name,
+                            "provider_activity": exchange.get("input"),
+                            "provider_location": exchange.get("location"),
+                            "provider_unit": exchange.get("unit"),
+                            "provider_capacity_kW": reference_capacity_kw,
+                            "reference_capacity_kW": reference_capacity_kw,
+                            "capacity_basis": capacity_basis,
+                            "old_amount": float(exchange.get("amount", 0)),
+                        }
+                    )
+                    if reference_capacity_kw is None:
+                        unresolved.append(provider_name)
+
+                if not capacity_variable or not lifetime_variable:
+                    dataset.setdefault("log parameters", {}).update(
+                        {
+                            "electricity infrastructure exchange audit": "infrastructure found; REMIND capacity or lifetime mapping unavailable",
+                            "electricity infrastructure exchanges": infrastructure_records,
+                        }
+                    )
+                    logger.warning(
+                        "Infrastructure exchange found but no REMIND capacity or "
+                        "lifetime mapping exists for %s (%s), technology %s.",
+                        dataset.get("name"),
+                        dataset.get("location"),
+                        technology,
+                    )
+                    continue
+
+                dataset.setdefault("log parameters", {}).update(
+                    {
+                        "electricity infrastructure exchange audit": "infrastructure found; awaiting IAM scaling",
+                        "electricity infrastructure exchanges": infrastructure_records,
+                    }
+                )
+                iam_region = self.geo.ecoinvent_to_iam_location(dataset["location"])
+                generation = select_mapped_value(generation_data, "iam_aliases")
+                capacity = select_mapped_value(capacity_data, "capacity_aliases")
+                lifetime = select_mapped_value(lifetime_data, "lifetime_aliases")
+                if generation is None or capacity is None or lifetime is None:
+                    logger.warning(
+                        "Skipping power-plant infrastructure update for %s (%s): "
+                        "REMIND generation, capacity or lifetime is unavailable.",
+                        dataset.get("name"),
+                        dataset.get("location"),
+                    )
+                    continue
+
+                generation_value, generation_unit = generation
+                capacity_value, capacity_unit = capacity
+                lifetime_value, lifetime_unit = lifetime
+                generation_kwh = _iam_generation_kwh(
+                    generation_value, generation_unit
+                )
+                capacity_kw = _iam_capacity_kw(capacity_value, capacity_unit)
+                lifetime_years = _iam_lifetime_years(
+                    lifetime_value, lifetime_unit
+                )
+                if (
+                    generation_kwh is None
+                    or capacity_kw is None
+                    or lifetime_years is None
+                    or not all(
+                        np.isfinite(value)
+                        for value in (
+                            generation_kwh,
+                            capacity_kw,
+                            lifetime_years,
+                        )
+                    )
+                    or generation_kwh <= 0
+                    or capacity_kw <= 0
+                    or lifetime_years <= 0
+                ):
+                    logger.warning(
+                        "Skipping power-plant infrastructure update for %s (%s): "
+                        "invalid generation, capacity or lifetime values.",
+                        dataset.get("name"),
+                        dataset.get("location"),
+                    )
+                    continue
+
+                load_factor = generation_kwh / (capacity_kw * 8760)
+                if not np.isfinite(load_factor) or not 0 < load_factor <= 1.001:
+                    logger.warning(
+                        "Skipping power-plant infrastructure update for %s (%s): "
+                        "calculated load factor %.6g is outside (0, 1].",
+                        dataset.get("name"),
+                        dataset.get("location"),
+                        load_factor,
+                    )
+                    continue
+                load_factor = min(load_factor, 1.0)
+
+                reference_outputs = [
+                    exchange
+                    for exchange in ws.production(dataset)
+                    if exchange.get("product", dataset.get("reference product"))
+                    == dataset.get("reference product")
+                    and exchange.get("unit") == dataset.get("unit")
+                ]
+                output_amount = sum(
+                    float(exchange.get("amount", 0))
+                    for exchange in reference_outputs
+                )
+                if output_amount <= 0:
+                    logger.warning(
+                        "Skipping power-plant infrastructure update for %s (%s): "
+                        "reference electricity output is unavailable.",
+                        dataset.get("name"),
+                        dataset.get("location"),
+                    )
+                    continue
+
+                chp_primary = None
+                if technology == "Biomass CHP":
+                    chp_primary_candidates = [
+                        record
+                        for record in infrastructure_records
+                        if any(
+                            term in record["provider"].lower()
+                            for term in ("co-generation unit", "cogeneration unit")
+                        )
+                        and any(
+                            marker in record["provider"].lower()
+                            for marker in ("electrical", "mwe", "kwel", "kwe")
+                        )
+                        and record["provider_capacity_kW"] is not None
+                    ]
+                    if len(chp_primary_candidates) != 1:
+                        unresolved.extend(
+                            record["provider"] for record in infrastructure_records
+                        )
+                        dataset.setdefault("log parameters", {}).update(
+                            {
+                                "electricity infrastructure exchange audit": "Biomass CHP found, but no unique electrical co-generation unit defines plant capacity",
+                                "electricity infrastructure exchanges": infrastructure_records,
+                            }
+                        )
+                        logger.warning(
+                            "Cannot identify one electrical co-generation reference "
+                            "capacity for Biomass CHP dataset %s (%s).",
+                            dataset.get("name"),
+                            dataset.get("location"),
+                        )
+                        continue
+
+                    chp_primary = chp_primary_candidates[0]
+                    chp_reference_capacity_kw = chp_primary["provider_capacity_kW"]
+                    chp_reference_amount = chp_primary["old_amount"]
+                    if chp_reference_amount <= 0:
+                        logger.warning(
+                            "Cannot scale Biomass CHP infrastructure for %s (%s): "
+                            "the electrical co-generation exchange amount is not positive.",
+                            dataset.get("name"),
+                            dataset.get("location"),
+                        )
+                        continue
+                    for record in infrastructure_records:
+                        record["reference_capacity_kW"] = chp_reference_capacity_kw
+                        record["capacity_basis"] = (
+                            "shared electrical plant capacity from ORC co-generation unit"
+                        )
+                    unresolved.clear()
+
+                updated = []
+                for exchange, infrastructure_record in zip(
+                    infrastructure_exchanges, infrastructure_records
+                ):
+                    provider_name = infrastructure_record["provider"]
+                    reference_capacity_kw = infrastructure_record[
+                        "reference_capacity_kW"
+                    ]
+                    if reference_capacity_kw is None:
+                        continue
+
+                    # Allocate one reference plant over its REMIND lifetime
+                    # electricity generation. Biomass CHP has several components
+                    # representing the same facility, so use the ORC unit's
+                    # electrical capacity and preserve each component's original
+                    # amount ratio to that primary unit.
+                    base_amount = output_amount / (
+                        reference_capacity_kw * load_factor * 8760 * lifetime_years
+                    )
+                    old_amount = float(exchange.get("amount", 0))
+                    new_amount = base_amount
+                    if technology == "Biomass CHP" and chp_primary is not None:
+                        new_amount *= old_amount / chp_primary["old_amount"]
+                    exchange["amount"] = new_amount
+                    infrastructure_record["old_amount"] = old_amount
+                    infrastructure_record["new_amount"] = new_amount
+                    updated.append(infrastructure_record)
+
+                if unresolved:
+                    logger.warning(
+                        "Leaving infrastructure exchanges without one identifiable "
+                        "plant capacity unchanged for %s (%s): %s",
+                        dataset.get("name"),
+                        dataset.get("location"),
+                        "; ".join(sorted(set(unresolved))),
+                    )
+                dataset.setdefault("log parameters", {}).update(
+                    {
+                        "calculated electricity load factor": float(load_factor),
+                        "calculated electricity load factor unit": "fraction",
+                        "REMIND electricity plant lifetime": float(lifetime_years),
+                        "REMIND electricity plant lifetime unit": "years",
+                        "REMIND electricity capacity variable": capacity_variable,
+                        "REMIND electricity generation variable": mapping[
+                            "iam_aliases"
+                        ][self.model],
+                        "REMIND electricity lifetime variable": lifetime_variable,
+                        "electricity infrastructure exchanges": infrastructure_records,
+                        "electricity infrastructure exchange audit": (
+                            "updated CHP components using shared ORC electrical capacity"
+                            if technology == "Biomass CHP"
+                            else "updated all capacity-identified exchanges"
+                            if not unresolved
+                            else "some exchanges need capacity review"
+                        ),
+                    }
+                )
+                if updated:
+                    self.write_log(dataset=dataset, status="updated")
 
     def update_electricity_efficiency(self) -> None:
         """

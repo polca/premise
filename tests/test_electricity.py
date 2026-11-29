@@ -12,6 +12,10 @@ import xarray as xr
 from premise.data_collection import IAMDataCollection
 import premise.electricity.electricity as electricity_module
 from premise.electricity import Electricity, _CoalPowerPlantData
+from premise.electricity.electricity import (
+    _reference_capacity_from_infrastructure_exchange,
+    power_plant_reference_capacity_kw,
+)
 from premise.filesystem_constants import DATA_DIR
 
 LHV_FUELS = DATA_DIR / "fuels_lower_heating_value.txt"
@@ -74,6 +78,363 @@ def test_consequential_msw_map_uses_electricity_conversion_provider():
     electricity.complete_consequential_powerplant_map()
 
     assert electricity.powerplant_map["Biomass MSW"] == [treatment, valid]
+
+
+@pytest.mark.parametrize(
+    "name,expected",
+    [
+        ("market for gas power plant, 100MW electrical", 100_000),
+        ("market for photovoltaic plant, 570kWp", 570),
+        ("market for wind power plant, 800kW, fixed parts", 800),
+        ("market for wind power plant, 1-3MW turbine", 2_000),
+        ("market for wind power plant, >3MW turbine", None),
+        ("market for wind power plant, 3MW turbine, 5MW heat output", None),
+        ("market for hydropower plant, reservoir, alpine region", None),
+    ],
+)
+def test_power_plant_reference_capacity_from_product_name(name, expected):
+    assert power_plant_reference_capacity_kw(name) == expected
+
+
+@pytest.mark.parametrize(
+    "comment,expected",
+    [
+        ("This gas power plant has a net capacity of 250 MWe.", 250_000),
+        (
+            "A representative sample of 42 run-of-river power plants combine for 13,787 MW.",
+            pytest.approx(13_787_000 / 42),
+        ),
+        ("The plant class covers capacities from 100 MW to 500 MW.", None),
+        ("The dust collector connects to a furnace with capacity between 500 and 1000 kW.", None),
+    ],
+)
+def test_power_plant_reference_capacity_from_comment(comment, expected):
+    assert power_plant_reference_capacity_kw("generic power plant", comment) == expected
+
+
+def test_power_plant_reference_capacity_uses_supplier_mix_for_market():
+    market = {
+        "name": "market for sample power plant",
+        "reference product": "sample power plant",
+        "location": "GLO",
+        "unit": "unit",
+        "comment": "A market mix of two plant sizes.",
+        "exchanges": [
+            {"type": "production", "product": "sample power plant", "unit": "unit", "amount": 1.0},
+            {"type": "technosphere", "name": "sample power plant construction, 100MW", "product": "sample power plant", "location": "GLO", "unit": "unit", "amount": 0.25},
+            {"type": "technosphere", "name": "sample power plant construction, 500MW", "product": "sample power plant", "location": "GLO", "unit": "unit", "amount": 0.75},
+        ],
+    }
+    exchange = {
+        "type": "technosphere",
+        "name": market["name"],
+        "product": market["reference product"],
+        "location": "GLO",
+        "unit": "unit",
+    }
+
+    capacity, basis = _reference_capacity_from_infrastructure_exchange(
+        exchange, [market]
+    )
+
+    assert capacity == pytest.approx(400_000)
+    assert basis == "supplier-share-weighted market capacity"
+
+
+def test_remind_power_plant_infrastructure_uses_lifetime_generation():
+    technology = "Gas CC"
+
+    def iam_data(value, unit):
+        return xr.DataArray(
+            [[[value]]],
+            dims=("region", "variables", "year"),
+            coords={"region": ["World"], "variables": [technology], "year": [2050]},
+            attrs={"unit": {technology: unit}},
+        )
+
+    plant_amount = 1e-11
+    dataset = {
+        "name": "electricity production, natural gas, combined cycle power plant",
+        "reference product": "electricity, high voltage",
+        "location": "GLO",
+        "unit": "kilowatt hour",
+        "exchanges": [
+            {
+                "name": "electricity production, natural gas, combined cycle power plant",
+                "product": "electricity, high voltage",
+                "unit": "kilowatt hour",
+                "amount": 1.0,
+                "type": "production",
+            },
+            {
+                "name": "market for gas power plant, combined cycle, 400MW electrical",
+                "product": "gas power plant, combined cycle, 400MW electrical",
+                "unit": "unit",
+                "amount": plant_amount,
+                "type": "technosphere",
+            },
+        ],
+    }
+    electricity = Electricity.__new__(Electricity)
+    electricity.model = "remind"
+    electricity.year = 2050
+    electricity.iam_data = SimpleNamespace(
+        electricity_generation=iam_data(1.5768, "EJ/yr"),
+        electricity_capacity=iam_data(100, "GW"),
+        electricity_technology_lifetimes=iam_data(40, "years"),
+    )
+    electricity.geo = SimpleNamespace(
+        ecoinvent_to_iam_location=lambda location: "World"
+    )
+    electricity.database = []
+    electricity.powerplant_map = {technology: [dataset]}
+    logs = []
+    electricity.write_log = lambda **kwargs: logs.append(kwargs)
+
+    electricity.update_power_plant_infrastructure()
+
+    expected_load_factor = 0.5
+    expected_amount = 1 / (400_000 * expected_load_factor * 8760 * 40)
+    exchange = dataset["exchanges"][1]
+    assert exchange["amount"] == pytest.approx(expected_amount)
+    parameters = dataset["log parameters"]
+    assert parameters["calculated electricity load factor"] == pytest.approx(0.5)
+    assert parameters["REMIND electricity plant lifetime"] == pytest.approx(40)
+    assert parameters["REMIND electricity plant lifetime unit"] == "years"
+    assert parameters["electricity infrastructure exchanges"][0]["reference_capacity_kW"] == 400_000
+    assert logs == [{"dataset": dataset, "status": "updated"}]
+
+
+def test_biomass_chp_scales_components_on_orc_electrical_capacity():
+    technology = "Biomass CHP"
+
+    def iam_data(value, unit):
+        return xr.DataArray(
+            [[[value]]],
+            dims=("region", "variables", "year"),
+            coords={"region": ["World"], "variables": [technology], "year": [2050]},
+            attrs={"unit": {technology: unit}},
+        )
+
+    dataset = {
+        "name": "heat and power co-generation, wood chips, 6667 kW",
+        "reference product": "electricity, high voltage",
+        "location": "GLO",
+        "unit": "kilowatt hour",
+        "exchanges": [
+            {
+                "name": "electricity production",
+                "product": "electricity, high voltage",
+                "unit": "kilowatt hour",
+                "amount": 1.0,
+                "type": "production",
+            },
+            {
+                "name": "market for dust collector, electrostatic precipitator",
+                "product": "dust collector, electrostatic precipitator",
+                "location": "GLO",
+                "unit": "unit",
+                "amount": 2e-11,
+                "type": "technosphere",
+            },
+            {
+                "name": "market for furnace, wood chips, with silo, 5000kW",
+                "product": "furnace, wood chips, with silo, 5000kW",
+                "location": "GLO",
+                "unit": "unit",
+                "amount": 4e-11,
+                "type": "technosphere",
+            },
+            {
+                "name": "market for heat and power co-generation unit, organic Rankine cycle, 1000kW electrical",
+                "product": "heat and power co-generation unit, organic Rankine cycle, 1000kW electrical",
+                "location": "GLO",
+                "unit": "unit",
+                "amount": 2e-11,
+                "type": "technosphere",
+            },
+        ],
+    }
+    electricity = Electricity.__new__(Electricity)
+    electricity.model = "remind"
+    electricity.year = 2050
+    electricity.iam_data = SimpleNamespace(
+        electricity_generation=iam_data(1.5768, "EJ/yr"),
+        electricity_capacity=iam_data(100, "GW"),
+        electricity_technology_lifetimes=iam_data(40, "years"),
+    )
+    electricity.geo = SimpleNamespace(
+        ecoinvent_to_iam_location=lambda location: "World"
+    )
+    electricity.database = []
+    electricity.powerplant_map = {technology: [dataset]}
+    electricity.write_log = lambda **kwargs: None
+
+    electricity.update_power_plant_infrastructure()
+
+    base = 1 / (1_000 * 0.5 * 8760 * 40)
+    assert dataset["exchanges"][1]["amount"] == pytest.approx(base)
+    assert dataset["exchanges"][2]["amount"] == pytest.approx(2 * base)
+    assert dataset["exchanges"][3]["amount"] == pytest.approx(base)
+    records = dataset["log parameters"]["electricity infrastructure exchanges"]
+    assert [record["provider_capacity_kW"] for record in records] == [None, 5_000, 1_000]
+    assert {record["reference_capacity_kW"] for record in records} == {1_000}
+    assert dataset["log parameters"]["electricity infrastructure exchange audit"] == (
+        "updated CHP components using shared ORC electrical capacity"
+    )
+
+
+def test_remind_power_plant_infrastructure_reuses_shared_gas_turbine_alias():
+    technology = "Gas OC"
+
+    def iam_data(value, unit):
+        return xr.DataArray(
+            [[[value]]],
+            dims=("region", "variables", "year"),
+            coords={"region": ["World"], "variables": ["Gas ST"], "year": [2050]},
+            attrs={"unit": {"Gas ST": unit}},
+        )
+
+    dataset = {
+        "name": "electricity production, natural gas, conventional power plant",
+        "reference product": "electricity, high voltage",
+        "location": "GLO",
+        "unit": "kilowatt hour",
+        "exchanges": [
+            {
+                "name": "electricity production, natural gas, conventional power plant",
+                "product": "electricity, high voltage",
+                "unit": "kilowatt hour",
+                "amount": 1.0,
+                "type": "production",
+            },
+            {
+                "name": "market for gas power plant, 100MW electrical",
+                "product": "gas power plant, 100MW electrical",
+                "location": "GLO",
+                "unit": "unit",
+                "amount": 1e-10,
+                "type": "technosphere",
+            },
+        ],
+    }
+    electricity = Electricity.__new__(Electricity)
+    electricity.model = "remind"
+    electricity.year = 2050
+    electricity.iam_data = SimpleNamespace(
+        electricity_generation=iam_data(0.3942, "EJ/yr"),
+        electricity_capacity=iam_data(25, "GW"),
+        electricity_technology_lifetimes=iam_data(40, "years"),
+    )
+    electricity.geo = SimpleNamespace(
+        ecoinvent_to_iam_location=lambda location: "World"
+    )
+    electricity.database = []
+    electricity.powerplant_map = {technology: [dataset]}
+    electricity.write_log = lambda **kwargs: None
+
+    electricity.update_power_plant_infrastructure()
+
+    assert dataset["log parameters"]["calculated electricity load factor"] == pytest.approx(0.5)
+    assert dataset["exchanges"][1]["amount"] == pytest.approx(
+        1 / (100_000 * 0.5 * 8760 * 40)
+    )
+
+
+def test_remind_power_plant_infrastructure_skips_unknown_reference_capacity():
+    technology = "Gas CC"
+    data = xr.DataArray(
+        [[[1.5768]]],
+        dims=("region", "variables", "year"),
+        coords={"region": ["World"], "variables": [technology], "year": [2050]},
+        attrs={"unit": {technology: "EJ/yr"}},
+    )
+    dataset = {
+        "name": "electricity production, natural gas, combined cycle power plant",
+        "reference product": "electricity, high voltage",
+        "location": "GLO",
+        "unit": "kilowatt hour",
+        "exchanges": [
+            {
+                "name": "electricity production, natural gas, combined cycle power plant",
+                "product": "electricity, high voltage",
+                "unit": "kilowatt hour",
+                "amount": 1.0,
+                "type": "production",
+            },
+            {
+                "name": "market for gas power plant",
+                "product": "gas power plant",
+                "unit": "unit",
+                "amount": 1e-11,
+                "type": "technosphere",
+            },
+        ],
+    }
+    electricity = Electricity.__new__(Electricity)
+    electricity.model = "remind"
+    electricity.year = 2050
+    electricity.iam_data = SimpleNamespace(
+        electricity_generation=data,
+        electricity_capacity=xr.DataArray(
+            [[[100]]],
+            dims=("region", "variables", "year"),
+            coords={"region": ["World"], "variables": [technology], "year": [2050]},
+            attrs={"unit": {technology: "GW"}},
+        ),
+        electricity_technology_lifetimes=xr.DataArray(
+            [[[40]]],
+            dims=("region", "variables", "year"),
+            coords={"region": ["World"], "variables": [technology], "year": [2050]},
+            attrs={"unit": {technology: "years"}},
+        ),
+    )
+    electricity.geo = SimpleNamespace(
+        ecoinvent_to_iam_location=lambda location: "World"
+    )
+    electricity.database = []
+    electricity.powerplant_map = {technology: [dataset]}
+    electricity.write_log = lambda **kwargs: None
+
+    electricity.update_power_plant_infrastructure()
+
+    assert dataset["exchanges"][1]["amount"] == 1e-11
+    parameters = dataset["log parameters"]
+    assert parameters["calculated electricity load factor"] == pytest.approx(0.5)
+    assert parameters["REMIND electricity plant lifetime"] == pytest.approx(40)
+    assert parameters["electricity infrastructure exchange audit"] == "some exchanges need capacity review"
+    assert parameters["electricity infrastructure exchanges"][0]["reference_capacity_kW"] is None
+
+
+def test_remind_power_plant_infrastructure_flags_missing_exchange():
+    technology = "Gas CC"
+    dataset = {
+        "name": "electricity production, natural gas, combined cycle power plant",
+        "reference product": "electricity, high voltage",
+        "location": "GLO",
+        "unit": "kilowatt hour",
+        "exchanges": [
+            {
+                "name": "electricity production, natural gas, combined cycle power plant",
+                "product": "electricity, high voltage",
+                "unit": "kilowatt hour",
+                "amount": 1.0,
+                "type": "production",
+            }
+        ],
+    }
+    electricity = Electricity.__new__(Electricity)
+    electricity.model = "remind"
+    electricity.year = 2050
+    electricity.iam_data = SimpleNamespace()
+    electricity.database = []
+    electricity.powerplant_map = {technology: [dataset]}
+    electricity.update_power_plant_infrastructure()
+
+    assert dataset["log parameters"]["electricity infrastructure exchange audit"] == (
+        "no matching unit-based infrastructure exchange"
+    )
+    assert dataset["log parameters"]["electricity infrastructure exchanges"] == []
 
 
 @pytest.mark.parametrize("system_model", ["cutoff", "consequential"])

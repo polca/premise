@@ -488,6 +488,12 @@ class IAMDataCollection:
         electricity_prod_vars = self.__get_iam_variable_labels(
             IAM_ELEC_VARS, variable="iam_aliases"
         )
+        electricity_capacity_vars = self.__get_iam_variable_labels(
+            IAM_ELEC_VARS, variable="capacity_aliases"
+        )
+        electricity_lifetime_vars = self.__get_iam_variable_labels(
+            IAM_ELEC_VARS, variable="lifetime_aliases"
+        )
         electricity_eff_vars = self.__get_iam_variable_labels(
             IAM_ELEC_VARS, variable="eff_aliases"
         )
@@ -628,6 +634,8 @@ class IAMDataCollection:
         new_vars = flatten(
             chain(
                 electricity_prod_vars.values(),
+                electricity_capacity_vars.values(),
+                electricity_lifetime_vars.values(),
                 electricity_eff_vars.values(),
                 fuel_prod_vars.values(),
                 fuel_eff_vars.values(),
@@ -729,6 +737,27 @@ class IAMDataCollection:
             input_vars=electricity_prod_vars,
             system_model=self.system_model,
             sector="electricity",
+        )
+        # Keep physical generation, installed capacity and lifetimes separately
+        # from the normalized electricity market shares. They are used to
+        # annualize power-plant infrastructure per kWh.
+        self.electricity_generation = self.__fetch_market_data(
+            data=data,
+            input_vars=electricity_prod_vars,
+            system_model="cutoff",
+            normalize=False,
+        )
+        self.electricity_capacity = self.__fetch_market_data(
+            data=data,
+            input_vars=electricity_capacity_vars,
+            system_model="cutoff",
+            normalize=False,
+        )
+        self.electricity_technology_lifetimes = self.__fetch_market_data(
+            data=data,
+            input_vars=electricity_lifetime_vars,
+            system_model="cutoff",
+            normalize=False,
         )
 
         self.petrol_blend = self.__fetch_market_data(
