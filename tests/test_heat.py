@@ -4,13 +4,12 @@ from types import SimpleNamespace
 import pytest
 import xarray as xr
 from openpyxl import load_workbook
-
 from premise.activity_maps import InventorySet
 from premise.heat import (
     BUILDING_LEGACY_INPUTS,
     BUILDINGS_MARKET,
-    Heat,
     INDUSTRIAL_MARKET,
+    Heat,
     _update_heat,
 )
 from premise.inventory_imports import DefaultInventory
@@ -117,6 +116,154 @@ def test_inventory_derived_heat_pump_factor():
     assert heat._supplier_conversion_factor(supplier, "heat_pump") == pytest.approx(
         3.4482746, rel=1e-6
     )
+
+
+def _iam_array(variable, value, unit):
+    return xr.DataArray(
+        [[[value]]],
+        dims=("variables", "region", "year"),
+        coords={"variables": [variable], "region": ["EUR"], "year": [2050]},
+        attrs={"unit": {variable: unit}},
+    )
+
+
+def test_remind_natural_gas_heat_infrastructure_uses_route_specific_capacity():
+    direct_technology = "heat, secondary, from natural gas residual"
+    chp_technology = "heat, secondary, from natural gas CHP"
+
+    def make_dataset(code, technology, infrastructure_name, provider_code):
+        return {
+            "code": code,
+            "name": f"heat production, {technology}",
+            "reference product": "heat, district or industrial, natural gas",
+            "location": "CH",
+            "unit": "megajoule",
+            "regionalized": True,
+            "exchanges": [
+                {
+                    "type": "production",
+                    "amount": 1.0,
+                    "unit": "megajoule",
+                    "product": "heat, district or industrial, natural gas",
+                },
+                {
+                    "type": "technosphere",
+                    "amount": 1e-9,
+                    "unit": "unit",
+                    "name": infrastructure_name,
+                    "input": ("ecoinvent-3.12-cutoff", provider_code),
+                },
+            ],
+        }
+
+    direct = make_dataset(
+        "direct-dataset",
+        direct_technology,
+        "industrial furnace, natural gas",
+        "gas-furnace",
+    )
+    chp = make_dataset(
+        "chp-dataset", chp_technology, "gas power plant, 100MW electrical", "gas-chp"
+    )
+    furnace_provider = {
+        "code": "gas-furnace",
+        "name": "industrial furnace production, natural gas",
+        "reference product": "industrial furnace, natural gas",
+        "location": "RER",
+        "unit": "unit",
+        "comment": "About 100 kW gas input. Data identical to oil industrial furnace 1 MW.",
+        "exchanges": [
+            {
+                "type": "technosphere",
+                "amount": 1.0,
+                "unit": "unit",
+                "name": "industrial furnace, 1MW, oil",
+                "input": ("ecoinvent-3.12-cutoff", "oil-furnace"),
+            }
+        ],
+    }
+    oil_furnace_provider = {
+        "code": "oil-furnace",
+        "name": "industrial furnace production, 1MW, oil",
+        "reference product": "industrial furnace, 1MW, oil",
+        "location": "CH",
+        "unit": "unit",
+        "comment": "Capacity 1 MW, lifetime of 20 years. The operation time is 5'000 hours per year.",
+        "exchanges": [],
+    }
+    chp_provider = {
+        "code": "gas-chp",
+        "name": "gas power plant construction, 100MW electrical",
+        "reference product": "gas power plant, 100MW electrical",
+        "location": "RER",
+        "unit": "unit",
+        "comment": "Life time for operation assumed 180'000 h.",
+        "exchanges": [],
+    }
+
+    heat = object.__new__(Heat)
+    heat.model = "remind"
+    heat.year = 2050
+    heat.iam_data = SimpleNamespace(
+        regions=["EUR"],
+        secondary_heat_supply=xr.DataArray(
+            [[[0.1]], [[0.2]]],
+            dims=("variables", "region", "year"),
+            coords={
+                "variables": [direct_technology, chp_technology],
+                "region": ["EUR"],
+                "year": [2050],
+            },
+            attrs={
+                "unit": {
+                    direct_technology: "EJ/yr",
+                    chp_technology: "EJ/yr",
+                }
+            },
+        ),
+        heat_capacity=_iam_array(direct_technology, 25, "GW"),
+        heat_technology_lifetimes=_iam_array(direct_technology, 35, "years"),
+        electricity_generation=_iam_array("Gas CHP", 0.1, "EJ/yr"),
+        electricity_capacity=_iam_array("Gas CHP", 10, "GW"),
+        electricity_technology_lifetimes=_iam_array("Gas CHP", 35, "years"),
+    )
+    heat.heat_metadata = {
+        direct_technology: {
+            "capacity_aliases": {"remind": "Cap|Heat|+|Gas"},
+            "lifetime_aliases": {"remind": "Tech|Heat|Gas|Lifetime"},
+        }
+    }
+    heat.heat_techs = {direct_technology: [direct], chp_technology: [chp]}
+    heat.database = [direct, chp, furnace_provider, oil_furnace_provider, chp_provider]
+    heat.ecoinvent_to_iam_loc = {"CH": "EUR"}
+    heat.write_log = lambda **kwargs: None
+
+    heat.update_natural_gas_infrastructure()
+
+    direct_lf = 0.1 / (5 * 0.031536)
+    chp_lf = 0.2 / (20 * 0.031536)
+    assert direct["log parameters"][
+        "calculated natural gas heat load factor"
+    ] == pytest.approx(direct_lf)
+    assert direct["log parameters"]["REMIND natural gas heat IAM region"] == "EUR"
+    assert chp["log parameters"][
+        "calculated natural gas heat load factor"
+    ] == pytest.approx(chp_lf)
+    assert direct["exchanges"][1]["amount"] == pytest.approx(
+        1e-9 * 100_000 / (8760 * direct_lf * 35)
+    )
+    assert chp["exchanges"][1]["amount"] == pytest.approx(
+        1e-9 * 180_000 / (8760 * chp_lf * 35)
+    )
+    assert direct["log parameters"]["natural gas heat infrastructure exchanges"][0][
+        "capacity_basis"
+    ].startswith("embedded infrastructure:")
+    assert direct["log parameters"]["natural gas heat infrastructure exchanges"][0][
+        "reference_lifetime_operation_hours"
+    ] == pytest.approx(100_000)
+    assert chp["log parameters"]["natural gas heat infrastructure exchanges"][0][
+        "reference_lifetime_operation_hours"
+    ] == pytest.approx(180_000)
 
 
 def test_electric_heat_factor_rejects_missing_positive_input():

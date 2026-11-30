@@ -2368,7 +2368,16 @@ class Electricity(BaseTransformation):
                         "electricity infrastructure exchanges": infrastructure_records,
                     }
                 )
-                iam_region = self.geo.ecoinvent_to_iam_location(dataset["location"])
+                dataset_location = dataset["location"]
+                iam_region = (
+                    dataset_location
+                    if dataset_location in getattr(self.iam_data, "regions", ())
+                    else getattr(self, "ecoinvent_to_iam_loc", {}).get(
+                        dataset_location
+                    )
+                )
+                if iam_region is None:
+                    iam_region = self.geo.ecoinvent_to_iam_location(dataset_location)
                 generation = select_mapped_value(generation_data, "iam_aliases")
                 capacity = select_mapped_value(capacity_data, "capacity_aliases")
                 capacity_subtract_technologies = mapping.get(

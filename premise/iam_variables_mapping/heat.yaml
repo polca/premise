@@ -528,7 +528,9 @@ heat, secondary, from natural gas CHP:
   conversion: none
   ecoinvent_aliases:
     fltr:
-      name: heat and power co-generation, natural gas, conventional power plant, 100MW electrical
+      name:
+        - heat and power co-generation, natural gas, combined cycle power plant, 400MW electrical
+        - heat and power co-generation, natural gas, conventional power plant, 100MW electrical
       reference product: heat
   iam_aliases:
     remind: SE|Heat|Gas|Combined Heat and Power
@@ -552,6 +554,10 @@ heat, secondary, from natural gas residual:
         - variable: SE|Heat|+|Gas
         - variable: SE|Heat|Gas|Combined Heat and Power
           coefficient: -1
+  capacity_aliases:
+    remind: Cap|Heat|+|Gas
+  lifetime_aliases:
+    remind: Tech|Heat|Gas|Lifetime
 
 heat, secondary, from natural gas with CCS:
   layer: secondary_supply
