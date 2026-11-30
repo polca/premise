@@ -379,18 +379,114 @@ ecoinvent cathode inventories.
 Configured density targets
 --------------------------
 
-These density targets and mass factors are generated from the packaged
-configuration. Except for the explicit VRFB whole-system reference in
-:doc:`battery-stationary`, they refer to cells. They are not whole-pack densities or absolute pack masses.
-The aliases determine which capacity markets receive each trajectory.
+The packaged configuration supplies the density targets and identifies which
+capacity markets receive each trajectory. Targets typically use kWh per kg
+of cells. The VRFB reference in :doc:`battery-stationary` uses kWh per kg of
+the installed system.
+
+The **2050 mass multiplier** equals the mean 2020 density divided by the mean
+2050 density. Premise multiplies the baseline kilogram exchanges in each
+matching capacity market by this ratio. For NMC811, 0.280 / 0.340 = 0.8235,
+so each baseline kilogram of cells per kWh becomes about 0.824 kg per kWh in
+2050, a 17.6% decrease. In a separated-cell route, cell supply and its
+associated retirement scale together while separately supplied hardware and
+controls stay fixed. In a complete-pack route, the multiplier applies to the
+pack purchase and any corresponding kilogram retirement exchange.
 
 The Source column identifies the literature or modelling assumption behind
 each 2050 endpoint. Premise uses Hasselwander et al. (2023) to inform its
 2050 assumptions. That paper labels its future NMC and LFP/LMFP estimates
 as 2030 values. The table displays densities to three decimal places and
-calculates mass factors from the unrounded values.
+calculates multipliers from the unrounded values.
 
 .. include:: /reference/generated/battery-density.inc
+
+.. _battery-pack-cell-shares:
+
+Cell share of pack mass
+------------------------
+
+The cell share is the cell mass divided by the total installed pack mass,
+including the hardware, cooling and controls specified by each design. The
+table gives baseline shares for the bundled capacity references in
+``lci-battery-capacity.xlsx`` and the chemistry-specific workbooks. For
+separated-cell references, the denominator adds the installed masses of cells,
+other pack components and controls on the same nominal kWh basis. When only
+cell mass decreases over time, its share of the pack also decreases.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Chemistry
+     - Cells (% of pack mass)
+     - Baseline inventory reference
+   * - NMC111
+     - 72.38%
+     - NMC111 pack hardware and separate controls
+   * - NMC532
+     - 70.95%
+     - NMC622 pack hardware proxy with NMC532 cells
+   * - NMC622
+     - 70.95%
+     - NMC622 pack hardware and separate controls
+   * - NMC811
+     - 71.04%
+     - NMC811 pack hardware and separate controls
+   * - NMC955
+     - 70.95%
+     - :ref:`Separated-cell capacity reference <nmc955-separated-cell-reference>` using NMC622 pack hardware as a proxy
+   * - NCA
+     - 70.49%
+     - NCA pack hardware and separate controls
+   * - LFP
+     - 72.52%
+     - :ref:`Curated LFP pack <lfp-curated-reference>` with 147.58 kg of cells per 203.49 kg pack
+   * - LTO
+     - 70.95%
+     - NMC622 pack hardware proxy with LTO cells
+   * - LMO
+     - 75.18%
+     - LiMn₂O₄ pack hardware and separate controls
+   * - Li-O2
+     - 54.70%
+     - 182.60 kg of cells per 333.85 kg system, including the oxygen tank and cooling
+   * - Li-S
+     - 72.89%
+     - Capacity reference with module hardware and separate controls and cooling
+   * - SiB
+     - 72.33%
+     - Sodium-ion NMMT capacity reference with module hardware and separate controls and cooling
+   * - VRFB
+     - —
+     - Installed flow battery system, including the stack, electrolyte and tanks
+   * - ORFB
+     - —
+     - Organic flow battery stack and external electrolyte system
+   * - HRFB
+     - —
+     - Hybrid flow battery stack and external electrolyte system
+   * - Lead-acid
+     - —
+     - Whole-battery purchase in the stationary capacity market
+   * - ASSB-polymer
+     - 72.60%
+     - Separated-cell capacity reference using NMC955 pack hardware as a proxy
+   * - ASSB-oxidic
+     - 72.60%
+     - Separated-cell capacity reference using NMC955 pack hardware as a proxy
+   * - ASSB-sulfidic
+     - 72.60%
+     - Separated-cell capacity reference using NMC955 pack hardware as a proxy
+   * - Sodium–nickel chloride
+     - —
+     - Whole-battery purchase used for the stationary ``NAS`` scenario category
+
+A dash indicates that the reference describes a flow battery system or that the
+capacity inventory purchases the whole battery with no separate cell mass.
+The standalone **NMC955** and **solid-state** complete-pack recipes each use
+**72.59%** cells by mass. The standalone **LTO** pack uses **75.00%**. The
+:doc:`battery-components` chapter describes the separate vehicle buffer-pack
+references, which use **70%** cells by mass.
 
 Battery mass uncertainty over time
 ----------------------------------

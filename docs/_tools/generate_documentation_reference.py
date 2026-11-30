@@ -386,7 +386,7 @@ def generate():
             "Chemistry",
             "2020 mean (kWh/kg reference)",
             "2050 mean (kWh/kg reference)",
-            "2050 mass factor",
+            "2050 mass multiplier vs. 2020",
             "Source",
             "CLIC capacity dataset",
         ],

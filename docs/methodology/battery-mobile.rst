@@ -81,7 +81,8 @@ The configured density values supply relative growth factors and must not be
 interpreted as whole-pack densities or used alone to infer absolute kg/kWh.
 
 The shared :doc:`battery-inventories` page gives the configured density
-trajectories, uncertainty rule and profile-specific manufacturing assumptions.
+trajectories, :ref:`battery-pack-cell-shares`, uncertainty rule and
+profile-specific manufacturing assumptions.
 The :ref:`NMC955 separated-cell reference <nmc955-separated-cell-reference>`
 explains its fixed hardware and cell-capacity basis.
 
@@ -191,7 +192,7 @@ Worked example and checks
 ---------------------------
 
 For NMC811, the configured mean cell densities are 0.28 kWh/kg in 2020 and
-0.34 in 2050. The 2050 mass factor is 0.28/0.34 = 0.8235. An illustrative
+0.34 in 2050. The 2050 mass multiplier is 0.28/0.34 = 0.8235. An illustrative
 starting coefficient of 5 kg/kWh therefore becomes 4.118 kg/kWh; 5 kg/kWh is
 an example, not a universal inventory coefficient. Check the actual market's
 kilogram exchanges, chemistry share closure and its consumer. For storage

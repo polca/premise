@@ -111,7 +111,7 @@ Worked example and checks
 ---------------------------
 
 For NMC811, the configured mean cell densities are 0.28 kWh/kg in 2020 and
-0.34 in 2050. The 2050 mass factor is 0.28/0.34 = 0.8235. An illustrative
+0.34 in 2050. The 2050 mass multiplier is 0.28/0.34 = 0.8235. An illustrative
 starting coefficient of 5 kg/kWh therefore becomes 4.118 kg/kWh; 5 kg/kWh is
 an example, not a universal inventory coefficient. Check the actual market's
 kilogram exchanges, chemistry share closure and its consumer. For storage
@@ -121,8 +121,9 @@ Sources and inventory details
 -------------------------------
 
 See :ref:`battery-density-targets` for the configured trajectories and
-:doc:`battery-inventories` for manufacturing references shared with mobile
-applications. Electronics, material inputs and cooling are documented in
+:ref:`battery-pack-cell-shares` for the baseline pack compositions. The
+manufacturing references shared with mobile applications are documented in
+:doc:`battery-inventories`. Electronics, material inputs and cooling are documented in
 :doc:`battery-components`. The stationary-specific flow-battery references
 follow below.
 
