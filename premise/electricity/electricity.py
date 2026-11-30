@@ -145,7 +145,12 @@ def load_electricity_variables() -> dict:
 def power_plant_reference_capacity_kw(
     name: str, comment: str | None = None
 ) -> float | None:
-    """Read nameplate capacity from an ecoinvent infrastructure name or comment."""
+    """Read capacity represented by an ecoinvent infrastructure unit.
+
+    Some hydro construction activities contain an aggregate fleet inventory,
+    not one average plant. For those datasets, the reference capacity must be
+    the fleet total reported by the inventory source.
+    """
 
     if WIND_TURBINE_1_3_MW_PATTERN.search(name or "") and "turbine" in (name or "").lower():
         # User-approved representative capacity for ecoinvent's 1-3 MW class.
@@ -157,35 +162,66 @@ def power_plant_reference_capacity_kw(
         return capacity
 
     comment = comment or ""
-    # The ecoinvent run-of-river inventory is based on a representative sample
-    # that includes Greifenstein (237 MW). Use that cited reference plant as
-    # the representative unit capacity for this infrastructure class.
+    lower_name = (name or "").lower()
+
+    # This provider's construction exchanges represent the complete sample of
+    # 52 Swiss reservoir plants. Preserve the documented fleet capacity;
+    # dividing by 52 would pair a fleet inventory with one average plant.
+    if "reservoir" in lower_name and re.search(
+        r"\b52\s+reservoir power plants\b", comment, re.I
+    ):
+        aggregate = re.search(
+            r"\binstalled capacity of\s*(?P<capacity>[\d,]+(?:\.\d+)?)\s*MW\b",
+            comment,
+            re.I,
+        )
+        if aggregate:
+            return float(aggregate.group("capacity").replace(",", "")) * 1_000
     if (
-        "run-of-river" in (name or "").lower()
+        "reservoir" in lower_name
+        and re.search(r"Swiss dams only", comment, re.I)
+        and re.search(r"directly applied to .*alpine region", comment, re.I | re.S)
+    ):
+        # Alpine RoW uses the same Swiss aggregate as the RER construction
+        # inventory, although its comment omits the numeric total.
+        return 9_130_000
+
+    if "run-of-river" in lower_name:
+        if re.search(
+            r"entire power plant park of Switzerland with an annual net electricity output of\s*15,?484\s*GWh",
+            comment,
+            re.I,
+        ):
+            # The Swiss and European inventories are normalized to the full
+            # Swiss run-of-river fleet. SFOE's 2000 statistics report 3,570 MW
+            # installed capacity; 237 MW is only Greifenstein, one sampled plant.
+            return 3_570_000
+        if (
+            re.search(
+                r"representative sample of 5 run-of-river power plants in Switzerland and Austria",
+                comment,
+                re.I,
+            )
+            and re.search(r"directly applied to .*plant-mixes in other countries", comment, re.I | re.S)
+        ):
+            return 3_570_000
+
+    # Keep the single-plant Greifenstein fallback for comments that mention
+    # this plant without describing the full Swiss fleet inventory.
+    if (
+        "run-of-river" in lower_name
         and re.search(r"Donaukraftwerk\s+Greifenstein", comment, re.I)
         and re.search(r"max\.?\s*(?:Leistung|capacity)\s*237\s*MW", comment, re.I)
     ):
         return 237_000
-    if (
-        "run-of-river" in (name or "").lower()
-        and re.search(
-            r"representative sample of \d+ run-of-river power plants in "
-            r"Switzerland and Austria",
-            comment,
-            re.I,
-        )
-        and re.search(r"directly applied to .* plant-mixes in other countries", comment, re.I)
-    ):
-        # ecoinvent's RoW provider explicitly reuses the Swiss/Austrian sample;
-        # use the same user-approved 237 MW reference capacity for that copy.
-        return 237_000
 
     plant_mix = PLANT_MIX_CAPACITY_PATTERN.search(comment)
     if plant_mix:
-        count = float(plant_mix.group("count").replace(",", ""))
+        # These comments state the combined capacity of the inventory sample.
+        # The construction unit contains that sample's aggregated inputs, so
+        # return its total capacity instead of an arithmetic per-plant mean.
         total_kw = float(plant_mix.group("total").replace(",", "")) * 1000
-        if count > 0:
-            return total_kw / count
+        return total_kw
 
     weighted_mix_capacity = _weighted_capacity_from_mix_comment(comment)
     if weighted_mix_capacity is not None:
@@ -285,10 +321,38 @@ def _reference_capacity_from_infrastructure_exchange(
 
     is_market = str(provider.get("name", "")).lower().startswith("market for ")
     if not is_market:
+        provider_name = str(provider.get("name", ""))
+        provider_comment = str(provider.get("comment", ""))
         comment_capacity = power_plant_reference_capacity_kw(
-            provider.get("name", ""), provider.get("comment", "")
+            provider_name, provider_comment
         )
         if comment_capacity is not None:
+            if (
+                "run-of-river" in provider_name.lower()
+                and re.search(
+                    r"entire power plant park of Switzerland with an annual net electricity output of\s*15,?484\s*GWh",
+                    provider_comment,
+                    re.I,
+                )
+            ) or (
+                "run-of-river" in provider_name.lower()
+                and re.search(
+                    r"representative sample of 5 run-of-river power plants in Switzerland and Austria",
+                    provider_comment,
+                    re.I,
+                )
+            ):
+                return comment_capacity, "SFOE 2000 Swiss run-of-river fleet capacity (3,570 MW)"
+            if "reservoir" in provider_name.lower() and re.search(
+                r"\b52\s+reservoir power plants\b", provider_comment, re.I
+            ):
+                return comment_capacity, "documented aggregate capacity for 52 reservoir plants (9,130 MW)"
+            if "reservoir" in provider_name.lower() and re.search(
+                r"Swiss dams only", provider_comment, re.I
+            ) and re.search(r"directly applied to .*alpine region", provider_comment, re.I | re.S):
+                return comment_capacity, "copied 52-plant Swiss aggregate capacity (9,130 MW)"
+            if PLANT_MIX_CAPACITY_PATTERN.search(provider_comment):
+                return comment_capacity, "documented aggregate capacity across inventory sample"
             return comment_capacity, "capacity stated or derived from provider comment"
         return None, None
 

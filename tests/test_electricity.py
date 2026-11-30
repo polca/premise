@@ -106,15 +106,15 @@ def test_power_plant_reference_capacity_from_product_name(name, expected):
         ("This gas power plant has a net capacity of 250 MWe.", 250_000),
         (
             "A representative sample of 42 run-of-river power plants combine for 13,787 MW.",
-            pytest.approx(13_787_000 / 42),
+            13_787_000,
         ),
         (
             "A sample of 52 reservoir power plants has an annual gross production output of 17.8 TWh and an installed capacity of 9,130 MW.",
-            pytest.approx(9_130_000 / 52),
+            9_130_000,
         ),
         (
             "The inventory is based on a sample of 20 reservoir power plants that total 22583 MW.",
-            pytest.approx(22_583_000 / 20),
+            22_583_000,
         ),
         ("The plant class covers capacities from 100 MW to 500 MW.", None),
         ("The dust collector connects to a furnace with capacity between 500 and 1000 kW.", None),
@@ -146,7 +146,7 @@ def test_run_of_river_uses_greifenstein_reference_capacity():
     ) == 237_000
 
 
-def test_run_of_river_row_copy_uses_greifenstein_reference_capacity():
+def test_run_of_river_row_copy_uses_swiss_fleet_capacity():
     comment = (
         "Only a representative sample of 5 run-of-river power plants in "
         "Switzerland and Austria is used for calculating the inputs. "
@@ -155,7 +155,28 @@ def test_run_of_river_row_copy_uses_greifenstein_reference_capacity():
     )
     assert power_plant_reference_capacity_kw(
         "hydropower plant construction, run-of-river", comment
-    ) == 237_000
+    ) == 3_570_000
+
+
+def test_run_of_river_swiss_fleet_uses_aggregate_capacity():
+    comment = (
+        "The determined specific data was then related to the entire power plant "
+        "park of Switzerland with an annual net electricity output of 15484 GWh/a. "
+        "Donaukraftwerk Greifenstein (Brux 1983; max. Leistung 237 MW)."
+    )
+    assert power_plant_reference_capacity_kw(
+        "hydropower plant construction, run-of-river", comment
+    ) == 3_570_000
+
+
+def test_alpine_reservoir_row_copy_uses_aggregate_capacity():
+    comment = (
+        "This study addresses Swiss dams only. The data have been directly "
+        "applied to preliminary describe dam-mixes in the alpine region."
+    )
+    assert power_plant_reference_capacity_kw(
+        "hydropower plant construction, reservoir, alpine region", comment
+    ) == 9_130_000
 
 
 def test_power_plant_reference_capacity_uses_supplier_mix_for_market():
