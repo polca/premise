@@ -3,6 +3,8 @@ Integrates projections regarding heat production and supply.
 """
 
 import copy
+import math
+import re
 import uuid
 
 import xarray as xr
@@ -118,6 +120,10 @@ INDUSTRIAL_LEGACY_INPUTS = [
         ),
     ]
 ]
+
+HEAT_PUMP_REFERENCE_CAPACITY_PATTERN = re.compile(
+    r"(?P<value>\d+(?:\.\d+)?)\s*(?P<unit>MW|kW)\b", re.IGNORECASE
+)
 
 
 def normalize_cogeneration_heat_efficiency(database, regions) -> None:
@@ -245,6 +251,7 @@ def _update_heat(scenario, version, system_model):
 
     heat.fetch_fuel_market_co2_emissions()
     heat.regionalize_activities()
+    heat.update_heat_pump_infrastructure()
     heat.adjust_carbon_dioxide_emissions()
 
     heat.create_layered_heat_markets()
@@ -570,6 +577,259 @@ class Heat(BaseTransformation):
         if year in array.coords["year"]:
             return array.sel(year=year)
         return array.interp(year=year)
+
+    @staticmethod
+    def _iam_scalar(data, technology: str, region: str, year: int):
+        """Select a technology value and its declared IAM unit."""
+        if data is None or "variables" not in data.dims or "region" not in data.dims:
+            return None
+        if technology not in data.coords["variables"].values:
+            return None
+        if region not in data.coords["region"].values:
+            return None
+        unit = data.attrs.get("unit", {}).get(technology)
+        if unit is None:
+            return None
+        value = (
+            Heat._select_year(data, year)
+            .sel(region=region, variables=technology)
+            .values.item()
+        )
+        return float(value), str(unit)
+
+    @staticmethod
+    def _capacity_kw(value: float, unit: str) -> float | None:
+        normalized = unit.strip().lower()
+        factors = {"kw": 1.0, "mw": 1e3, "gw": 1e6}
+        factor = factors.get(normalized)
+        return value * factor if factor is not None else None
+
+    @staticmethod
+    def _heat_output_ej_per_year(value: float, unit: str) -> float | None:
+        normalized = unit.strip().lower().replace(" ", "")
+        factors = {"ej/yr": 1.0, "ej/year": 1.0, "pj/yr": 1e-3, "pj/year": 1e-3}
+        factor = factors.get(normalized)
+        return value * factor if factor is not None else None
+
+    @staticmethod
+    def _lifetime_years(value: float, unit: str) -> float | None:
+        if unit.strip().lower() not in {"year", "years", "yr", "yrs"}:
+            return None
+        return value
+
+    def update_heat_pump_infrastructure(self) -> None:
+        """Annualize the industrial heat-pump infrastructure over IAM service.
+
+        REMIND reports heat output, installed thermal capacity, and lifetime.
+        The CLIC reference activity is per MJ and its pump exchange identifies
+        the rated thermal capacity in the provider product/name.
+        """
+        technology = "heat, secondary, from heat pump"
+        metadata = self.heat_metadata.get(technology, {})
+        capacity_variable = metadata.get("capacity_aliases", {}).get(self.model)
+        lifetime_variable = metadata.get("lifetime_aliases", {}).get(self.model)
+        generation_variable = metadata.get("iam_aliases", {}).get(self.model)
+        datasets = self.heat_techs.get(technology, [])
+
+        if not datasets or not all(
+            (capacity_variable, lifetime_variable, generation_variable)
+        ):
+            return
+
+        seen = set()
+        for dataset in datasets:
+            identity = dataset.get("code") or id(dataset)
+            if identity in seen:
+                continue
+            seen.add(identity)
+            if dataset.get("unit") != "megajoule":
+                continue
+
+            infrastructure = [
+                exchange
+                for exchange in dataset.get("exchanges", [])
+                if exchange.get("type") == "technosphere"
+                and exchange.get("unit") == "unit"
+                and "heat pump"
+                in " ".join(
+                    str(exchange.get(key, "")) for key in ("name", "product")
+                ).lower()
+            ]
+            if not infrastructure:
+                dataset.setdefault("log parameters", {}).update(
+                    {
+                        "heat pump infrastructure exchange audit": (
+                            "no unit-based industrial heat-pump infrastructure exchange found"
+                        ),
+                        "heat pump infrastructure exchanges": [],
+                    }
+                )
+                logger.warning(
+                    "No unit-based heat-pump infrastructure exchange found in %s (%s).",
+                    dataset.get("name"),
+                    dataset.get("location"),
+                )
+                continue
+
+            records = []
+            unresolved = []
+            for exchange in infrastructure:
+                label = " ".join(
+                    str(exchange.get(key, "")) for key in ("name", "product")
+                )
+                match = HEAT_PUMP_REFERENCE_CAPACITY_PATTERN.search(label)
+                capacity_kw = None
+                if match:
+                    capacity_kw = float(match.group("value")) * (
+                        1000 if match.group("unit").lower() == "mw" else 1
+                    )
+                records.append(
+                    {
+                        "provider": label.strip(),
+                        "provider_capacity_kW": capacity_kw,
+                        "old_amount": float(exchange.get("amount", 0)),
+                    }
+                )
+                if capacity_kw is None:
+                    unresolved.append(label.strip())
+
+            iam_region = dataset.get("location")
+            if iam_region not in getattr(self.iam_data, "regions", []):
+                iam_region = self.ecoinvent_to_iam_loc.get(iam_region)
+
+            generation = (
+                self._iam_scalar(
+                    self.iam_data.secondary_heat_supply,
+                    technology,
+                    iam_region,
+                    self.year,
+                )
+                if iam_region
+                else None
+            )
+            capacity = (
+                self._iam_scalar(
+                    getattr(self.iam_data, "heat_capacity", None),
+                    technology,
+                    iam_region,
+                    self.year,
+                )
+                if iam_region
+                else None
+            )
+            lifetime = (
+                self._iam_scalar(
+                    getattr(self.iam_data, "heat_technology_lifetimes", None),
+                    technology,
+                    iam_region,
+                    self.year,
+                )
+                if iam_region
+                else None
+            )
+
+            generation_ej = (
+                self._heat_output_ej_per_year(*generation)
+                if generation is not None
+                else None
+            )
+            capacity_kw = self._capacity_kw(*capacity) if capacity is not None else None
+            lifetime_years = (
+                self._lifetime_years(*lifetime) if lifetime is not None else None
+            )
+            valid = (
+                generation_ej is not None
+                and capacity_kw is not None
+                and lifetime_years is not None
+                and all(
+                    math.isfinite(value)
+                    for value in (generation_ej, capacity_kw, lifetime_years)
+                )
+                and generation_ej > 0
+                and capacity_kw > 0
+                and lifetime_years > 0
+            )
+            load_factor = (
+                generation_ej / (capacity_kw / 1e6 * 0.031536) if valid else None
+            )
+            if (
+                load_factor is None
+                or not math.isfinite(load_factor)
+                or not 0 < load_factor <= 1.001
+            ):
+                dataset.setdefault("log parameters", {}).update(
+                    {
+                        "heat pump infrastructure exchange audit": (
+                            "skipped: REMIND output, capacity or lifetime unavailable, "
+                            "or implied load factor outside (0, 1]"
+                        ),
+                        "heat pump infrastructure exchanges": records,
+                    }
+                )
+                logger.warning(
+                    "Skipping industrial heat-pump infrastructure scaling for %s (%s): "
+                    "IAM values or implied load factor are unavailable or invalid.",
+                    dataset.get("name"),
+                    dataset.get("location"),
+                )
+                continue
+
+            load_factor = min(load_factor, 1.0)
+            production = [
+                exchange
+                for exchange in ws.production(dataset)
+                if exchange.get("unit") == dataset.get("unit")
+                and exchange.get("product", dataset.get("reference product"))
+                == dataset.get("reference product")
+            ]
+            output_amount = sum(
+                float(exchange.get("amount", 0)) for exchange in production
+            )
+            if output_amount <= 0 or not infrastructure:
+                dataset.setdefault("log parameters", {}).update(
+                    {
+                        "heat pump infrastructure exchange audit": (
+                            "skipped: no positive MJ reference output or no unit-based pump exchange"
+                        ),
+                        "heat pump infrastructure exchanges": records,
+                    }
+                )
+                continue
+
+            for exchange, record in zip(infrastructure, records):
+                reference_capacity_kw = record["provider_capacity_kW"]
+                if reference_capacity_kw is None:
+                    continue
+                new_amount = output_amount / (
+                    reference_capacity_kw * 3.6 * 8760 * load_factor * lifetime_years
+                )
+                exchange["amount"] = new_amount
+                record["reference_capacity_kW"] = reference_capacity_kw
+                record["new_amount"] = new_amount
+
+            dataset.setdefault("log parameters", {}).update(
+                {
+                    "calculated heat pump load factor": float(load_factor),
+                    "calculated heat pump load factor unit": "fraction",
+                    "REMIND heat pump output": float(generation_ej),
+                    "REMIND heat pump output unit": "EJ/year",
+                    "REMIND heat pump capacity": float(capacity_kw),
+                    "REMIND heat pump capacity unit": "kW",
+                    "REMIND heat pump lifetime": float(lifetime_years),
+                    "REMIND heat pump lifetime unit": "years",
+                    "REMIND heat pump capacity variable": capacity_variable,
+                    "REMIND heat pump output variable": generation_variable,
+                    "REMIND heat pump lifetime variable": lifetime_variable,
+                    "heat pump infrastructure exchanges": records,
+                    "heat pump infrastructure exchange audit": (
+                        "some exchanges need rated-capacity review"
+                        if unresolved
+                        else "updated using REMIND heat output, capacity and lifetime"
+                    ),
+                }
+            )
+            if any("new_amount" in record for record in records):
+                self.write_log(dataset=dataset, status="updated")
 
     def _select_suppliers(self, technology: str, region: str) -> tuple[list, str]:
         activities = self.heat_techs.get(technology, [])

@@ -560,6 +560,12 @@ class IAMDataCollection:
 
         heat_mapping = load_heat_mapping(IAM_HEATING_VARS, self.model)
         heat_raw_vars = heat_expression_variables(heat_mapping)
+        heat_capacity_vars = self.__get_iam_variable_labels(
+            IAM_HEATING_VARS, variable="capacity_aliases"
+        )
+        heat_lifetime_vars = self.__get_iam_variable_labels(
+            IAM_HEATING_VARS, variable="lifetime_aliases"
+        )
 
         final_energy_vars = self.__get_iam_variable_labels(
             IAM_FINAL_ENERGY_VARS, variable="iam_aliases"
@@ -652,6 +658,8 @@ class IAMDataCollection:
                 land_use_vars.values(),
                 land_use_change_vars.values(),
                 heat_raw_vars,
+                heat_capacity_vars.values(),
+                heat_lifetime_vars.values(),
                 other_vars.values(),
                 roadfreight_prod_vars.values(),
                 roadfreight_energy_vars.values(),
@@ -939,6 +947,23 @@ class IAMDataCollection:
         self.buildings_heat_end_use = heat_layers["buildings_end_use"]
         self.industrial_heat_end_use = heat_layers["industrial_end_use"]
         self.secondary_heat_supply = heat_layers["secondary_supply"]
+
+        # Keep installed heat capacity and technology lifetimes separate from
+        # the heat output mix. These physical quantities will be used to
+        # annualize heat-plant infrastructure once the heat transformation
+        # applies capacity-based scaling, analogous to electricity plants.
+        self.heat_capacity = self.__fetch_market_data(
+            data=data,
+            input_vars=heat_capacity_vars,
+            system_model="cutoff",
+            normalize=False,
+        )
+        self.heat_technology_lifetimes = self.__fetch_market_data(
+            data=data,
+            input_vars=heat_lifetime_vars,
+            system_model="cutoff",
+            normalize=False,
+        )
 
         # Third-party integrations historically accessed these two attributes.
         # Keep the names as aliases while the premise heat transformation uses

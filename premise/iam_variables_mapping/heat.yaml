@@ -601,6 +601,10 @@ heat, secondary, from heat pump:
   iam_aliases:
     remind: SE|Heat|Electricity|Heat Pump
     remind-eu: SE|Heat|Electricity|Heat Pump
+  capacity_aliases:
+    remind: Cap|Heat|+|Electricity|Heat Pump
+  lifetime_aliases:
+    remind: Tech|Heat|Electricity|Heat Pump|Lifetime
   assumption: REMIND's equal geothermal bookkeeping alias is intentionally not added a second time.
 
 heat, secondary, from geothermal:
