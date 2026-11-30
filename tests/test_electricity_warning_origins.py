@@ -202,6 +202,8 @@ def test_electricity_update_captures_quality_before_changing_inventory(monkeypat
     for name in (
         "create_missing_power_plant_datasets",
         "adjust_coal_power_plant_emissions",
+        "correct_texas_oil_chp_combustion_co2",
+        "correct_peru_oil_power_combustion_co2",
         "update_efficiency_of_solar_pv",
         "correct_hydropower_water_emissions",
         "create_region_specific_power_plants",
@@ -209,6 +211,7 @@ def test_electricity_update_captures_quality_before_changing_inventory(monkeypat
         "update_electricity_markets",
         "clear_validation_provenance",
         "relink_datasets",
+        "update_power_plant_infrastructure",
     ):
         setattr(Transformation, name, lambda self: None)
     reports = []

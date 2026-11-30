@@ -103,6 +103,20 @@ def plan_hybrid_inventories(
                 )
                 for role in applicable_roles(sector, definitions, scenario):
                     pending.extend(graph["roles"].get(filename, {}).get(role, ()))
+        if sector == "electricity" and any(
+            scenario.get("model") == "remind" for scenario in scenarios
+        ):
+            from ..electricity.photovoltaic import PV_COUNTRY_ADAPTER_NAMES
+
+            # The REMIND infrastructure update also acts on PV adapters that
+            # have no separate role in the REMIND electricity market.
+            pending.extend(
+                index
+                for index in graph["files"]
+                .get("lci-PV-2026-electricity.xlsx", {})
+                .get("nodes", ())
+                if nodes[index]["identity"][0] in PV_COUNTRY_ADAPTER_NAMES
+            )
         if sector == "battery":
             pending.extend(
                 node["id"]

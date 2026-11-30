@@ -208,7 +208,21 @@ def test_power_plant_reference_capacity_uses_supplier_mix_for_market():
     assert basis == "supplier-share-weighted market capacity"
 
 
-def test_remind_power_plant_infrastructure_uses_lifetime_generation():
+@pytest.mark.parametrize(
+    "generation_ej, expected_load_factor",
+    [
+        (1.5768, 0.5),
+        (3.1536, 1.0),
+        (3.46896, 1.0),
+        (0.0, None),
+        (-1.5768, None),
+        (float("nan"), None),
+    ],
+    ids=["normal", "full", "capped", "zero", "negative", "nonfinite"],
+)
+def test_remind_power_plant_infrastructure_uses_lifetime_generation(
+    generation_ej, expected_load_factor
+):
     technology = "Gas CC"
 
     def iam_data(value, unit):
@@ -246,7 +260,7 @@ def test_remind_power_plant_infrastructure_uses_lifetime_generation():
     electricity.model = "remind"
     electricity.year = 2050
     electricity.iam_data = SimpleNamespace(
-        electricity_generation=iam_data(1.5768, "EJ/yr"),
+        electricity_generation=iam_data(generation_ej, "EJ/yr"),
         electricity_capacity=iam_data(100, "GW"),
         electricity_technology_lifetimes=iam_data(40, "years"),
     )
@@ -260,16 +274,214 @@ def test_remind_power_plant_infrastructure_uses_lifetime_generation():
 
     electricity.update_power_plant_infrastructure()
 
-    expected_load_factor = 0.5
-    expected_amount = 1 / (400_000 * expected_load_factor * 8760 * 40)
     exchange = dataset["exchanges"][1]
-    assert exchange["amount"] == pytest.approx(expected_amount)
     parameters = dataset["log parameters"]
-    assert parameters["calculated electricity load factor"] == pytest.approx(0.5)
+    if expected_load_factor is None:
+        assert exchange["amount"] == plant_amount
+        assert "calculated electricity load factor" not in parameters
+        assert not logs
+        return
+
+    expected_amount = 1 / (400_000 * expected_load_factor * 8760 * 40)
+    assert exchange["amount"] == pytest.approx(expected_amount, abs=0)
+    assert parameters["calculated electricity load factor"] == pytest.approx(
+        expected_load_factor
+    )
     assert parameters["REMIND electricity plant lifetime"] == pytest.approx(40)
     assert parameters["REMIND electricity plant lifetime unit"] == "years"
     assert parameters["electricity infrastructure exchanges"][0]["reference_capacity_kW"] == 400_000
     assert logs == [{"dataset": dataset, "status": "updated"}]
+
+
+@pytest.mark.parametrize(
+    "suffix,product,capacity_labels,source_yields",
+    [
+        (", commercial", "electricity, medium voltage", ("250 kWp", "10 MW"), (924, 980)),
+        (", domestic", "electricity, low voltage", ("10 kWp", "10 kWp"), (924, 647)),
+        (", residential", "electricity, low voltage", ("10 kWp", "10 kWp"), (924, 647)),
+        ("", "electricity, low voltage", ("10 kWp", "10 MW"), (924, 980)),
+        (
+            ", production mix",
+            "electricity, photovoltaic, at plant",
+            ("10 kWp", "10 MW"),
+            (924, 980),
+        ),
+    ],
+)
+def test_remind_national_pv_adapter_preserves_country_supplier_shares(
+    suffix, product, capacity_labels, source_yields
+):
+    technology = "Solar PV Centralized"
+
+    def iam_data(value, unit):
+        return xr.DataArray(
+            [[[value]]],
+            dims=("region", "variables", "year"),
+            coords={"region": ["World"], "variables": [technology], "year": [2050]},
+            attrs={"unit": {technology: unit}},
+        )
+
+    shares = (0.7, 0.3)
+    capacity_by_label = {"250 kWp": 250, "10 kWp": 10, "10 MW": 10_000}
+    mounting_by_yield = {924: "flat-roof", 647: "facade", 980: "ground-mounted"}
+    capacities = tuple(capacity_by_label[label] for label in capacity_labels)
+    mountings = tuple(mounting_by_yield[value] for value in source_yields)
+    source_lifetime = 30
+    infrastructure = []
+    for share, capacity, source_yield, capacity_label, mounting in zip(
+        shares, capacities, source_yields, capacity_labels, mountings
+    ):
+        infrastructure.append(
+            {
+                "name": (
+                    "photovoltaic installation construction, "
+                    f"{capacity_label}, {mounting}, single-crystalline silicon"
+                ),
+                "product": f"photovoltaic installation, {capacity_label}",
+                "location": "GLO",
+                "unit": "unit",
+                "amount": share / (capacity * source_yield * source_lifetime),
+                "type": "technosphere",
+            }
+        )
+    dataset = {
+        "name": "electricity production, photovoltaic" + suffix,
+        "reference product": product,
+        "location": "CH",
+        "unit": "kilowatt hour",
+        "pv mix origin": "reported national mix",
+        "pv yield origin": "reported national yield",
+        "pv lifetime years": source_lifetime,
+        "exchanges": [
+            {
+                "name": "electricity production, photovoltaic" + suffix,
+                "product": product,
+                "location": "CH",
+                "unit": "kilowatt hour",
+                "amount": 1.0,
+                "type": "production",
+            },
+            *infrastructure,
+        ],
+    }
+    electricity = Electricity.__new__(Electricity)
+    electricity.model = "remind"
+    electricity.year = 2050
+    electricity.iam_data = SimpleNamespace(
+        regions=["World"],
+        electricity_generation=iam_data(1.5768, "EJ/yr"),
+        electricity_capacity=iam_data(100, "GW"),
+        electricity_technology_lifetimes=iam_data(40, "years"),
+    )
+    electricity.ecoinvent_to_iam_loc = {"CH": "World"}
+    electricity.geo = SimpleNamespace(
+        ecoinvent_to_iam_location=lambda location: "World"
+    )
+    electricity.database = [dataset]
+    electricity.powerplant_map = {
+        technology: [dataset] if suffix == ", commercial" else []
+    }
+    electricity.write_log = lambda **kwargs: None
+
+    electricity.update_power_plant_infrastructure()
+
+    iam_load_factor = 0.5
+    for exchange, share, capacity in zip(infrastructure, shares, capacities):
+        expected = share / (capacity * iam_load_factor * 8760 * 40)
+        assert exchange["amount"] == pytest.approx(expected, rel=1e-12, abs=0)
+    records = dataset["log parameters"]["electricity infrastructure exchanges"]
+    assert [record["PV electricity share"] for record in records] == pytest.approx(
+        shares
+    )
+    assert dataset["log parameters"]["electricity infrastructure exchange audit"] == (
+        "updated national PV installation exchanges while preserving supplier shares"
+    )
+
+
+def test_texas_oil_chp_correction_uses_companion_combustion_factor():
+    def activity(name, product, fuel, combustion, treatment):
+        return {
+            "name": name,
+            "location": "US-TRE",
+            "reference product": product,
+            "code": name,
+            "exchanges": [
+                {
+                    "name": "heavy fuel oil",
+                    "product": "heavy fuel oil",
+                    "amount": fuel,
+                    "unit": "kilogram",
+                    "type": "technosphere",
+                },
+                {
+                    "name": "Carbon dioxide, fossil",
+                    "amount": treatment,
+                    "unit": "kilogram",
+                    "type": "biosphere",
+                },
+                {
+                    "name": "Carbon dioxide, fossil",
+                    "amount": combustion,
+                    "unit": "kilogram",
+                    "type": "biosphere",
+                },
+            ],
+        }
+
+    reference = activity(
+        "electricity production, oil", "electricity, high voltage", 0.3, 0.96, 0.008
+    )
+    chp_power = activity(
+        "heat and power co-generation, oil", "electricity, high voltage",
+        0.22, 0.871, 0.006,
+    )
+    chp_heat = activity(
+        "heat and power co-generation, oil",
+        "heat, district or industrial, other than natural gas",
+        0.011, 0.044, 0.0003,
+    )
+    electricity = Electricity.__new__(Electricity)
+    electricity.version = "3.12"
+    electricity.system_model = "cutoff"
+    electricity.database = [reference, chp_power, chp_heat]
+    electricity.write_log = lambda **kwargs: None
+
+    electricity.correct_texas_oil_chp_combustion_co2()
+    electricity.correct_texas_oil_chp_combustion_co2()
+
+    assert chp_power["exchanges"][2]["amount"] == pytest.approx(.22 * 3.2)
+    assert chp_heat["exchanges"][2]["amount"] == pytest.approx(.011 * 3.2)
+    assert chp_power["exchanges"][1]["amount"] == .006
+    assert chp_heat["exchanges"][1]["amount"] == .0003
+    assert reference["exchanges"][2]["amount"] == .96
+
+
+def test_peru_oil_correction_uses_distillate_factor_once():
+    original = 0.871561877768164
+    diesel = {
+        "name": "diesel", "amount": 0.246942532034313, "unit": "kilogram",
+        "type": "technosphere",
+    }
+    combustion = {
+        "name": "Carbon dioxide, fossil", "amount": original, "unit": "kilogram",
+        "type": "biosphere",
+    }
+    power = {
+        "name": "electricity production, oil", "location": "PE",
+        "reference product": "electricity, high voltage",
+        "exchanges": [diesel, combustion],
+    }
+    electricity = Electricity.__new__(Electricity)
+    electricity.version = "3.12"
+    electricity.system_model = "cutoff"
+    electricity.database = [power]
+    electricity.write_log = lambda **kwargs: None
+
+    electricity.correct_peru_oil_power_combustion_co2()
+    electricity.correct_peru_oil_power_combustion_co2()
+
+    assert combustion["amount"] == pytest.approx(original * 22_300 / 25_000)
+    assert diesel["amount"] == 0.246942532034313
 
 
 def test_remind_coal_pc_capacity_subtracts_igg_and_chp():

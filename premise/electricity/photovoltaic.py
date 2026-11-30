@@ -4,16 +4,26 @@ The reference inventories are immutable benchmarks. Country electricity adapters
 are generated separately; this module never reinterprets their yields as shares.
 """
 
+import csv
+import json
+import math
+import re
 from collections import defaultdict
 from copy import deepcopy
 from functools import lru_cache
-import json
-import math
 from pathlib import Path
-import re
 
 PV_PARAMETERS_PATH = (
     Path(__file__).resolve().parents[1] / "data/solar/pv_2026_parameters.json"
+)
+PV_COUNTRY_ADAPTER_NAMES = frozenset(
+    {
+        "electricity production, photovoltaic, commercial",
+        "electricity production, photovoltaic, domestic",
+        "electricity production, photovoltaic, residential",
+        "electricity production, photovoltaic",
+        "electricity production, photovoltaic, production mix",
+    }
 )
 
 PV_TECHNOLOGIES = {
@@ -33,8 +43,81 @@ def identity(dataset):
 
 
 @lru_cache(maxsize=1)
-def _reference_lifetime():
-    return json.loads(PV_PARAMETERS_PATH.read_text())["lifetime_years"]
+def _reference_parameters():
+    return json.loads(PV_PARAMETERS_PATH.read_text())
+
+
+def _country_yield(country, parameters, average_yield):
+    if country in parameters["report_yields"]:
+        return parameters["report_yields"][country], "reported national yield"
+    atlas_yield = parameters["atlas_ground_yields"].get(
+        country,
+        parameters["atlas_ground_yields"].get("CN-TW", 0) if country == "TW" else 0,
+    )
+    if atlas_yield > 0:
+        return (
+            {
+                k: atlas_yield * factor
+                for k, factor in parameters["yield_factors"].items()
+            },
+            "Global Solar Atlas; roof = 0.94 and facade = 0.66 of ground yield",
+        )
+    return average_yield, "fallback: generation-weighted mean yield of report countries"
+
+
+def _average_yield(report_yields, generation):
+    total = sum(generation[country] for country in report_yields)
+    return {
+        mounting: sum(
+            yields[mounting] * (generation[country] / total)
+            for country, yields in report_yields.items()
+        )
+        for mounting in ("roof", "facade", "ground")
+    }
+
+
+@lru_cache(maxsize=1)
+def _reference_average_yield():
+    with PV_PARAMETERS_PATH.with_name("pv_generation_2023.csv").open() as stream:
+        generation = {
+            row["location"]: float(row["generation_gwh"])
+            for row in csv.DictReader(stream)
+        }
+    return _average_yield(_reference_parameters()["report_yields"], generation)
+
+
+def country_adapter_shares(dataset, installations, output_amount):
+    """Recover installation electricity shares from the packaged numeric recipe."""
+    parameters = _reference_parameters()
+    country = dataset["location"]
+    if country not in parameters["locations"]:
+        return None
+    yields, _ = _country_yield(country, parameters, _reference_average_yield())
+    lifetime = dataset.get("pv lifetime years", parameters["lifetime_years"])
+    try:
+        shares = []
+        for exchange in installations:
+            # The adapter references fully specified installations. Their mounting
+            # selects the source yield used to create the exchange.
+            plant = installation_metadata(exchange, lifetime_years=lifetime)
+            if not plant:
+                return None
+            shares.append(
+                float(exchange["amount"])
+                * plant["pv capacity kwp"]
+                * yields[plant["pv mounting"]]
+                * float(lifetime)
+                / output_amount
+            )
+    except (KeyError, TypeError, ValueError):
+        return None
+    total = sum(shares)
+    if (
+        not all(math.isfinite(share) and share >= 0 for share in shares)
+        or not math.isclose(total, 1.0, rel_tol=0, abs_tol=1e-5)
+    ):
+        return None
+    return [share / total for share in shares]
 
 
 def installation_metadata(dataset, *, lifetime_years=None):
@@ -58,7 +141,9 @@ def installation_metadata(dataset, *, lifetime_years=None):
         "pv mounting": mounting,
         "pv segment": "residential" if capacity <= 10 else "commercial",
         "pv lifetime years": (
-            _reference_lifetime() if lifetime_years is None else lifetime_years
+            _reference_parameters()["lifetime_years"]
+            if lifetime_years is None
+            else lifetime_years
         ),
     }
 
@@ -125,38 +210,19 @@ def country_adapters(core, parameters, generation):
     if total_generation <= 0:
         raise ValueError("PV donor generation must be positive")
     average = defaultdict(float)
-    average_yield = {mounting: 0.0 for mounting in ("roof", "facade", "ground")}
+    average_yield = _average_yield(
+        {country: yields[country] for country in report}, generation
+    )
     for country, mix in shares.items():
         weight = generation[country] / total_generation
         for key, value in mix.items():
             average[key] += value * weight
-        for mounting in average_yield:
-            average_yield[mounting] += yields[country][mounting] * weight
 
     activities = []
     for country in parameters["locations"]:
         iso = country
-        atlas_yield = parameters["atlas_ground_yields"].get(
-            country,
-            parameters["atlas_ground_yields"].get("CN-TW", 0) if country == "TW" else 0,
-        )
         mix = shares.get(country, average)
-        if country in yields:
-            output = yields[country]
-            yield_origin = "reported national yield"
-        elif atlas_yield > 0:
-            output = {
-                k: atlas_yield * factor
-                for k, factor in parameters["yield_factors"].items()
-            }
-            yield_origin = (
-                "Global Solar Atlas; roof = 0.94 and facade = 0.66 of ground yield"
-            )
-        else:
-            output = average_yield
-            yield_origin = (
-                "fallback: generation-weighted mean yield of report countries"
-            )
+        output, yield_origin = _country_yield(country, parameters, average_yield)
         mix_origin = (
             "reported national mix"
             if country in shares
