@@ -384,6 +384,12 @@ configuration. Except for the explicit VRFB whole-system reference in
 :doc:`battery-stationary`, they refer to cells. They are not whole-pack densities or absolute pack masses.
 The aliases determine which capacity markets receive each trajectory.
 
+The Source column identifies the literature or modelling assumption behind
+each 2050 endpoint. Premise uses Hasselwander et al. (2023) to inform its
+2050 assumptions. That paper labels its future NMC and LFP/LMFP estimates
+as 2030 values. The table displays densities to three decimal places and
+calculates mass factors from the unrounded values.
+
 .. include:: /reference/generated/battery-density.inc
 
 Battery mass uncertainty over time

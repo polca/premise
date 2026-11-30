@@ -387,14 +387,16 @@ def generate():
             "2020 mean (kWh/kg reference)",
             "2050 mean (kWh/kg reference)",
             "2050 mass factor",
+            "Source",
             "CLIC capacity dataset",
         ],
         [
             [
                 name,
-                entry["target"][2020]["mean"],
-                entry["target"][2050]["mean"],
+                f'{entry["target"][2020]["mean"]:.3f}',
+                f'{entry["target"][2050]["mean"]:.3f}',
                 f'{entry["target"][2020]["mean"] / entry["target"][2050]["mean"]:.4f}',
+                register["battery_density_sources"][name],
                 (
                     f"`View dataset <{register['clic_battery_capacity'][name]}>`__"
                     if name in register["clic_battery_capacity"]

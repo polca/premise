@@ -375,6 +375,28 @@ sectors:
     supplements and exact source years remain unverified where noted.
   source_role: Source context for the implemented inventories/method
 
+# Evidence and assumptions for the 2050 endpoints in the battery-density table.
+battery_density_sources:
+  NMC111: &hasselwander '`Hasselwander et al. (2023) <https://doi.org/10.3390/batteries9070379>`__'
+  NMC532: *hasselwander
+  NMC622: *hasselwander
+  NMC811: *hasselwander
+  NMC955: *hasselwander
+  NCA: *hasselwander
+  LFP: *hasselwander
+  LTO: &unchanged_density Premise assumption (2020 density held constant)
+  LMO: *unchanged_density
+  Li-O2: &duffner '`Duffner et al. (2021), Fig. 1 <https://www.nature.com/articles/s41560-020-00748-8#Fig1>`__'
+  Li-S: *duffner
+  SiB: *hasselwander
+  VRFB: ':doc:`Fixed installed-system reference </methodology/battery-stationary>`'
+  ORFB: &flow_density Premise assumption (40 Wh/kg in 2050)
+  HRFB: *flow_density
+  LEAD-ACID: '`Yin et al. (2022) <https://doi.org/10.1007/s41918-022-00134-w>`__'
+  ASSB-polymer: &zhang '`Zhang et al. (2025) <https://doi.org/10.1016/j.jclepro.2025.146607>`__ (fixed baseline)'
+  ASSB-oxidic: *zhang
+  ASSB-sulfidic: '`Rietdorf et al. (2024), SM1 <https://doi.org/10.1007/s11367-024-02355-1>`__ (fixed baseline)'
+
 # Published capacity records linked from the generated battery-density table.
 clic_battery_capacity:
   NMC111: https://clic.psi.ch/datasets/market-for-battery-capacity-li-ion-nmc111/
