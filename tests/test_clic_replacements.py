@@ -163,6 +163,38 @@ def test_compact_native_quantities_remain_numeric_and_portable(registry, backgro
     assert isinstance(edge["amount"], np.float32)
 
 
+def test_disabled_uncertainty_nan_placeholders_are_omitted_from_native_clone(
+    registry, background
+):
+    import math
+
+    registry["target_versions"].append("3.11")
+    edge = background[0]["exchanges"][1]
+    edge["uncertainty type"] = 0
+    for field in ("scale", "shape", "minimum", "maximum", "negative"):
+        edge[field] = math.nan
+
+    archive, raw = graph()
+    resolved, report = module.replace_commercial_inventories(
+        raw,
+        archive,
+        background,
+        version="3.11",
+        system_model="cutoff",
+        registry=registry,
+        compatibility_only=True,
+    )
+
+    assert report["substitutions"]
+    clone = next(a for a in resolved.activities if a["name"] == "restricted pack")
+    cloned_edge = clone["exchanges"][1]
+    assert all(
+        field not in cloned_edge
+        for field in ("scale", "shape", "minimum", "maximum", "negative")
+    )
+    assert math.isfinite(cloned_edge["amount"])
+
+
 @pytest.mark.parametrize("target,available", [("3.8", True), ("3.12", False)])
 def test_missing_or_unreviewed_native_candidate_cannot_remove_a_requirement(
     registry, background, target, available

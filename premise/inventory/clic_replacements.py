@@ -219,6 +219,12 @@ def _clone_native(native, row, rule):
         edge.pop("formula", None)
         if factor != 1:
             rescale_exchange(edge, factor, remove_uncertainty=False)
+        # A type-0 exchange has no uncertainty distribution. Source databases
+        # can carry NaN placeholders for its unused distribution parameters;
+        # omit those fields so the replacement fingerprint remains portable.
+        if edge.get("uncertainty type", 0) == 0:
+            for key in ("scale", "shape", "minimum", "maximum", "negative"):
+                edge.pop(key, None)
         # Compact source stores and rescaling can yield NumPy scalar values.
         # Convert their representation without rounding quantities or allowing
         # arbitrary nonportable objects into the replacement fingerprint.
