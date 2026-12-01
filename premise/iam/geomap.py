@@ -106,8 +106,10 @@ class Geomap:
         assert (self.model.upper(), "World") in self.geo.keys(), list(self.geo.keys())
 
         self.rev_additional_mappings = defaultdict(list)
+        model_key = self.model.lower()
         for ecoinvent, iam in self.additional_mappings.items():
-            for iam_region in iam.values():
+            iam_region = iam.get(self.model) or iam.get(model_key)
+            if iam_region:
                 self.rev_additional_mappings[iam_region].append(ecoinvent)
 
         self.iam_regions = [
@@ -157,8 +159,10 @@ class Geomap:
         if location_tuple != (self.model.upper(), "World"):
             ecoinvent_locations = [e for e in ecoinvent_locations if e != "GLO"]
 
-        # remove if ``location`` is in the list
-        ecoinvent_locations = [e for e in ecoinvent_locations if e != location]
+        # remove if ``location`` is in the list and deduplicate while preserving order
+        ecoinvent_locations = list(
+            dict.fromkeys(e for e in ecoinvent_locations if e != location)
+        )
 
         return ecoinvent_locations
 
