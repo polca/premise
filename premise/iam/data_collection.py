@@ -380,6 +380,33 @@ def _to_xarray(subset: pd.DataFrame) -> Any:
     return arr
 
 
+def select_iam_scalar(data, variable, region, year):
+    """Select raw IAM data without filling missing observations."""
+    if data is None or variable not in data.coords["variables"]:
+        return None
+    if region not in data.coords["region"]:
+        return None
+    unit = data.attrs.get("unit", {}).get(variable)
+    if unit is None:
+        return None
+    series = data.sel(variables=variable, region=region)
+    value = series.sel(year=year) if year in series.year else series.interp(year=year)
+    value = float(value.item())
+    return (value, str(unit)) if np.isfinite(value) else None
+
+
+def select_iam_inputs(data, units, region, year):
+    """Read physical inputs with their expected units, keeping missing values distinct."""
+    values, unavailable = {}, []
+    for variable, expected_unit in units.items():
+        selected = select_iam_scalar(data, variable, region, year)
+        if selected is None or selected[1] != expected_unit:
+            unavailable.append(variable)
+        else:
+            values[variable] = selected[0]
+    return values, unavailable
+
+
 def _pv_variable_map(cfg: Dict) -> Dict[str, str]:
     """
     Map internal variable names -> external variable labels for production volume.
@@ -481,7 +508,6 @@ class IAMDataCollection:
         self.gains_scenario = gains_scenario
         self.system_model = system_model
         self.min_year = 2005
-        self.max_year = 2100
         self.filepath_iam_files = filepath_iam_files
         key = key or None
 
@@ -706,6 +732,11 @@ class IAMDataCollection:
             ),
         )
 
+        if not self.min_year <= self.year <= self.max_year:
+            raise ValueError(
+                f"Year {self.year} is outside the IAM scenario range "
+                f"({self.min_year}–{self.max_year})."
+            )
         self.data = data
 
         reported_cdr_gaps = self.__report_cdr_data_coverage(
@@ -754,18 +785,21 @@ class IAMDataCollection:
             input_vars=electricity_prod_vars,
             system_model="cutoff",
             normalize=False,
+            fill_missing=False,
         )
         self.electricity_capacity = self.__fetch_market_data(
             data=data,
             input_vars=electricity_capacity_vars,
             system_model="cutoff",
             normalize=False,
+            fill_missing=False,
         )
         self.electricity_technology_lifetimes = self.__fetch_market_data(
             data=data,
             input_vars=electricity_lifetime_vars,
             system_model="cutoff",
             normalize=False,
+            fill_missing=False,
         )
 
         self.petrol_blend = self.__fetch_market_data(
@@ -957,12 +991,14 @@ class IAMDataCollection:
             input_vars=heat_capacity_vars,
             system_model="cutoff",
             normalize=False,
+            fill_missing=False,
         )
         self.heat_technology_lifetimes = self.__fetch_market_data(
             data=data,
             input_vars=heat_lifetime_vars,
             system_model="cutoff",
             normalize=False,
+            fill_missing=False,
         )
 
         # Third-party integrations historically accessed these two attributes.
@@ -1646,8 +1682,8 @@ class IAMDataCollection:
             )
             cached = get_cached_iam_resource(cache_key)
             if cached is not None:
-                self.min_year = max(2005, int(cached.year.values.min()))
-                self.max_year = min(2100, int(cached.year.values.max()))
+                self.min_year = int(cached.year.values.min())
+                self.max_year = int(cached.year.values.max())
                 return cached
 
         # Decrypt the file if a key is provided
@@ -1697,7 +1733,7 @@ class IAMDataCollection:
             year_cols = [
                 c
                 for c in header_cols
-                if (y := _year_from_col(c)) is not None and 2005 <= y <= 2100
+                if (y := _year_from_col(c)) is not None and y >= 2005
             ]
             usecols = [region_col, variable_col, unit_col] + year_cols
             dataframe = pd.read_csv(
@@ -1719,7 +1755,7 @@ class IAMDataCollection:
             year_cols = [
                 c
                 for c in header_cols
-                if (y := _year_from_col(c)) is not None and 2005 <= y <= 2100
+                if (y := _year_from_col(c)) is not None and y >= 2005
             ]
             # Excel IAM files can mix string metadata headers with integer year
             # headers (TIAM-UCL does this). Pandas rejects a mixed-type usecols
@@ -1749,27 +1785,10 @@ class IAMDataCollection:
                 if col.lower() not in ["region", "variable", "unit"]:
                     dataframe = dataframe.drop(col, axis=1)
 
-        # identify the lowest and highest column name that is numeric
-        # and consider it the minimum year
-        self.min_year = min(x for x in dataframe.columns if isinstance(x, int))
-        # limit to 2005
-        if self.min_year < 2005:
-            self.min_year = 2005
-        self.max_year = max(x for x in dataframe.columns if isinstance(x, int))
-        # limit to 2100
-        if self.max_year > 2100:
-            self.max_year = 2100
-
-        # remove any column that is not in the range of years
-        dataframe = dataframe.loc[
-            :,
-            [
-                c
-                for c in dataframe.columns
-                if isinstance(c, str)
-                or (isinstance(c, int) and self.min_year <= c <= self.max_year)
-            ],
-        ]
+        years = [column for column in dataframe.columns if isinstance(column, int)]
+        if not years:
+            raise ValueError(f"IAM file {file_path.name} has no years from 2005 onward.")
+        self.min_year, self.max_year = min(years), max(years)
 
         dataframe = dataframe.reset_index()
 
@@ -1852,6 +1871,7 @@ class IAMDataCollection:
         normalize: bool = True,
         sector: str = None,
         reported_missing_variables=(),
+        fill_missing: bool = True,
     ) -> [xr.DataArray, None]:
         """
         This method retrieves the market share for each technology,
@@ -1929,7 +1949,7 @@ class IAMDataCollection:
 
         # check World region
         # if empty, fill it with the sum of all regions
-        if "World" in market_data.region.values:
+        if fill_missing and "World" in market_data.region.values:
             if market_data.sel(region="World").sum() == 0:
                 market_data.loc[dict(region="World")] = market_data.sum(dim="region")
 
@@ -1938,7 +1958,9 @@ class IAMDataCollection:
         if len(market_data.coords["variables"].values.tolist()) != len(
             set(market_data.coords["variables"].values.tolist())
         ):
-            market_data = market_data.groupby("variables").sum(dim="variables")
+            market_data = market_data.groupby("variables").sum(
+                dim="variables", skipna=fill_missing
+            )
 
         if sector is not None:
             self._validation_market_inputs[sector] = market_data.copy(deep=True)
@@ -1951,10 +1973,10 @@ class IAMDataCollection:
             if normalize is True:
                 market_data /= market_data.groupby("region").sum(dim="variables")
 
-        # back-fill nans
-        market_data = market_data.bfill(dim="year")
-        # fill NaNs with zeros
-        market_data = market_data.fillna(0)
+        # Infrastructure calculations need to distinguish a missing
+        # observation from an explicitly reported zero.
+        if fill_missing:
+            market_data = market_data.bfill(dim="year").fillna(0)
 
         # Restore region labels if later ops dropped them (e.g., groupby/normalize).
         if "region" in market_data.dims:

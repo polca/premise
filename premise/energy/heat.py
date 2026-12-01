@@ -19,9 +19,19 @@ from ..core.transformation import (
     get_shares_from_production_volume,
     ws,
 )
-from ..core.utils import rescale_exchanges
+from ..core.utils import rescale_exchange, rescale_exchanges
+from ..electricity.electricity import (
+    _reference_capacity_from_infrastructure_exchange,
+    load_electricity_variables,
+)
+from ..iam.data_collection import select_iam_inputs, select_iam_scalar
 from ..iam.marginal_mixes import consequential_method
 from ..inventory.activity_maps import InventorySet
+from ..inventory.infrastructure import (
+    equipment_exchanges,
+    paired_equipment_exchanges,
+    utilization_config,
+)
 from ..inventory.inventory_imports import get_biosphere_code
 from ..inventory.inventory_store import (
     get_scenario_inventory,
@@ -270,8 +280,6 @@ def _update_heat(scenario, version, system_model):
 
     heat.fetch_fuel_market_co2_emissions()
     heat.regionalize_activities()
-    heat.update_heat_pump_infrastructure()
-    heat.update_natural_gas_infrastructure()
     heat.adjust_carbon_dioxide_emissions()
 
     heat.create_layered_heat_markets()
@@ -282,6 +290,11 @@ def _update_heat(scenario, version, system_model):
     heat.relink_datasets(excludes_datasets=["heat supply, frozen legacy mix"])
     heat.assert_no_heat_cycles()
     normalize_cogeneration_heat_efficiency(heat.database, scenario["iam data"].regions)
+    # Apply infrastructure scaling after relinking and the CHP efficiency
+    # repair so later exchange changes cannot invalidate the scaling record.
+    heat.update_heat_pump_infrastructure()
+    heat.update_natural_gas_infrastructure()
+    heat.update_solid_fuel_infrastructure()
 
     validate = HeatValidation(
         model=scenario["model"],
@@ -642,7 +655,10 @@ class Heat(BaseTransformation):
         The CLIC reference activity is per MJ and its pump exchange identifies
         the rated thermal capacity in the provider product/name.
         """
-        technology = "heat, secondary, from heat pump"
+        settings = utilization_config(self.model, "heat_pump")
+        if not settings:
+            return
+        technology = settings["technology"]
         metadata = self.heat_metadata.get(technology, {})
         capacity_variable = metadata.get("capacity_aliases", {}).get(self.model)
         lifetime_variable = metadata.get("lifetime_aliases", {}).get(self.model)
@@ -668,7 +684,7 @@ class Heat(BaseTransformation):
                 for exchange in dataset.get("exchanges", [])
                 if exchange.get("type") == "technosphere"
                 and exchange.get("unit") == "unit"
-                and "heat pump"
+                and settings["equipment_term"]
                 in " ".join(
                     str(exchange.get(key, "")) for key in ("name", "product")
                 ).lower()
@@ -715,15 +731,8 @@ class Heat(BaseTransformation):
             if iam_region not in getattr(self.iam_data, "regions", []):
                 iam_region = self.ecoinvent_to_iam_loc.get(iam_region)
 
-            generation = (
-                self._iam_scalar(
-                    self.iam_data.secondary_heat_supply,
-                    technology,
-                    iam_region,
-                    self.year,
-                )
-                if iam_region
-                else None
+            generation = select_iam_scalar(
+                self.iam_data.data, generation_variable, iam_region, self.year
             )
             capacity = (
                 self._iam_scalar(
@@ -773,15 +782,24 @@ class Heat(BaseTransformation):
             if (
                 load_factor is None
                 or not math.isfinite(load_factor)
-                or not 0 < load_factor <= 1.001
+                or load_factor <= 0
             ):
                 dataset.setdefault("log parameters", {}).update(
                     {
                         "heat pump infrastructure exchange audit": (
                             "skipped: REMIND output, capacity or lifetime unavailable, "
-                            "or implied load factor outside (0, 1]"
+                            "or implied load factor nonpositive"
                         ),
                         "heat pump infrastructure exchanges": records,
+                        "unavailable heat pump infrastructure inputs": [
+                            variable
+                            for variable, value in (
+                                (generation_variable, generation),
+                                (capacity_variable, capacity),
+                                (lifetime_variable, lifetime),
+                            )
+                            if value is None
+                        ],
                     }
                 )
                 logger.warning(
@@ -792,7 +810,13 @@ class Heat(BaseTransformation):
                 )
                 continue
 
-            load_factor = min(load_factor, 1.0)
+            raw_load_factor = load_factor
+            if raw_load_factor > 1:
+                logger.warning(
+                    "Capping heat pump load factor %.6g in %s at 100%%.",
+                    raw_load_factor, iam_region,
+                )
+            load_factor = min(raw_load_factor, 1.0)
             production = [
                 exchange
                 for exchange in ws.production(dataset)
@@ -828,6 +852,7 @@ class Heat(BaseTransformation):
             dataset.setdefault("log parameters", {}).update(
                 {
                     "calculated heat pump load factor": float(load_factor),
+                    "raw heat pump load factor": float(raw_load_factor),
                     "calculated heat pump load factor unit": "fraction",
                     "REMIND heat pump output": float(generation_ej),
                     "REMIND heat pump output unit": "EJ/year",
@@ -973,16 +998,23 @@ class Heat(BaseTransformation):
 
     def update_natural_gas_infrastructure(self) -> None:
         """Scale REMIND gas heat furnace and CHP infrastructure to IAM service."""
-        if self.model != "remind":
+        settings = utilization_config(self.model, "gas_heat")
+        if not settings:
             return
 
-        direct_technology = "heat, secondary, from natural gas residual"
-        chp_technology = "heat, secondary, from natural gas CHP"
+        direct_technology = settings["direct_technology"]
+        chp_technology = settings["chp_technology"]
+        electric_technology = settings["electric_technology"]
+        furnace = settings["furnace"]
         direct_metadata = self.heat_metadata.get(direct_technology, {})
         capacity_variable = direct_metadata.get("capacity_aliases", {}).get(self.model)
         lifetime_variable = direct_metadata.get("lifetime_aliases", {}).get(self.model)
         if not capacity_variable or not lifetime_variable:
             return
+        (total_output_variable,) = (
+            term["variable"] for term in direct_metadata["terms"] if term["coefficient"] == 1
+        )
+        chp_output_variable = self.heat_metadata[chp_technology]["iam_aliases"][self.model]
 
         providers_by_code = {
             dataset.get("code"): dataset
@@ -992,13 +1024,13 @@ class Heat(BaseTransformation):
         gas_furnace_adapter_capacities = set()
         for candidate in self.database:
             if not (
-                candidate.get("name") == "industrial furnace production, natural gas"
-                and candidate.get("reference product") == "industrial furnace, natural gas"
+                candidate.get("name") == furnace["adapter_name"]
+                and candidate.get("reference product") == furnace["product"]
             ):
                 continue
             comment = str(candidate.get("comment", ""))
-            oil_reference = comment.lower().find("oil")
-            if oil_reference < 0 or "identical" not in comment.lower():
+            oil_reference = comment.lower().find(furnace["proxy_fuel"])
+            if oil_reference < 0 or furnace["proxy_comment_term"] not in comment.lower():
                 continue
             for match in HEAT_PUMP_REFERENCE_CAPACITY_PATTERN.finditer(comment):
                 if match.start() > oil_reference and match.group("unit").lower() == "mw":
@@ -1014,14 +1046,14 @@ class Heat(BaseTransformation):
         chp_reference_basis = set()
         for candidate in self.database:
             candidate_name = str(candidate.get("name", ""))
-            if candidate_name == "market for industrial furnace, 1MW, oil":
+            if candidate_name == furnace["reference_market"]:
                 hours, basis = self._infrastructure_reference_operation_hours(
                     {"input": (None, candidate.get("code"))}, providers_by_code
                 )
                 if hours:
                     direct_reference_hours.add(hours)
                     direct_reference_basis.add(basis)
-            elif candidate_name.startswith("gas power plant construction,"):
+            elif candidate_name.startswith(settings["chp_plant_prefix"]):
                 hours, basis = self._infrastructure_reference_operation_hours(
                     {"input": (None, candidate.get("code"))}, providers_by_code
                 )
@@ -1050,9 +1082,8 @@ class Heat(BaseTransformation):
                     continue
                 seen_datasets.add(identity)
                 if (
-                    dataset.get("regionalized") is not True
-                    or dataset.get("unit") != "megajoule"
-                    or not str(dataset.get("reference product", "")).startswith("heat,")
+                    dataset.get("unit") != "megajoule"
+                    or not str(dataset.get("reference product", "")).startswith(settings["reference_product_prefix"])
                 ):
                     continue
 
@@ -1062,15 +1093,15 @@ class Heat(BaseTransformation):
                 if iam_region not in self.iam_data.regions:
                     continue
 
-                direct_heat = self._iam_scalar(
-                    self.iam_data.secondary_heat_supply,
-                    direct_technology,
+                total_heat = select_iam_scalar(
+                    self.iam_data.data,
+                    total_output_variable,
                     iam_region,
                     self.year,
                 )
-                chp_heat = self._iam_scalar(
-                    self.iam_data.secondary_heat_supply,
-                    chp_technology,
+                chp_heat = select_iam_scalar(
+                    self.iam_data.data,
+                    chp_output_variable,
                     iam_region,
                     self.year,
                 )
@@ -1088,73 +1119,92 @@ class Heat(BaseTransformation):
                 )
                 chp_electricity = self._iam_scalar(
                     getattr(self.iam_data, "electricity_generation", None),
-                    "Gas CHP",
+                    electric_technology,
                     iam_region,
                     self.year,
                 )
                 chp_electric_capacity = self._iam_scalar(
                     getattr(self.iam_data, "electricity_capacity", None),
-                    "Gas CHP",
+                    electric_technology,
                     iam_region,
                     self.year,
                 )
                 chp_electric_lifetime = self._iam_scalar(
                     getattr(self.iam_data, "electricity_technology_lifetimes", None),
-                    "Gas CHP",
+                    electric_technology,
                     iam_region,
                     self.year,
                 )
                 values = (
-                    direct_heat,
+                    total_heat,
                     chp_heat,
                     heat_capacity,
                     heat_lifetime,
                     chp_electricity,
                     chp_electric_capacity,
-                    chp_electric_lifetime,
                 )
                 if any(value is None for value in values):
+                    dataset.setdefault("log parameters", {})[
+                        "natural gas heat infrastructure audit"
+                    ] = "skipped: missing REMIND heat, capacity, lifetime or CHP input"
                     continue
 
-                direct_heat_ej = self._heat_output_ej_per_year(*direct_heat)
+                total_heat_ej = self._heat_output_ej_per_year(*total_heat)
                 chp_heat_ej = self._heat_output_ej_per_year(*chp_heat)
                 total_capacity_kw = self._capacity_kw(*heat_capacity)
                 lifetime_years = self._lifetime_years(*heat_lifetime)
                 electric_ej = self._heat_output_ej_per_year(*chp_electricity)
                 electric_capacity_kw = self._capacity_kw(*chp_electric_capacity)
-                electric_lifetime_years = self._lifetime_years(*chp_electric_lifetime)
+                electric_lifetime_years = (
+                    self._lifetime_years(*chp_electric_lifetime)
+                    if chp_electric_lifetime is not None
+                    else None
+                )
                 converted_values = (
-                    direct_heat_ej,
+                    total_heat_ej,
                     chp_heat_ej,
                     total_capacity_kw,
                     lifetime_years,
                     electric_ej,
                     electric_capacity_kw,
-                    electric_lifetime_years,
                 )
                 if (
                     any(
                         value is None or not math.isfinite(value)
                         for value in converted_values
                     )
-                    or any(value < 0 for value in (direct_heat_ej, chp_heat_ej))
+                    or not 0 <= chp_heat_ej <= total_heat_ej
                     or total_capacity_kw <= 0
                     or lifetime_years <= 0
-                    or electric_ej <= 0
-                    or electric_capacity_kw <= 0
-                    or electric_lifetime_years <= 0
-                    or not math.isclose(
-                        lifetime_years, electric_lifetime_years, rel_tol=1e-6
-                    )
                 ):
                     continue
 
-                total_ej = direct_heat_ej + chp_heat_ej
-                if total_ej <= 0:
+                if total_heat_ej <= 0:
                     continue
-                chp_heat_capacity_kw = electric_capacity_kw * chp_heat_ej / electric_ej
+                direct_heat_ej = total_heat_ej - chp_heat_ej
+                if electric_capacity_kw == electric_ej == chp_heat_ej == 0:
+                    # All installed gas heat capacity serves direct heat when
+                    # REMIND explicitly reports that no gas CHP fleet exists.
+                    chp_heat_electricity_ratio = None
+                    chp_heat_capacity_kw = 0.0
+                elif electric_ej > 0 and electric_capacity_kw > 0 and chp_heat_ej > 0:
+                    if (
+                        electric_lifetime_years is None
+                        or not math.isfinite(electric_lifetime_years)
+                        or electric_lifetime_years <= 0
+                        or not math.isclose(
+                            lifetime_years, electric_lifetime_years, rel_tol=1e-6
+                        )
+                    ):
+                        continue
+                    chp_heat_electricity_ratio = chp_heat_ej / electric_ej
+                    chp_heat_capacity_kw = (
+                        electric_capacity_kw * chp_heat_electricity_ratio
+                    )
+                else:
+                    continue
                 direct_capacity_kw = total_capacity_kw - chp_heat_capacity_kw
-                if direct_heat_ej <= max(total_ej * 1e-8, 1e-12):
+                if direct_heat_ej <= max(total_heat_ej * 1e-8, 1e-12):
                     direct_heat_ej = 0.0
                     direct_capacity_kw = 0.0
                 if direct_heat_ej > 0 and direct_capacity_kw <= 0:
@@ -1168,10 +1218,15 @@ class Heat(BaseTransformation):
                     route_capacity_kw = chp_heat_capacity_kw
                 if route_heat_ej <= 0 or route_capacity_kw <= 0:
                     continue
-                load_factor = route_heat_ej / (route_capacity_kw / 1e6 * 0.031536)
-                if not math.isfinite(load_factor) or not 0 < load_factor <= 1.001:
+                raw_load_factor = route_heat_ej / (route_capacity_kw / 1e6 * 0.031536)
+                if not math.isfinite(raw_load_factor) or raw_load_factor <= 0:
                     continue
-                load_factor = min(load_factor, 1.0)
+                if raw_load_factor > 1:
+                    logger.warning(
+                        "Capping gas heat load factor %.6g in %s at 100%%.",
+                        raw_load_factor, iam_region,
+                    )
+                load_factor = min(raw_load_factor, 1.0)
 
                 infrastructure = [
                     exchange
@@ -1231,7 +1286,7 @@ class Heat(BaseTransformation):
                     if (
                         provider_capacity_kw is None
                         and technology == direct_technology
-                        and exchange.get("product") == "industrial furnace, natural gas"
+                        and exchange.get("product") == furnace["product"]
                         and gas_furnace_reference_capacity_kw
                     ):
                         # The ecoinvent gas-furnace adapter explicitly says its
@@ -1248,7 +1303,7 @@ class Heat(BaseTransformation):
                         # The CHP provider rating is electric; convert it to its
                         # IAM heat output basis using the heat/electricity ratio.
                         provider_capacity_electric_kw = provider_capacity_kw
-                        provider_capacity_kw *= chp_heat_ej / electric_ej
+                        provider_capacity_kw *= chp_heat_electricity_ratio
                         capacity_basis = (
                             f"{capacity_basis}; converted from electric rating using "
                             "REMIND heat/electricity output ratio"
@@ -1310,6 +1365,7 @@ class Heat(BaseTransformation):
                 dataset.setdefault("log parameters", {}).update(
                     {
                         "calculated natural gas heat load factor": float(load_factor),
+                        "raw natural gas heat load factor": float(raw_load_factor),
                         "calculated natural gas heat load factor unit": "fraction",
                         "REMIND natural gas heat output": float(route_heat_ej),
                         "REMIND natural gas heat output unit": "EJ/year",
@@ -1321,15 +1377,11 @@ class Heat(BaseTransformation):
                         "REMIND natural gas heat capacity variable": capacity_variable,
                         "REMIND natural gas heat lifetime variable": lifetime_variable,
                         "REMIND natural gas heat route": technology,
-                        "REMIND gas CHP heat/electricity output ratio": float(
-                            chp_heat_ej / electric_ej
-                        ),
+                        "REMIND gas CHP heat/electricity output ratio": chp_heat_electricity_ratio,
                         "REMIND gas CHP electricity capacity": float(
                             electric_capacity_kw
                         ),
-                        "REMIND gas CHP electricity lifetime": float(
-                            electric_lifetime_years
-                        ),
+                        "REMIND gas CHP electricity lifetime": electric_lifetime_years,
                         "natural gas heat infrastructure exchanges": records,
                         "natural gas heat infrastructure audit": (
                             "updated using disaggregated REMIND gas heat capacity, output and lifetime"
@@ -1340,6 +1392,203 @@ class Heat(BaseTransformation):
                 )
                 if any("new_amount" in record for record in records):
                     self.write_log(dataset=dataset, status="updated")
+
+    def update_solid_fuel_infrastructure(self):
+        """Scale the equipment in mapped heat datasets to REMIND utilization."""
+        settings = utilization_config(self.model, "solid_heat")
+        if not settings:
+            return
+        if self.version != settings["version"]:
+            reason = (
+                "reference equipment basis is configured for ecoinvent "
+                f"{settings['version']}"
+            )
+            for technology in settings["routes"]:
+                for dataset in self.heat_techs.get(technology, ()):
+                    if (
+                        dataset.get("unit") == "megajoule"
+                        and str(dataset.get("reference product", "")).startswith(
+                            settings["reference_product_prefix"]
+                        )
+                    ):
+                        dataset.setdefault("log parameters", {})[
+                            "solid fuel heat infrastructure"
+                        ] = {
+                            "scenario": self.scenario,
+                            "year": self.year,
+                            "technology": technology,
+                            "skipped": reason,
+                        }
+            return
+
+        electricity_mapping = load_electricity_variables()
+        for technology, route in settings["routes"].items():
+            electric = electricity_mapping[route["electric_technology"]]
+            chp_technology = route.get("chp_technology", technology)
+            chp_output = self.heat_metadata[chp_technology]["iam_aliases"][self.model]
+            electric_output = electric["iam_aliases"][self.model]
+            electric_capacity = electric["capacity_aliases"][self.model]
+            direct = "chp_technology" in route
+            lifetime_variable = (
+                route["lifetime_variable"] if direct else electric["lifetime_aliases"][self.model]
+            )
+            variables = {
+                chp_output: "EJ/yr",
+                electric_output: "EJ/yr",
+                electric_capacity: "GW",
+                lifetime_variable: "years",
+            }
+            if direct:
+                variables[route["capacity_variable"]] = "GW"
+                output_variable = route.get("output_variable") or route["total_heat_variable"]
+                variables[output_variable] = "EJ/yr"
+                if exclusion := route.get("excluded_capacity"):
+                    variables[exclusion["variable"]] = exclusion["unit"]
+
+            reference = settings["references"][route["reference"]]
+            for dataset in self.heat_techs.get(technology, ()):
+                if (
+                    dataset["unit"] != "megajoule"
+                    or not dataset["reference product"].startswith(settings["reference_product_prefix"])
+                ):
+                    continue
+                location = dataset["location"]
+                region = (
+                    location if location in self.regions
+                    else self.ecoinvent_to_iam_loc.get(location)
+                )
+                audit = {
+                    "scenario": self.scenario, "year": self.year, "IAM region": region,
+                    "technology": technology,
+                    "variables and units": variables,
+                }
+                dataset.setdefault("log parameters", {})["solid fuel heat infrastructure"] = audit
+                values, missing = select_iam_inputs(self.iam_data.data, variables, region, self.year)
+                if missing:
+                    audit["skipped"] = "missing IAM inputs or incompatible units"
+                    audit["unavailable variables"] = missing
+                    continue
+
+                heat, electricity, electrical_capacity = (
+                    values[variable] for variable in (chp_output, electric_output, electric_capacity)
+                )
+                if heat == electricity == electrical_capacity == 0:
+                    chp_capacity = 0.0
+                elif min(heat, electricity, electrical_capacity) > 0:
+                    # The electricity rating is converted to thermal capacity
+                    # using the modeled heat-to-electricity output ratio.
+                    chp_capacity = electrical_capacity * heat / electricity
+                else:
+                    audit["skipped"] = "inconsistent CHP heat, electricity or capacity"
+                    continue
+
+                generation, capacity = heat, chp_capacity
+                if direct:
+                    if (exclusion := route.get("excluded_capacity")) and values[exclusion["variable"]] != 0:
+                        audit["skipped"] = "no separate direct heat capacity away from the co-producing route"
+                        continue
+                    capacity = values[route["capacity_variable"]] - chp_capacity
+                    generation = values[output_variable]
+                    if "total_heat_variable" in route:
+                        generation -= heat
+                life = values[lifetime_variable]
+                if min(generation, capacity, life) <= 0:
+                    audit["skipped"] = "nonpositive route output, capacity or lifetime"
+                    continue
+
+                raw_load_factor = generation / (capacity * 0.031536)
+                if not math.isfinite(raw_load_factor) or raw_load_factor <= 0:
+                    audit["skipped"] = "nonpositive or nonfinite load factor"
+                    continue
+                load_factor = min(raw_load_factor, 1.0)
+                if raw_load_factor > 1:
+                    logger.warning(
+                        "Capping heat load factor %.6g in %s at 100%% for %s.",
+                        raw_load_factor, region, technology,
+                    )
+                operating_hours = 8760 * load_factor * life
+                records = self._scale_solid_heat_equipment(dataset, reference, operating_hours)
+                if not records:
+                    audit["skipped"] = "no equipment with a documented rated capacity and allocation basis"
+                    continue
+                audit.update({
+                    "IAM heat output (EJ/yr)": generation,
+                    "IAM thermal capacity (GW)": capacity,
+                    "lifetime (years)": life,
+                    "raw load factor": raw_load_factor,
+                    "load factor": load_factor,
+                    "IAM lifetime operating hours": operating_hours,
+                    "exchanges": records,
+                })
+                dataset["comment"] = (
+                    f"{dataset.get('comment', '')}\n"
+                    f"Premise uses REMIND {self.scenario}, {region}, {self.year}. "
+                    f"Heat equipment is allocated over {life:g} years at "
+                    f"{load_factor:.2%} utilization."
+                ).strip()
+
+    def _scale_solid_heat_equipment(self, dataset, reference, hours):
+        product = dataset["reference product"]
+        output = sum(
+            exchange["amount"] for exchange in ws.production(dataset)
+            if exchange.get("product", product) == product and exchange["unit"] == "megajoule"
+        )
+        equipment = [
+            equipment_exchanges(dataset, specification)
+            for specification in reference["equipment"].values()
+        ]
+        if output <= 0 or any(len(group) != 1 or group[0]["amount"] <= 0 for group in equipment):
+            return []
+        exchanges = [group[0] for group in equipment]
+        if pattern := reference.get("hours_comment"):
+            documented = bool(re.search(pattern, dataset.get("comment") or ""))
+            recipe_amount = reference.get("matching_recipe_amount")
+            same_recipe = recipe_amount is not None and math.isclose(
+                exchanges[0]["amount"] / output, recipe_amount, rel_tol=1e-8
+            )
+            # Some regional copies retain the reference exchange and omit
+            # the operating-hours comment.
+            if not documented and not same_recipe:
+                return []
+
+        reference_hours = reference.get("reference_hours")
+        capacity = reference.get("thermal_capacity_kw")
+        electrical_basis = reference.get("resolve_electrical_capacity", False)
+        if electrical_basis:
+            capacity, _ = _reference_capacity_from_infrastructure_exchange(
+                exchanges[0], self.database
+            )
+            if capacity is None:
+                return []
+        elif capacity is None:
+            # Infer the effective rating of the furnace represented by the
+            # original single-output heat inventory.
+            capacity = output / (3.6 * exchanges[0]["amount"] * reference_hours)
+        if reference_hours is None:
+            reference_hours = output / (3.6 * exchanges[0]["amount"] * capacity)
+
+        # The original one-per-furnace recipe encodes the same amount for
+        # both pieces of equipment over the furnace's thermal output.
+        exchanges.extend(
+            paired_equipment_exchanges(
+                dataset, reference.get("paired_equipment"), exchanges[0]["amount"]
+            )
+        )
+
+        records = []
+        for exchange in exchanges:
+            old_amount = exchange["amount"]
+            rescale_exchange(exchange, reference_hours / hours, remove_uncertainty=False)
+            records.append({
+                "provider": exchange["name"],
+                "reference plant capacity (kW)": capacity,
+                "reference capacity basis": "electrical" if electrical_basis else "thermal",
+                "reference lifetime operating hours": reference_hours,
+                "formula": "old amount × reference lifetime operating hours / IAM lifetime operating hours",
+                "old amount": old_amount,
+                "new amount": exchange["amount"],
+            })
+        return records
 
     def _select_suppliers(self, technology: str, region: str) -> tuple[list, str]:
         activities = self.heat_techs.get(technology, [])

@@ -506,6 +506,9 @@ def test_cng_properties_are_built_after_final_fuel_relinking(monkeypatch):
         "generate_biogas_activities",
         "clear_validation_provenance",
         "relink_datasets",
+        "update_electrolyzer_infrastructure",
+        "update_reformer_infrastructure",
+        "update_synthetic_fuel_infrastructure",
     ):
         setattr(fake, name, lambda n=name: events.append(n))
     monkeypatch.setattr(module, "Fuels", lambda **kwargs: fake)
@@ -533,4 +536,10 @@ def test_cng_properties_are_built_after_final_fuel_relinking(monkeypatch):
         "year": 2050,
     }
     module._update_fuels(scenario, "3.12", "cutoff")
-    assert events[-2:] == ["relink_datasets", "annotate"]
+    assert events[-5:] == [
+        "relink_datasets",
+        "update_electrolyzer_infrastructure",
+        "update_reformer_infrastructure",
+        "update_synthetic_fuel_infrastructure",
+        "annotate",
+    ]

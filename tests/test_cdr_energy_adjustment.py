@@ -10,6 +10,7 @@ from premise.carbon_dioxide_removal import CarbonDioxideRemoval
 from premise.data_collection import IAMDataCollection
 from premise.filesystem_constants import INVENTORY_DIR
 from premise.inventory_imports import migrate_import_db
+from premise.inventory.infrastructure import utilization_config
 
 CDR_INVENTORY = INVENTORY_DIR / "lci-carbon-capture.xlsx"
 AFFORESTATION_INVENTORY = INVENTORY_DIR / "lci-afforestation.xlsx"
@@ -35,6 +36,67 @@ def get_cdr_transform(
         )
     )
     return cdr, technology
+
+
+@pytest.mark.parametrize(
+    "capture, expected_factor", [(0.8, 0.8), (1.2, 1.0), (np.nan, None)]
+)
+def test_remind_dac_infrastructure_scales_equipment_at_scenario_endpoint(
+    capture, expected_factor
+):
+    inputs = utilization_config("remind", "dac")["inputs"]
+    name = "direct air capture system, solvent-based, 1MtCO2"
+    dataset = {
+        "name": "carbon dioxide, captured and stored, with a solvent-based direct air capture system, 1MtCO2",
+        "reference product": "carbon dioxide, captured",
+        "unit": "kilogram",
+        "location": "CH",
+        "exchanges": [
+            {"type": "production", "amount": 1, "unit": "kilogram"},
+            {"type": "technosphere", "name": name, "unit": "unit", "amount": 5e-11},
+            {"type": "technosphere", "name": f"treatment of {name}", "unit": "unit", "amount": -5e-11},
+            {
+                "type": "technosphere",
+                "name": "carbon dioxide compression, transport and storage",
+                "unit": "kilogram",
+                "amount": 1,
+            },
+        ],
+    }
+    cdr = object.__new__(CarbonDioxideRemoval)
+    cdr.model, cdr.pathway, cdr.year = "remind", "test", 2150
+    cdr.database = [dataset]
+    cdr.ecoinvent_to_iam_loc = {"CH": "NEU"}
+    cdr.iam_data = SimpleNamespace(
+        regions=["NEU"],
+        data=xr.DataArray(
+            [[[0.5, capture], [1, 1], [20, 20]]],
+            coords={
+                "region": ["NEU"],
+                "variables": list(inputs),
+                "year": [2050, 2150],
+            },
+            dims=("region", "variables", "year"),
+            attrs={"unit": inputs},
+        ),
+    )
+
+    cdr.update_dac_infrastructure()
+
+    audit = dataset["log parameters"]["DAC infrastructure"]
+    assert audit["IAM region"] == "NEU"
+    assert dataset["exchanges"][3]["amount"] == 1
+    if expected_factor is None:
+        assert audit["unavailable variables"] == ["Carbon Management|Carbon Capture|+|DAC"]
+        assert dataset["exchanges"][1]["amount"] == 5e-11
+        return
+
+    expected_amount = 1 / (1e9 * expected_factor * 20)
+    assert audit["year"] == 2150
+    assert audit["raw load factor"] == pytest.approx(capture)
+    assert audit["load factor"] == pytest.approx(expected_factor)
+    assert dataset["exchanges"][1]["amount"] == pytest.approx(expected_amount, abs=0)
+    assert dataset["exchanges"][2]["amount"] == pytest.approx(-expected_amount, abs=0)
 
 
 def test_afforestation_duplicate_iam_variable_is_split_by_region():

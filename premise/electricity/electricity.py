@@ -23,11 +23,14 @@ from ..iam.electricity_mix import (
     electricity_market_periods,
     is_residential_solar,
 )
+from ..iam.data_collection import select_iam_scalar
 from ..reporting.provenance import record_change_event
 from ..inventory.inventory_store import (
     get_scenario_inventory,
     replace_scenario_inventory,
 )
+from ..inventory.activity_maps import act_fltr
+from ..inventory.infrastructure import utilization_config
 from ..core.transformation import (
     BaseTransformation,
     Dict,
@@ -444,17 +447,9 @@ def _select_iam_technology_value(data, technology, region, year):
 
     if data is None or "variables" not in data.dims:
         return None
-    if technology not in data.coords["variables"].values:
+    if "region" not in data.dims:
         return None
-    if "region" not in data.dims or region not in data.coords["region"].values:
-        return None
-    value = select_or_interpolate(
-        data, year, region=region, variables=[technology]
-    )
-    unit = data.attrs.get("unit", {}).get(technology)
-    if unit is None:
-        return None
-    return float(value), str(unit)
+    return select_iam_scalar(data, technology, region, year)
 
 
 def get_losses_per_country(database: list) -> Dict[str, Dict[str, float]]:
@@ -2383,6 +2378,10 @@ class Electricity(BaseTransformation):
             self.iam_data, "electricity_technology_lifetimes", None
         )
         mappings = load_electricity_variables()
+        heat_settings = utilization_config(self.model, "solid_heat")
+        coproduct = heat_settings.get("references", {}).get(
+            heat_settings.get("electricity_coproduct_reference")
+        )
         infrastructure_map = self.powerplant_map
         pv_module_areas = {}
         if self.model == "remind":
@@ -2701,6 +2700,15 @@ class Electricity(BaseTransformation):
                         )
                     unresolved.clear()
 
+                coproduct_hours = None
+                if (
+                    chp_primary is not None
+                    and coproduct
+                    and self.version == heat_settings["version"]
+                    and act_fltr([dataset], **coproduct["electricity_activity"])
+                ):
+                    coproduct_hours = coproduct["reference_hours"]
+
                 updated = []
                 for exchange_index, (exchange, infrastructure_record) in enumerate(
                     zip(infrastructure_exchanges, infrastructure_records)
@@ -2720,6 +2728,15 @@ class Electricity(BaseTransformation):
                         pv_share = pv_shares[exchange_index]
                         new_amount *= pv_share
                         infrastructure_record["PV electricity share"] = pv_share
+                    elif coproduct_hours is not None:
+                        # The original amount carries the electricity share of
+                        # the shared plant. Keep it when changing service hours.
+                        new_amount = old_amount * coproduct_hours / (
+                            8760 * load_factor * lifetime_years
+                        )
+                        infrastructure_record["reference lifetime operating hours"] = (
+                            coproduct_hours
+                        )
                     elif chp_primary is not None:
                         # Preserve each CHP component's ratio to the ORC unit.
                         new_amount *= old_amount / chp_primary["old_amount"]

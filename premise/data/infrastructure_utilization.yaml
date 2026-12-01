@@ -1,0 +1,180 @@
+remind:
+  heat_pump:
+    technology: heat, secondary, from heat pump
+    equipment_term: heat pump
+  gas_heat:
+    direct_technology: heat, secondary, from natural gas residual
+    chp_technology: heat, secondary, from natural gas CHP
+    electric_technology: Gas CHP
+    reference_product_prefix: heat,
+    furnace:
+      adapter_name: industrial furnace production, natural gas
+      product: industrial furnace, natural gas
+      proxy_fuel: oil
+      proxy_comment_term: identical
+      reference_market: market for industrial furnace, 1MW, oil
+    chp_plant_prefix: gas power plant construction,
+  dac:
+    inventory_group: direct air capture
+    reference_product: carbon dioxide, captured
+    inputs:
+      Carbon Management|Carbon Capture|+|DAC: Mt CO2/yr
+      Cap|Carbon Management|DAC: Mt CO2/yr
+      Tech|DAC|Lifetime: years
+    equipment:
+      solvent:
+        fltr: direct air capture system, solvent-based, 1MtCO2
+        mask: treatment of
+        disposal: treatment of direct air capture system, solvent-based, 1MtCO2
+        reference_capacity_kg_per_year: 1000000000
+      sorbent:
+        fltr: direct air capture system, sorbent-based, 100ktCO2
+        mask: treatment of
+        disposal: treatment of direct air capture system, sorbent-based, 100ktCO2
+        reference_capacity_kg_per_year: 100000000
+  electrolysis:
+    technology: hydrogen, from electrolysis, PEM
+    reference_product: hydrogen, gaseous
+    electricity_product_prefix: electricity,
+    capacity_variable: Cap|Hydrogen|+|Electricity
+    lifetime_variable: Tech|Hydrogen|Electricity|Lifetime
+    # Final specifications in lci-hydrogen-electrolysis.xlsx.
+    reference_capacity_kw: 1000
+    stack_operating_hours: 45000
+    equipment:
+      stack:
+        fltr:
+          - electrolyzer production, 1MWe, PEM, Stack
+          - electrolyzer production, 1MWe, PEM, stack
+          - treatment of electrolyzer stack, 1MWe, PEM
+        count: 2
+      plant:
+        fltr:
+          - electrolyzer production, 1MWe, PEM, Balance of Plant
+          - electrolyzer production, 1MWe, PEM, balance of plant
+          - treatment of electrolyzer balance of plant, 1MWe, PEM
+        count: 2
+  thermal_hydrogen:
+    reference_product: hydrogen, gaseous
+    routes:
+      hydrogen, from natural gas:
+        capacity_variable: Cap|Hydrogen|Gas|+|w/o CC
+        lifetime_variable: Tech|Hydrogen|Gas|w/o CC|Lifetime
+        reference: reformer
+      hydrogen, from natural gas, with CCS:
+        capacity_variable: Cap|Hydrogen|Gas|+|w/ CC
+        lifetime_variable: Tech|Hydrogen|Gas|w/ CC|Lifetime
+        reference: reformer
+      hydrogen, from coal:
+        capacity_variable: Cap|Hydrogen|Coal|+|w/o CC
+        lifetime_variable: Tech|Hydrogen|Coal|w/o CC|Lifetime
+      hydrogen, from coal, with CCS:
+        capacity_variable: Cap|Hydrogen|Coal|+|w/ CC
+        lifetime_variable: Tech|Hydrogen|Coal|w/ CC|Lifetime
+      hydrogen, from biomass:
+        capacity_variable: Cap|Hydrogen|Biomass|+|w/o CC
+        lifetime_variable: Tech|Hydrogen|Biomass|w/o CC|Lifetime
+      hydrogen, from biomass, with CCS:
+        capacity_variable: Cap|Hydrogen|Biomass|+|w/ CC
+        lifetime_variable: Tech|Hydrogen|Biomass|w/ CC|Lifetime
+    references:
+      reformer:
+        equipment:
+          fltr:
+            product: chemical factory, organics
+        paired_equipment:
+          fltr:
+            product: liquid storage tank, chemicals, organics
+          # The reported plant recipe contains 4.76 tanks per plant (Table 16).
+          amount_ratio: 4.76
+          relative_tolerance: 0.001
+        # PSI Power-to-X inventory report, sections 2.2–2.3.
+        capacity_kw: 300000
+        annual_hydrogen_kg: 75000000
+        life_years: 25
+        hydrogen_lhv_mj_per_kg: 120
+  synthetic_fuels:
+    fischer_tropsch:
+      technologies:
+        - diesel, synthetic, from electrolysis
+        - kerosene, synthetic, from electrolysis, energy allocation
+        - kerosene, synthetic, from electrolysis, economic allocation
+      equipment:
+        fltr:
+          - gas-to-liquid plant construction
+          - Gas-to-liquid plant construction
+      output_technology: diesel, synthetic, from electrolysis
+      capacity_variable: Cap|Liquids|+|Hydrogen
+      lifetime_variable: Tech|Liquids|Hydrogen|Lifetime
+      # van der Giesen et al., doi:10.1021/es500191g.s001, Table S22.
+      reference_kg_per_day: 18000000
+      reference_days_per_year: 300
+      reference_years: 30
+    missing_reference:
+      - methane, synthetic
+    missing_capacity_prefixes: [biodiesel, bioethanol, biogas]
+  solid_heat:
+    version: "3.12"
+    reference_product_prefix: heat,
+    electricity_coproduct_reference: biomass_chp
+    routes:
+      heat, secondary, from biomass CHP:
+        electric_technology: Biomass CHP
+        reference: biomass_chp
+      heat, secondary, from biomass residual:
+        electric_technology: Biomass CHP
+        chp_technology: heat, secondary, from biomass CHP
+        reference: biomass_furnace
+        capacity_variable: Cap|Heat|+|Biomass
+        lifetime_variable: Tech|Heat|Biomass|Lifetime
+        output_variable: SE|Heat|Biomass|+|Heat
+        excluded_capacity:
+          variable: Cap|Biochar
+          unit: Mt Biochar/yr
+      heat, secondary, from coal CHP:
+        electric_technology: Coal CHP
+        reference: coal_chp
+      heat, secondary, from coal residual:
+        electric_technology: Coal CHP
+        chp_technology: heat, secondary, from coal CHP
+        reference: coal_furnace
+        capacity_variable: Cap|Heat|+|Coal
+        lifetime_variable: Tech|Heat|Coal|Lifetime
+        total_heat_variable: SE|Heat|+|Coal
+    references:
+      biomass_chp:
+        equipment:
+          generator:
+            fltr: organic Rankine cycle, 1000kW electrical
+          furnace:
+            fltr: wood chips, with silo, 5000kW
+          precipitator: &biomass_precipitator
+            fltr: dust collector, electrostatic precipitator, for industrial use
+        # From the paired ecoinvent 3.12 heat and electricity coefficients.
+        reference_hours: 80004
+        thermal_capacity_kw: 3000
+        electricity_activity:
+          fltr: heat and power co-generation, wood chips, 6667 kW
+      biomass_furnace:
+        equipment:
+          furnace:
+            fltr:
+              product: furnace, wood chips, with silo, 1000kW
+        paired_equipment: *biomass_precipitator
+        thermal_capacity_kw: 1000
+      coal_chp:
+        equipment:
+          plant:
+            fltr:
+              product: hard coal power plant
+        hours_comment: 'operate\s+150000\s+hours\s+during\s+its\s+lifetime'
+        reference_hours: 150000
+        resolve_electrical_capacity: true
+      coal_furnace:
+        equipment:
+          furnace:
+            fltr:
+              product: industrial furnace, coal, 1-10MW
+        hours_comment: '20\s+years.*5000\s+fully\s+load\s+hours\s+per\s+year'
+        reference_hours: 100000
+        matching_recipe_amount: 6.95e-10

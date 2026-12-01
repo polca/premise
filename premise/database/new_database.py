@@ -419,8 +419,9 @@ def check_year(year: [int, float]) -> int:
     except (TypeError, ValueError) as err:
         raise ValueError(f"{year} is not a valid year.") from err
 
-    if not 2005 <= year <= 2100:
-        raise ValueError(f"{year} must be comprised between 2005 and 2100.")
+    # The IAM data loader checks the upper bound against the scenario file.
+    if year < 2005:
+        raise ValueError(f"{year} must be at least 2005.")
 
     return year
 

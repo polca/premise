@@ -13,6 +13,26 @@ from premise.heat import (
     _update_heat,
 )
 from premise.inventory_imports import DefaultInventory
+from premise.inventory.infrastructure import utilization_config
+
+
+def test_solid_fuel_infrastructure_audits_unsupported_ecoinvent_version():
+    dataset = {
+        "unit": "megajoule",
+        "reference product": "heat, district or industrial",
+    }
+    heat = object.__new__(Heat)
+    heat.model = "remind"
+    heat.version = "3.10"
+    heat.year = 2050
+    heat.scenario = "SSP2-PkBudg1000"
+    heat.heat_techs = {"heat, secondary, from biomass residual": [dataset]}
+
+    heat.update_solid_fuel_infrastructure()
+
+    audit = dataset["log parameters"]["solid fuel heat infrastructure"]
+    assert audit["skipped"] == "reference equipment basis is configured for ecoinvent 3.12"
+    assert audit["year"] == 2050
 
 
 @pytest.mark.parametrize("year", [2020, 2025])
@@ -118,6 +138,38 @@ def test_inventory_derived_heat_pump_factor():
     )
 
 
+@pytest.mark.parametrize("precipitator_ratio", [None, 1, 2])
+def test_biomass_furnace_scales_precipitator_with_matching_plant_allocation(precipitator_ratio):
+    heat = object.__new__(Heat)
+    reference = utilization_config("remind", "solid_heat")["references"]["biomass_furnace"]
+    product = "heat, district or industrial"
+    original = 1 / (1_000 * 3.6 * 40_000)
+    furnace = {
+        "type": "technosphere", "unit": "unit", "amount": original,
+        "name": "market for furnace, wood chips, with silo, 1000kW",
+        "product": "furnace, wood chips, with silo, 1000kW",
+    }
+    exchanges = [
+        {"type": "production", "unit": "megajoule", "product": product, "amount": 1.0},
+        furnace,
+    ]
+    if precipitator_ratio is not None:
+        precipitator = {
+            "type": "technosphere", "unit": "unit", "amount": original * precipitator_ratio,
+            "name": "market for dust collector, electrostatic precipitator, for industrial use",
+        }
+        exchanges.append(precipitator)
+
+    dataset = {"reference product": product, "unit": "megajoule", "exchanges": exchanges}
+    records = heat._scale_solid_heat_equipment(dataset, reference, 140_160)
+
+    assert furnace["amount"] == pytest.approx(1 / (1_000 * 3.6 * 140_160), abs=0)
+    assert len(records) == (2 if precipitator_ratio == 1 else 1)
+    if precipitator_ratio is not None:
+        expected = furnace["amount"] if precipitator_ratio == 1 else 2 * original
+        assert precipitator["amount"] == pytest.approx(expected, abs=0)
+
+
 def _iam_array(variable, value, unit):
     return xr.DataArray(
         [[[value]]],
@@ -127,7 +179,8 @@ def _iam_array(variable, value, unit):
     )
 
 
-def test_remind_natural_gas_heat_infrastructure_uses_route_specific_capacity():
+@pytest.mark.parametrize("has_chp", [True, False], ids=["with-chp", "no-chp"])
+def test_remind_natural_gas_heat_infrastructure_uses_route_specific_capacity(has_chp):
     direct_technology = "heat, secondary, from natural gas residual"
     chp_technology = "heat, secondary, from natural gas CHP"
 
@@ -206,32 +259,39 @@ def test_remind_natural_gas_heat_infrastructure_uses_route_specific_capacity():
     heat.year = 2050
     heat.iam_data = SimpleNamespace(
         regions=["EUR"],
-        secondary_heat_supply=xr.DataArray(
-            [[[0.1]], [[0.2]]],
+        data=xr.DataArray(
+            [[[0.3 if has_chp else 0.1]], [[0.2 if has_chp else 0.0]]],
             dims=("variables", "region", "year"),
             coords={
-                "variables": [direct_technology, chp_technology],
+                "variables": ["SE|Heat|+|Gas", "SE|Heat|Gas|Combined Heat and Power"],
                 "region": ["EUR"],
                 "year": [2050],
             },
             attrs={
                 "unit": {
-                    direct_technology: "EJ/yr",
-                    chp_technology: "EJ/yr",
+                    "SE|Heat|+|Gas": "EJ/yr",
+                    "SE|Heat|Gas|Combined Heat and Power": "EJ/yr",
                 }
             },
         ),
-        heat_capacity=_iam_array(direct_technology, 25, "GW"),
+        heat_capacity=_iam_array(direct_technology, 25 if has_chp else 5, "GW"),
         heat_technology_lifetimes=_iam_array(direct_technology, 35, "years"),
-        electricity_generation=_iam_array("Gas CHP", 0.1, "EJ/yr"),
-        electricity_capacity=_iam_array("Gas CHP", 10, "GW"),
-        electricity_technology_lifetimes=_iam_array("Gas CHP", 35, "years"),
+        electricity_generation=_iam_array("Gas CHP", 0.1 if has_chp else 0.0, "EJ/yr"),
+        electricity_capacity=_iam_array("Gas CHP", 10 if has_chp else 0.0, "GW"),
+        electricity_technology_lifetimes=(
+            _iam_array("Gas CHP", 35, "years") if has_chp else None
+        ),
     )
     heat.heat_metadata = {
         direct_technology: {
             "capacity_aliases": {"remind": "Cap|Heat|+|Gas"},
             "lifetime_aliases": {"remind": "Tech|Heat|Gas|Lifetime"},
-        }
+            "terms": [
+                {"variable": "SE|Heat|+|Gas", "coefficient": 1},
+                {"variable": "SE|Heat|Gas|Combined Heat and Power", "coefficient": -1},
+            ],
+        },
+        chp_technology: {"iam_aliases": {"remind": "SE|Heat|Gas|Combined Heat and Power"}},
     }
     heat.heat_techs = {direct_technology: [direct], chp_technology: [chp]}
     heat.database = [direct, chp, furnace_provider, oil_furnace_provider, chp_provider]
@@ -241,19 +301,12 @@ def test_remind_natural_gas_heat_infrastructure_uses_route_specific_capacity():
     heat.update_natural_gas_infrastructure()
 
     direct_lf = 0.1 / (5 * 0.031536)
-    chp_lf = 0.2 / (20 * 0.031536)
     assert direct["log parameters"][
         "calculated natural gas heat load factor"
     ] == pytest.approx(direct_lf)
     assert direct["log parameters"]["REMIND natural gas heat IAM region"] == "EUR"
-    assert chp["log parameters"][
-        "calculated natural gas heat load factor"
-    ] == pytest.approx(chp_lf)
     assert direct["exchanges"][1]["amount"] == pytest.approx(
         1e-9 * 100_000 / (8760 * direct_lf * 35)
-    )
-    assert chp["exchanges"][1]["amount"] == pytest.approx(
-        1e-9 * 180_000 / (8760 * chp_lf * 35)
     )
     assert direct["log parameters"]["natural gas heat infrastructure exchanges"][0][
         "capacity_basis"
@@ -261,6 +314,18 @@ def test_remind_natural_gas_heat_infrastructure_uses_route_specific_capacity():
     assert direct["log parameters"]["natural gas heat infrastructure exchanges"][0][
         "reference_lifetime_operation_hours"
     ] == pytest.approx(100_000)
+    if not has_chp:
+        assert chp["exchanges"][1]["amount"] == 1e-9
+        assert "calculated natural gas heat load factor" not in chp.get("log parameters", {})
+        return
+
+    chp_lf = 0.2 / (20 * 0.031536)
+    assert chp["log parameters"][
+        "calculated natural gas heat load factor"
+    ] == pytest.approx(chp_lf)
+    assert chp["exchanges"][1]["amount"] == pytest.approx(
+        1e-9 * 180_000 / (8760 * chp_lf * 35)
+    )
     assert chp["log parameters"]["natural gas heat infrastructure exchanges"][0][
         "reference_lifetime_operation_hours"
     ] == pytest.approx(180_000)

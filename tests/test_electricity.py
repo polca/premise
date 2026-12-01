@@ -614,7 +614,8 @@ def test_remind_biomass_igcc_capacity_subtracts_chp():
     ] == ["Biomass CHP"]
 
 
-def test_biomass_chp_scales_components_on_orc_electrical_capacity():
+@pytest.mark.parametrize("version", ["3.11", "3.12"])
+def test_biomass_chp_scales_components_on_orc_electrical_capacity(version):
     technology = "Biomass CHP"
 
     def iam_data(value, unit):
@@ -666,6 +667,7 @@ def test_biomass_chp_scales_components_on_orc_electrical_capacity():
     }
     electricity = Electricity.__new__(Electricity)
     electricity.model = "remind"
+    electricity.version = version
     electricity.year = 2050
     electricity.iam_data = SimpleNamespace(
         electricity_generation=iam_data(1.5768, "EJ/yr"),
@@ -681,10 +683,11 @@ def test_biomass_chp_scales_components_on_orc_electrical_capacity():
 
     electricity.update_power_plant_infrastructure()
 
-    base = 1 / (1_000 * 0.5 * 8760 * 40)
-    assert dataset["exchanges"][1]["amount"] == pytest.approx(base)
-    assert dataset["exchanges"][2]["amount"] == pytest.approx(2 * base)
-    assert dataset["exchanges"][3]["amount"] == pytest.approx(base)
+    hours = 0.5 * 8760 * 40
+    base = 2e-11 * 80_004 / hours if version == "3.12" else 1 / (1_000 * hours)
+    assert dataset["exchanges"][1]["amount"] == pytest.approx(base, abs=0)
+    assert dataset["exchanges"][2]["amount"] == pytest.approx(2 * base, abs=0)
+    assert dataset["exchanges"][3]["amount"] == pytest.approx(base, abs=0)
     records = dataset["log parameters"]["electricity infrastructure exchanges"]
     assert [record["provider_capacity_kW"] for record in records] == [None, 5_000, 1_000]
     assert {record["reference_capacity_kW"] for record in records} == {1_000}
