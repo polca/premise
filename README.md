@@ -90,8 +90,9 @@ Premise does not modify saved databases. Reviewed inventories retain the source
 qualifications and unresolved coverage documented in the methodology.
 
 **Modern Brightway supports Python 3.12–3.15.** Legacy Brightway requires
-Python 3.12 and NumPy 1.x. Brightpath handles openLCA and SimaPro
-exports; openLCA requires a matching local method package. The read-only inventory
+Python 3.12 and NumPy 1.x. Brightpath exports JSON-LD ZIPs for openLCA and CSV
+files for SimaPro. Import the matching ecoinvent LCIA methods ZIP into openLCA
+before importing the scenario ZIP. The read-only inventory
 store API introduced in 2.5 remains the supported integration interface.
 
 See the [2.7 release and migration guide](https://premise.readthedocs.io/en/latest/development/releases-2-7.html)

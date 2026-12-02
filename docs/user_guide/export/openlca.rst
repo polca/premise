@@ -60,13 +60,20 @@ suppliers agree. Otherwise, the source CPC classification is used, with
 the source inventory or its classifications. Scenario identity remains encoded
 in process and product UUIDs, independently of folder placement.
 
-To use the export:
+Importing the ZIP into openLCA
+------------------------------
 
-1. Create a fresh openLCA database and import the matching ecoinvent LCIA
-   method package as JSON-LD.
-2. Import the scenario ZIP as JSON-LD into that same database.
-3. Create a product system from an exported process and calculate with a method
+1. Choose :menuselection:`Database --> New database --> From scratch...`.
+   Select **Empty database** and create the destination database.
+2. With that database open, choose :menuselection:`File --> Import... --> File`
+   and select the matching ecoinvent LCIA methods JSON-LD ZIP.
+3. Use the same import command to select the ``openlca_export_*.zip`` written
+   by Premise. Select the ZIP directly.
+4. Create a product system from an exported process and calculate with a method
    from the imported package. Use its default providers when linking processes.
+
+The :menuselection:`Database --> New database --> From file...` command
+opens ``.zolca`` database backups.
 
 The scenario includes all its technosphere providers. Matched elementary flows
 reference definitions from the method package. Other inventory flows remain in
