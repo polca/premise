@@ -517,6 +517,8 @@ Coal USC CCS:
     fltr:
     - electricity production, at hard coal-fired power plant, ultra-super critical,
       oxy, pipeline 200km, storage 1000m
+    - electricity production, at hard coal-fired power plant, oxy, pipeline 200km,
+      storage 1000m
   ecoinvent_fuel_aliases:
     fltr:
     - market for hard coal

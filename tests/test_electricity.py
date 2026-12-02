@@ -404,7 +404,6 @@ def test_texas_oil_chp_correction_uses_companion_combustion_factor():
             "name": name,
             "location": "US-TRE",
             "reference product": product,
-            "code": name,
             "exchanges": [
                 {
                     "name": "heavy fuel oil",
@@ -454,6 +453,9 @@ def test_texas_oil_chp_correction_uses_companion_combustion_factor():
     assert chp_power["exchanges"][1]["amount"] == .006
     assert chp_heat["exchanges"][1]["amount"] == .0003
     assert reference["exchanges"][2]["amount"] == .96
+    assert chp_power["log parameters"]["Texas oil combustion CO2 reference"] == (
+        "electricity production, oil | electricity, high voltage | US-TRE"
+    )
 
 
 def test_peru_oil_correction_uses_distillate_factor_once():
@@ -1053,7 +1055,7 @@ def get_db():
             ],
         }
     ]
-    version = 3.5
+    version = 3.12
     return dummy_db, version
 
 
@@ -1206,7 +1208,7 @@ if key:
         model="remind",
         pathway="SSP2-NPi",
         year=2012,
-        version="3.5",
+        version="3.12",
         system_model="cutoff",
     )
 

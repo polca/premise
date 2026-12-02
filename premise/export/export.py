@@ -257,7 +257,9 @@ def get_list_unique_acts(scenarios: List[dict]) -> list:
         (
             exchange["name"],
             exchange.get("product"),
-            exchange.get("categories"),
+            tuple(exchange["categories"])
+            if isinstance(exchange.get("categories"), list)
+            else exchange.get("categories"),
             exchange.get("location"),
             exchange["unit"],
             exchange["type"],

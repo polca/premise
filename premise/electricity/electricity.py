@@ -1918,11 +1918,15 @@ class Electricity(BaseTransformation):
             new = float(fuel * factor)
             rescale_exchange(exchange, new / old, remove_uncertainty=False)
             exchange["amount"] = new
+            reference_id = references[0].get("code") or " | ".join(
+                str(references[0].get(field, ""))
+                for field in ("name", "reference product", "location")
+            )
             dataset.setdefault("log parameters", {}).update({
                 "Texas oil CHP original fossil combustion CO2": float(old),
                 "Texas oil CHP corrected fossil combustion CO2": new,
                 "Texas oil combustion CO2 per kg heavy fuel oil": float(factor),
-                "Texas oil combustion CO2 reference": references[0]["code"],
+                "Texas oil combustion CO2 reference": reference_id,
             })
             self.write_log(dataset=dataset, status="updated")
 

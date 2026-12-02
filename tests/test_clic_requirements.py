@@ -47,6 +47,12 @@ def test_zero_technologies_in_other_years_do_not_add_current_scenario_roots():
     ) == ("Coal",)
 
 
+def test_coal_usc_ccs_resolves_its_published_clic_supplier():
+    assert "electricity-production-at-hard-coal-fired-power-plant-oxy-pipeline-200km-storage-1000m" in (
+        clic_requirements.role_slugs("electricity.yaml", "Coal USC CCS")
+    )
+
+
 @pytest.mark.parametrize("system_model", ["cutoff", "EN15804", "consequential"])
 def test_electricity_roots_follow_market_windows_for_a_standalone_scenario(
     system_model,
