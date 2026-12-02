@@ -94,6 +94,14 @@ ship, diesel:
   ecoinvent_aliases:
     fltr:
       - transport, freight, sea, container ship, powered with diesel
+  uvek_fuel_aliases:
+    exact: true
+    fltr:
+      name: &uvek_ship_diesel
+        - Diesel, at refinery
+        - Diesel, fossil, at regional storage
+      reference product: *uvek_ship_diesel
+      unit: kilogram
   ecoinvent_fuel_aliases:
     fltr:
       - diesel production
@@ -302,6 +310,22 @@ ship, synthetic methane:
       - methane, from electrochemical methanation
 
 ship, synthetic LPG:
+  # TIAM-UCL's existing IAM role key is retained, but the IAM variable is LNG.
+  # Use the published methane-powered vessel as the technology template in UVEK.
+  uvek_aliases:
+    clic_slugs:
+      - transport-freight-sea-container-ship-powered-with-synthetic-methane
+    clic_unit: ton kilometer
+    clic_reference_amount: 1
+    clic_limitations:
+      - The published e-LNG vessel represents methane propulsion and slip. The UVEK variant uses fossil LNG and preserves the vessel, port and maintenance inventory.
+  uvek_fuel_aliases:
+    exact: true
+    fltr:
+      name: Natural gas, liquefied, at liquefaction plant
+      reference product: Natural gas, liquefied, at liquefaction plant
+      location: QA
+      unit: normal cubic meter
   iam_aliases:
     remind:
     remind-eu:

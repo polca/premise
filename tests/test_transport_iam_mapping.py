@@ -2,6 +2,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import yaml
+import xarray as xr
 
 import premise.transport.transport as transport_module
 from premise.transport import Transport
@@ -129,6 +130,43 @@ def test_transport_does_not_retain_provider_index_as_relinking_cache(monkeypatch
         "family": "ecoinvent",
         "biosphere_version": None,
     }
+
+
+def test_retained_uvek_vehicle_scales_its_reviewed_energy_without_a_role_alias():
+    role = "passenger car, hybrid gasoline, medium"
+    vehicle = {
+        "name": "transport, passenger car, gasoline hybrid, Medium, EURO-6",
+        "location": "WEU",
+        "unit": "kilometer",
+        "exchanges": [
+            {
+                "type": "technosphere",
+                "name": "Fuel supply for gasoline vehicles",
+                "product": "Fuel supply for gasoline vehicles",
+                "unit": "kilogram",
+                "amount": 0.1,
+            },
+            {
+                "type": "technosphere",
+                "name": "Fuel supply equipment",
+                "product": "equipment",
+                "unit": "kilogram",
+                "amount": 0.2,
+            },
+        ],
+    }
+    transport = object.__new__(Transport)
+    transport.family = "uvek"
+    transport.vehicle_type = "car"
+    transport.rev_map = {vehicle["name"]: role}
+    transport.vehicle_fuel_map = {}
+    transport.iam_data = SimpleNamespace(
+        passenger_car_efficiencies=xr.DataArray([1], coords={"variables": [role]})
+    )
+    transport.find_iam_efficiency_change = lambda **kwargs: 2
+    transport.write_log = lambda dataset: None
+    adjusted = transport.adjust_transport_efficiency(vehicle)
+    assert [exc["amount"] for exc in adjusted["exchanges"]] == [0.05, 0.2]
 
 
 def test_transport_relink_scans_legacy_market_names_by_membership():

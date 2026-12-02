@@ -43,6 +43,9 @@ Hydrogen supply, distributed by pipeline, produced by Steam Methane Reforming us
 Electricity, low voltage, at grid:
   product: electricity, low voltage
   unit: kilowatt hour
+Electricity, low voltage, production ENTSO-E, at grid:
+  product: electricity, low voltage
+  unit: kilowatt hour
 Diesel, fossil, at regional storage:
   product: diesel
   unit: kilogram

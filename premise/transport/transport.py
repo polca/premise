@@ -7,12 +7,15 @@ IAM data, and integrate them into the database.
 import math
 import warnings
 from typing import Dict, List
+from uuid import uuid4
 
 import numpy as np
 import yaml
 from wurst import searching as ws
 
 from ..inventory.activity_maps import InventorySet, get_mapping
+from ..inventory.inventory_copy import clone_inventory_dataset
+from ..inventory.inventory_imports import get_biosphere_code
 from ..core.filesystem_constants import DATA_DIR, VARIABLES_DIR
 from ..core.logger import create_logger
 from ..reporting.provenance import record_change_event
@@ -33,6 +36,7 @@ from .vehicle_hydrogen import (
     finish_hydrogen_compression,
     prepare_hydrogen_compression,
 )
+from .vehicle_lpg import SPEC_KEY as LPG_POLICY_KEY, LPG
 from ..validation.validation import (
     CarValidation,
     TruckValidation,
@@ -249,14 +253,16 @@ class Transport(BaseTransformation):
         self.vehicle_map = self.activity_mapping.generate_transport_map(
             transport_type=vehicle_type,
         )
+        self.vehicle_fuel_map = self.activity_mapping.generate_vehicle_fuel_map(
+            transport_type=vehicle_type
+        )
+        if family == "uvek" and model == "tiam-ucl" and vehicle_type == "ship":
+            self.prepare_lng_ship()
         self.rev_map = {}
         for k, v in self.vehicle_map.items():
             for x in v:
                 self.rev_map[x["name"]] = k
 
-        self.vehicle_fuel_map = self.activity_mapping.generate_vehicle_fuel_map(
-            transport_type=vehicle_type
-        )
         if family != "ecoinvent":
             self.annotate_source_assumptions()
 
@@ -294,6 +300,69 @@ class Transport(BaseTransformation):
                     UserWarning,
                     stacklevel=2,
                 )
+
+    def prepare_lng_ship(self):
+        """Adapt the reviewed methane vessel to TIAM-UCL's fossil LNG role."""
+        role = "ship, synthetic LPG"
+        if not self.vehicle_map.get(role):
+            return
+        (supplier,) = self.vehicle_fuel_map.get(role, ())
+        supplier_name = supplier["name"]
+        fossil = {
+            "Carbon dioxide, non-fossil": "Carbon dioxide, fossil",
+            "Carbon monoxide, non-fossil": "Carbon monoxide, fossil",
+            "Methane, non-fossil": "Methane, fossil",
+        }
+        biosphere = get_biosphere_code(self.biosphere_version)
+        copies = []
+        for source in self.vehicle_map[role]:
+            vessel = clone_inventory_dataset(source)
+            vessel["code"] = uuid4().hex
+            vessel["name"] = (
+                "transport, freight, sea, container ship, powered with fossil LNG"
+            )
+            for production in ws.production(vessel):
+                production["name"] = vessel["name"]
+                production.pop("input", None)
+            gas = ws.get_one(
+                ws.technosphere(vessel),
+                ws.equals("product", "methane, from electrochemical methanation"),
+                ws.equals("unit", "kilogram"),
+            )
+            # Preserve the propulsion energy using 50 MJ/kg synthetic methane
+            # and the native liquefaction inventory's documented 36 MJ/Nm³.
+            rescale_exchange(gas, 50 / 36, remove_uncertainty=False)
+            gas.update(
+                name=supplier_name,
+                product=supplier_name,
+                location=supplier["location"],
+                unit=supplier["unit"],
+            )
+            gas.pop("input", None)
+            if "reference product" in gas:
+                gas["reference product"] = supplier_name
+            for exchange in ws.biosphere(
+                vessel, ws.either(*[ws.equals("name", n) for n in fossil])
+            ):
+                name = fossil[exchange["name"]]
+                categories = tuple(exchange["categories"])
+                if len(categories) == 1:
+                    categories += ("unspecified",)
+                exchange["name"] = name
+                exchange["input"] = (
+                    exchange["input"][0],
+                    biosphere[(name, *categories, exchange["unit"])],
+                )
+            vessel["comment"] = (
+                f"{source.get('comment') or ''}\nAdapted from the published container vessel in Ingwersen et al. "
+                "(https://doi.org/10.1016/j.scitotenv.2024.177880). Preserve methane engine and infrastructure assumptions. "
+                "Use Qatari UVEK fossil gas at liquefaction as the representative bunker supply. "
+                "Terminal distribution and geographic sourcing are unspecified."
+            ).strip()
+            copies.append(vessel)
+        self.add_to_index(copies)
+        self.database.extend(copies)
+        self.vehicle_map[role] = copies
 
     def regionalize_transport_datasets(self):
         """
@@ -469,6 +538,24 @@ class Transport(BaseTransformation):
         :return: dataset with adjusted transport efficiency
         """
 
+        is_uvek = getattr(self, "family", "ecoinvent") == "uvek"
+        if is_uvek and LPG_POLICY_KEY in dataset:
+            native_lpg = "Liquefied petroleum gas, at service station"
+            market = {"name": f"market for {LPG}", "product": LPG, "unit": "kilogram"}
+            for exchange in ws.technosphere(
+                dataset,
+                ws.equals("name", native_lpg),
+                ws.equals("product", native_lpg),
+                ws.equals("unit", "kilogram"),
+            ):
+                for location in (dataset["location"], "World"):
+                    if self.is_in_index(market, location):
+                        exchange.update(market, location=location)
+                        if "reference product" in exchange:
+                            exchange["reference product"] = LPG
+                        exchange.pop("input", None)
+                        break
+
         if self.vehicle_type == "car":
             data = self.iam_data.passenger_car_efficiencies
         elif self.vehicle_type == "truck":
@@ -555,17 +642,31 @@ class Transport(BaseTransformation):
                             exchange, scaling_factor, remove_uncertainty=False
                         )
             else:
+                road_vehicle = self.vehicle_type in {"car", "truck"}
+                if is_uvek and road_vehicle and variable not in self.vehicle_fuel_map:
+                    # Retained vehicles already carry their exact migrated fuel
+                    # links, even when there is no IAM-wide stock alias.
+                    fuel_filter = vehicle_energy_exchange
+                    if not any(
+                        e["amount"] > 0 and fuel_filter(e)
+                        for e in ws.technosphere(dataset)
+                    ):
+                        raise ValueError(
+                            f"No supported purchased energy for {variable!r} in {dataset['name']!r}."
+                        )
+                else:
+                    fuel_filter = ws.either(
+                        *[
+                            ws.contains("name", supplier["name"])
+                            for supplier in self.vehicle_fuel_map[variable]
+                        ]
+                    )
                 dataset = rescale_exchanges(
                     dataset,
                     scaling_factor,
                     technosphere_filters=[
-                        ws.either(
-                            *[
-                                ws.contains("name", v["name"])
-                                for v in self.vehicle_fuel_map[variable]
-                            ]
-                        ),
-                        lambda exchange: self.vehicle_type not in {"car", "truck"}
+                        fuel_filter,
+                        lambda exchange: not road_vehicle
                         or vehicle_energy_exchange(exchange),
                         lambda exchange: compression is None
                         or not compression_electricity_product(
@@ -573,9 +674,7 @@ class Transport(BaseTransformation):
                         ),
                     ],
                     biosphere_filters=(
-                        [fuel_proportional_emission]
-                        if self.vehicle_type in {"car", "truck"}
-                        else None
+                        [fuel_proportional_emission] if road_vehicle else None
                     ),
                 )
 

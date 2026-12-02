@@ -2262,8 +2262,16 @@ class Electricity(BaseTransformation):
                         source[k]
                         for k in ("name", "reference product", "location", "unit")
                     ],
-                    "limitations": list(aliases.get("native_limitations", [])),
+                    "limitations": list(
+                        aliases.get(
+                            "native_limitations", aliases.get("clic_limitations", [])
+                        )
+                    ),
                 }
+                if provenance := copied.get("clic provenance"):
+                    # A generated role copy cannot supply the published plant's
+                    # other IAM roles or be regionalized again through them.
+                    provenance["role_bindings"] = [f"electricity.yaml:{tech}"]
                 for exchange in ws.production(copied):
                     exchange["name"] = copied["name"]
                     exchange.pop("input", None)

@@ -570,7 +570,14 @@
     tiam-ucl: Distance|Transport|Car|Liquefied Petroleum Gas|Liquefied Petroleum Gas
   energy_use_aliases:
     tiam-ucl: Final Energy|Transport|Car|Liquefied Petroleum Gas|Liquefied Petroleum Gas
-
+  uvek_fuel_aliases:
+    exact: true
+    fltr:
+      name:
+      - Liquefied petroleum gas, at service station
+      - Propane, butane, at refinery
+      - market for liquefied petroleum gas
+      unit: kilogram
   ecoinvent_aliases:
     fltr:
       - 'transport, passenger car, liquefied petroleum gas, Medium, EURO-6'
@@ -671,6 +678,27 @@
       - electricity
       - petrol, low-sulfur
 'passenger car, diesel hybrid, medium':
+  uvek_aliases:
+    use_legacy_templates: false
+    exact: true
+    fltr:
+      name: Transport, passenger car, diesel hybrid, Medium, 2021, EURO-6d
+      reference product: Transport, passenger car, diesel hybrid, Medium, 2021, EURO-6d
+      location: RER
+      unit: kilometer
+    native_reference_amount: 1
+    native_limitations:
+    - The complete medium diesel-hybrid vehicle service per kilometre represents the IAM role. Preserve the native drivetrain, vehicle, maintenance, wear and exhaust, and scale purchased fuel through the shared efficiency update. Geography, driving cycle and vintage remain those of the reviewed source.
+  uvek_fuel_aliases:
+    exact: true
+    fltr:
+      name:
+      - Fuel supply for diesel vehicles
+      - Diesel, fossil, at regional storage
+      - market for diesel
+      - market for diesel, low-sulfur
+      - market group for diesel, low-sulfur
+      unit: kilogram
   iam_aliases:
       tiam-ucl: Distance|Transport|Car|Diesel Hybrid|Diesel
   energy_use_aliases:
@@ -685,6 +713,33 @@
       fltr:
       - diesel
 'passenger car, plugin diesel hybrid, medium':
+  uvek_aliases:
+    use_legacy_templates: false
+    exact: true
+    fltr:
+      name: Transport, passenger car, plugin diesel hybrid, Medium, 2021, EURO-6d
+      reference product: Transport, passenger car, plugin diesel hybrid, Medium, 2021, EURO-6d
+      location: RER
+      unit: kilometer
+    native_reference_amount: 1
+    native_limitations:
+    - The complete medium plug-in diesel-hybrid vehicle service represents the IAM role. Retain its purchased diesel and electricity mix and scale both with the existing IAM efficiency method. Geography, driving cycle, charging share and vintage follow the source inventory.
+  uvek_fuel_aliases:
+    exact: true
+    fltr:
+      name:
+      - Fuel supply for diesel vehicles
+      - Diesel, fossil, at regional storage
+      - market for diesel
+      - market for diesel, low-sulfur
+      - market group for diesel, low-sulfur
+      - Electricity, low voltage, production ENTSO-E, at grid
+      - Electricity, low voltage, at grid
+      - market group for electricity, low voltage
+      - market for electricity, low voltage
+      unit:
+      - kilogram
+      - kilowatt hour
   iam_aliases:
       tiam-ucl:
         - Distance|Transport|Car|Diesel Plug-in Hybrid|Diesel

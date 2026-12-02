@@ -8,6 +8,8 @@ import pytest
 from premise.inventory.activity_maps import InventorySet
 from premise.inventory.clic_archive import ClicInventoryError
 from premise.inventory.clic_requirements import bind_activity_roles, registry
+from premise.inventory.inventory_imports import get_biosphere_code
+from premise.transport.transport import Transport
 
 BIO = "biodiesel-production-via-fischer-tropsch-from-forest-product-non-residual-energy-allocation"
 AMMONIA = "ammonia-production-with-market-average-hydrogen"
@@ -141,3 +143,67 @@ def test_native_container_supplier_is_a_transport_service_and_fuel_stocks_are_no
         [native, fuel], version="2026", model="remind", family="uvek"
     ).generate_transport_map("ship")
     assert mapping == {"ship, marine oil": [native]}
+
+
+def test_tiam_lng_ship_preserves_propulsion_energy_and_reclassifies_carbon():
+    source = stock(
+        "published-methane-ship", "transport", "methane ship", "ton kilometer"
+    )
+    source["code"] = "original-ship"
+    source["exchanges"].extend(
+        [
+            {
+                "type": "technosphere",
+                "name": "synthesis",
+                "product": "methane, from electrochemical methanation",
+                "amount": 0.003,
+                "unit": "kilogram",
+                "input": ("original", "methane"),
+            },
+            {
+                "type": "technosphere",
+                "name": "port",
+                "product": "port",
+                "amount": 0.01,
+                "unit": "unit",
+            },
+            {
+                "type": "biosphere",
+                "name": "Methane, non-fossil",
+                "amount": 0.00006,
+                "unit": "kilogram",
+                "categories": ("air",),
+                "input": ("biosphere3", "non-fossil"),
+            },
+        ]
+    )
+    name = "Natural gas, liquefied, at liquefaction plant"
+    lng = {
+        "name": name,
+        "reference product": name,
+        "unit": "normal cubic meter",
+        "location": "QA",
+    }
+    transport = object.__new__(Transport)
+    transport.database = [source, lng]
+    transport.vehicle_map = {"ship, synthetic LPG": [source]}
+    transport.vehicle_fuel_map = {"ship, synthetic LPG": [lng]}
+    transport.biosphere_version = "3.10"
+    transport.add_to_index = lambda activities: None
+    before = deepcopy(source)
+    transport.prepare_lng_ship()
+    (vessel,) = transport.vehicle_map["ship, synthetic LPG"]
+    assert source == before
+    assert vessel["code"] != source["code"]
+    assert vessel["exchanges"][1]["product"] == name
+    assert vessel["exchanges"][1]["amount"] == pytest.approx(0.003 * 50 / 36)
+    assert vessel["exchanges"][1]["unit"] == "normal cubic meter"
+    assert vessel["exchanges"][2] == source["exchanges"][2]
+    emission = vessel["exchanges"][3]
+    assert emission["amount"] == source["exchanges"][3]["amount"]
+    assert (
+        emission["input"][1]
+        == get_biosphere_code("3.10")[
+            "Methane, fossil", "air", "unspecified", "kilogram"
+        ]
+    )

@@ -467,10 +467,12 @@ class InventorySet:
             copied = {
                 tuple(a["premise powerplant role copy"]["source"]) for a in copies
             }
+            copy_ids = {id(activity) for activity in copies}
             result[technology] = copies + [
                 a
                 for a in result[technology]
-                if (a["name"], a["reference product"], a["location"], a["unit"])
+                if id(a) not in copy_ids
+                and (a["name"], a["reference product"], a["location"], a["unit"])
                 not in copied
             ]
         if self.family != "uvek" or self.model is None:

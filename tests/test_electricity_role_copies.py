@@ -121,6 +121,35 @@ def test_complete_role_copies_keep_signed_inventory_and_close_country_links():
     assert owner.database == once
 
 
+def test_published_coal_capture_role_copy_resolves_once():
+    name = "electricity production, at hard coal-fired power plant, oxy, pipeline 200km, storage 1000m"
+    plant = activity(name, "RER")
+    plant["reference product"] = "electricity, high voltage"
+    plant["exchanges"][0]["product"] = plant["reference product"]
+    plant["clic provenance"] = {
+        "slug": "electricity-production-at-hard-coal-fired-power-plant-oxy-pipeline-200km-storage-1000m",
+        "role_bindings": [
+            "electricity.yaml:Coal PC CCS",
+            "electricity.yaml:Coal USC CCS",
+        ],
+    }
+    owner, _, _ = setup()
+    owner.model = "tiam-ucl"
+    owner.database[:] = [plant]
+    owner.powerplant_map = InventorySet(
+        owner.database, model=owner.model, family="uvek"
+    ).generate_powerplant_map()
+
+    owner.create_missing_power_plant_datasets()
+
+    (copy,) = owner.powerplant_map["Coal USC CCS"]
+    assert copy["code"] != plant["code"]
+    other_roles = InventorySet(
+        owner.database, model="message", family="uvek"
+    ).generate_powerplant_map()
+    assert other_roles["Coal PC CCS"] == [plant]
+
+
 @pytest.mark.parametrize("order", [["Coal PC", "Coal CHP"], ["Coal CHP", "Coal PC"]])
 def test_role_efficiencies_are_independent_and_portfolios_keep_one_kwh(order):
     owner, plant, portfolio = setup()
