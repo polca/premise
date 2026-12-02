@@ -1444,6 +1444,7 @@ Europe_Eastern:
 # ERCOT is the Texas electricity region, wholly within REMIND/TIAM-UCL USA.
 ERCOT:
   remind: USA
+  remind-eu: USA
   tiam-ucl: USA
   message: NAM
   image: USA
@@ -1451,6 +1452,7 @@ ERCOT:
 # Same representative IAM equivalence as the unabbreviated label above.
 LBFAC32:
   remind: EUR
+  remind-eu: DEU
   tiam-ucl: WEU
   message: WEU
   image: WEU
@@ -1459,6 +1461,7 @@ LBFAC32:
 # See docs/development/uvek-standard-workflow.md for the retained limitation.
 CPA:
   remind: CHA
+  remind-eu: CHA
   tiam-ucl: CHI
   # Representative China lookup; legacy CPA also includes non-Chinese areas.
   message: CHN
@@ -1467,10 +1470,13 @@ CPA:
 # lookups for these documented US fleets, not exact NERC boundary claims.
 MRO:
   remind: USA
+  remind-eu: USA
 NPCC:
   remind: USA
+  remind-eu: USA
 US-SPP:
   remind: USA
+  remind-eu: USA
   image: USA
 
 # Native EEU coal storage documents generic worldwide values. CEU is a

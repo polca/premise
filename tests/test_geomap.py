@@ -120,6 +120,16 @@ def test_image_legacy_uvek_locations_use_declared_representative_lookups():
         assert expected in geo.iam_regions
 
 
+def test_remind_eu_legacy_uvek_locations_use_existing_regional_equivalences():
+    geo = Geomap("remind-eu")
+    assert geo.ecoinvent_to_iam_location("CPA") == geo.ecoinvent_to_iam_location("CN")
+    assert geo.ecoinvent_to_iam_location("LBFAC32") == geo.ecoinvent_to_iam_location(
+        "Europe without Switzerland"
+    )
+    for location in ("ERCOT", "MRO", "NPCC", "US-SPP"):
+        assert geo.ecoinvent_to_iam_location(location) == "USA"
+
+
 # This allows the test to be run from the command line via `python test_geomap.py`
 if __name__ == "__main__":
     unittest.main()
