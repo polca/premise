@@ -49,7 +49,7 @@ def test_existing_ecoinvent_stack_conversions_are_preserved():
     for technology in ["PEM", "AEC", "SOEC"]:
         lower = f"electrolyzer production, 1MWe, {technology}, Stack"
         upper = lower[0].upper() + lower[1:]
-        source, native = conversions[lower], conversions[upper]
-        assert source.ecoinvent_unit == native.ecoinvent_unit == "unit"
-        assert source.intensity_unit == native.intensity_unit == "kg/MW"
-        assert source.factor == native.factor == 1
+        for name in (lower, upper, lower.removesuffix("Stack") + "stack"):
+            assert conversions[name].ecoinvent_unit == "unit"
+            assert conversions[name].intensity_unit == "kg/MW"
+            assert conversions[name].factor == 1

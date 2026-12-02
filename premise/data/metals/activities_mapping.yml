@@ -300,19 +300,13 @@ PEMEL:
       their inventories remain unchanged. Native technology, composition, vintage and source-biosphere
       limitations remain; score equivalence is not established.
   ecoinvent_aliases:
+    exact: true
     fltr:
-      - electrolyzer production
-      - PEM
-    mask:
-      - Balance of Plant
-      - SOEC
-      - AEC
-      - assembly
-      - hydrogen production
-      - fuel cell
-      - residential
-      - methanol
-      - treatment
+      name:
+        - electrolyzer production, 1MWe, PEM, Stack
+        - electrolyzer production, 1MWe, PEM, stack
+      reference product: electrolyzer, 1MWe, PEM, Stack
+      unit: unit
 AEL:
   uvek_aliases:
     fltr:
@@ -328,9 +322,13 @@ AEL:
       limitations remain; score equivalence is not established.
   ecoinvent_aliases:
     # Stack intensities do not describe motor drives or balance-of-plant equipment.
+    exact: true
     fltr:
-      name: electrolyzer production, 1MWe, AEC, Stack
+      name:
+        - electrolyzer production, 1MWe, AEC, Stack
+        - electrolyzer production, 1MWe, AEC, stack
       reference product: electrolyzer, 1MWe, AEC, Stack
+      unit: unit
 HTEL - Yttrium:
   uvek_aliases:
     fltr:
@@ -347,9 +345,13 @@ HTEL - Yttrium:
 #HTEL:
   ecoinvent_aliases:
     # Stack intensities do not describe motor drives or ceramic/glass components.
+    exact: true
     fltr:
-      name: electrolyzer production, 1MWe, SOEC, Stack
+      name:
+        - electrolyzer production, 1MWe, SOEC, Stack
+        - electrolyzer production, 1MWe, SOEC, stack
       reference product: electrolyzer, 1MWe, SOEC, Stack
+      unit: unit
 ### PAFC fuel cells are not found in Ecoinvent
 c-Si:
   uvek_aliases:

@@ -277,6 +277,24 @@ conversions:
   ecoinvent_unit: unit
   intensity_unit: kg/MW
   factor: 1.0
+- id: clic-electrolyzer-production-1mwe-pem-stack
+  activity:
+    name: electrolyzer production, 1MWe, PEM, stack
+  ecoinvent_unit: unit
+  intensity_unit: kg/MW
+  factor: 1.0
+- id: clic-electrolyzer-production-1mwe-aec-stack
+  activity:
+    name: electrolyzer production, 1MWe, AEC, stack
+  ecoinvent_unit: unit
+  intensity_unit: kg/MW
+  factor: 1.0
+- id: clic-electrolyzer-production-1mwe-soec-stack
+  activity:
+    name: electrolyzer production, 1MWe, SOEC, stack
+  ecoinvent_unit: unit
+  intensity_unit: kg/MW
+  factor: 1.0
 - id: photovoltaic-cell-production-multi-si-wafer
   activity:
     name: photovoltaic cell production, multi-Si wafer
