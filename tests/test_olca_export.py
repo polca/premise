@@ -13,6 +13,7 @@ import pytest
 from support.certification import certification_report
 
 from premise import olca_export
+from premise.validation.validation import DatasetNormalizer
 
 # This public biosphere identity also occurs in full ecoinvent scenarios.
 FOSSIL_CO2_ID = "349b29d1-3e58-4c66-98b9-9d1a076efd2e"
@@ -156,6 +157,27 @@ def test_scenario_ids_do_not_collide(scenario, mapping, tmp_path):
         assert not {p["@id"] for p in entities(first, folder)} & {
             p["@id"] for p in entities(second, folder)
         }
+
+
+def test_workbook_parameter_records_survive_export_preparation(
+    scenario, mapping, tmp_path
+):
+    activity = scenario["database"][0]
+    activity["parameters"] = {"electrolyte_input": {"amount": 0.75}}
+    activity["exchanges"][1]["formula"] = "electrolyte_input * 8 / 3"
+    normalizer = DatasetNormalizer(
+        "remind", "SSP2-Test", 2050, ["GLO"], scenario["database"], version="3.12"
+    )
+    normalizer.correct_fields_format()
+    normalizer.reformat_parameters()
+
+    path = olca_export.export_scenario(scenario, tmp_path, "3.12", "cutoff", mapping)
+    process = next(p for p in entities(path, "processes") if p["name"] == "supplier")
+    parameter, = process["parameters"]
+    assert parameter["name"] == "electrolyte_input"
+    assert parameter["value"] == 0.75
+    assert process["exchanges"][1]["amountFormula"] == "electrolyte_input * 8 / 3"
+    assert process["exchanges"][1]["amount"] == 2
 
 
 @pytest.mark.parametrize("problem", ["missing", "ambiguous", "production", "amount"])

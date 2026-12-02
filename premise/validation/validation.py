@@ -20,6 +20,7 @@ from ..inventory.inventory_normalization import (
 from ..core.filesystem_constants import DATA_DIR
 from ..export.export_payload import (
     mark_prepared_export_inventory,
+    normalize_activity_parameters,
     prepare_fast_exchange_payload,
 )
 from ..iam.geomap import Geomap
@@ -1119,6 +1120,7 @@ class BaseDatasetValidator:
 
         for dataset in self.database:
             if "parameters" in dataset:
+                normalize_activity_parameters(dataset)
                 if not isinstance(dataset["parameters"], list):
                     dataset["parameters"] = [dataset["parameters"]]
             if "categories" in dataset:
