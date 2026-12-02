@@ -9,6 +9,19 @@ All notable changes to this project are documented in this file.
 - Hold the final declared mining and refining market shares after the last
   observation year when creating future World markets; years before the first
   observation still preserve source markets.
+- Use Brightpath's bundled method references by default for openLCA JSON-LD
+  exports, including ecoinvent 3.11. Import the matching ecoinvent LCIA methods
+  package into openLCA before importing the scenario ZIP to resolve its
+  elementary-flow references.
+
+### Fixed
+
+- Remove chemical and land-use labels from exchange amount formula fields in
+  the bundled steel and vanadium inventories. Preserve the numeric amounts
+  and genuine calculation formulas.
+- Define the missing electrowinning parameters in the steel workbook and
+  preserve parameter records during export preparation so openLCA can
+  evaluate the exchange formulas.
 
 ## [2.7.0] - 2026-11-17
 
