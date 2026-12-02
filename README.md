@@ -400,13 +400,15 @@ helped align model outputs and mappings.
 
 ### GCAM
 
-- [Tapajyoti Ghosh](mailto:tapajyoti.ghosh@nrel.gov), Researcher IV,
-  Environmental Engineering, Strategic Energy Analysis Center, National
-  Renewable Energy Laboratory (NREL)
-- Brian Gentry, Strategic Energy Analysis Center, NREL.
-- [Patrick Lamers](mailto:patrick.lamers@nrel.gov), Researcher V, Decision
-  Support Analysis, and Senior Topic and Team Lead, Strategic Energy Analysis
-  Center, NREL
+- [Tapajyoti Ghosh](mailto:tapajyoti.ghosh@wsu.edu), Assistant Professor,
+  Gene and Linda Voiland School of Chemical Engineering and Bioengineering,
+  Washington State University Tri-Cities
+- [Brian Gentry](mailto:Brian.Gentry@nlr.gov), Researcher III — Environmental
+  Engineering, Strategic Energy Analysis Center (SEAC), National Laboratory of
+  the Rockies (NLR)
+- [Soomin Chun](mailto:Soomin.Chun@nlr.gov), Researcher III — Decision Support
+  Analysis, SEAC, NLR
+- [Patrick Lamers](mailto:Patrick.Lamers@nlr.gov), Group Manager II, SEAC, NLR
 
 ## Contributing
 
