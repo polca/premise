@@ -125,7 +125,9 @@ class BiogasMixin:
                         )
                     )
                     if regional_output is not None:
-                        totals = regional_output.sum(dim="variables", skipna=False)
+                        # A reported zero stays zero when another gas type has
+                        # no reported value. Fully missing regions stay missing.
+                        totals = regional_output.sum(dim="variables", min_count=1)
                         zero_production_regions = set(
                             totals.where(totals == 0, drop=True).region.values
                         )
@@ -224,7 +226,7 @@ class BiogasMixin:
                         *entry["limitations"],
                         *(
                             [
-                                "The IAM reports zero regional gas production. Use the existing production-weighted World market for the gas that vehicles still consume."
+                                "The IAM reports no positive regional gas production. Use the existing production-weighted World market for the gas that vehicles still consume."
                             ]
                             if market_region != region
                             else []
