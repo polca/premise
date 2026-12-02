@@ -173,7 +173,7 @@ def test_workbook_parameter_records_survive_export_preparation(
 
     path = olca_export.export_scenario(scenario, tmp_path, "3.12", "cutoff", mapping)
     process = next(p for p in entities(path, "processes") if p["name"] == "supplier")
-    parameter, = process["parameters"]
+    (parameter,) = process["parameters"]
     assert parameter["name"] == "electrolyte_input"
     assert parameter["value"] == 0.75
     assert process["exchanges"][1]["amountFormula"] == "electrolyte_input * 8 / 3"

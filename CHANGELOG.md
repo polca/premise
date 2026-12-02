@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [2.7.3] - 2026-12-02
+
+### Fixed
+
+- Make Black formatting validation read-only and pin its version. Format checks
+  no longer try to commit or push from detached release-tag checkouts.
+
 ## [2.7.2] - 2026-12-02
 
 ### Changed

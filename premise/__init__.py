@@ -38,7 +38,7 @@ __all__ = (
     "clear_inventory_cache",
     "get_regions_definition",
 )
-__version__ = (2, 7, 2)
+__version__ = (2, 7, 3)
 
 
 _EXPORT_MODULES = {
