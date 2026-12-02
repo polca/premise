@@ -14,6 +14,45 @@ from .utils import fetch_mapping, get_crops_properties
 
 
 class SyntheticFuelsMixin:
+    def _cover_uvek_lpg_markets(self, mapping):
+        role = "liquefied petroleum gas"
+        if getattr(self, "family", "ecoinvent") != "uvek" or role not in mapping:
+            return
+        suppliers = mapping[role]
+        locations = {supplier["location"] for supplier in suppliers}
+        _, shares, _ = self.get_technology_and_regional_production_shares(
+            self.iam_data.lpg_blend, mapping
+        )
+        regions = [
+            region
+            for region in self.regions
+            if shares.get((role, region), 0) > 0
+            and region not in locations
+            and not locations.intersection(self.iam_to_ecoinvent_loc[region])
+        ]
+        if not regions:
+            return
+        refinery = ws.get_one(
+            suppliers,
+            ws.equals("name", "Propane, butane, at refinery"),
+            ws.equals("reference product", "Propane, butane, at refinery"),
+            ws.equals("unit", "kilogram"),
+            ws.equals("location", "RER"),
+        )
+        copies = list(
+            self.fetch_proxies(
+                [refinery], regions=regions, relink=False, unlist=False
+            ).values()
+        )
+        for activity in copies:
+            activity["comment"] = (
+                f"{activity.get('comment', '')}\nEuropean UVEK refinery proxy for the region's fossil LPG role. "
+                "The original refinery inputs and allocation are retained. Regional refinery operation and delivery are unspecified."
+            )
+        self.add_to_index(copies)
+        self.database.extend(copies)
+        mapping[role] = [*suppliers, *copies]
+
     def _add_uvek_grass_methanol(self):
         if getattr(self, "family", "ecoinvent") != "uvek":
             return
@@ -507,7 +546,7 @@ class SyntheticFuelsMixin:
                 )
 
         # lpg
-        # check that IAM data has "lgp_blend" attribute
+        # check that IAM data has "lpg_blend" attribute
         if hasattr(self.iam_data, "lpg_blend"):
             mapping = {
                 k: v
@@ -516,6 +555,7 @@ class SyntheticFuelsMixin:
                 and self.iam_data.lpg_blend.sel(variables=k).sum() > 0
             }
             if mapping:
+                self._cover_uvek_lpg_markets(mapping)
                 self.process_and_add_fuel_markets(
                     reference_fuel="liquefied petroleum gas",
                     name="market for liquefied petroleum gas",

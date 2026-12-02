@@ -117,11 +117,23 @@ class BiogasMixin:
                         },
                     )
 
-                self.regionalize_vehicle_grade_gas()
+                zero_production_regions = ()
+                if getattr(self, "family", "ecoinvent") == "uvek":
+                    regional_output, _, _ = (
+                        self.get_technology_and_regional_production_shares(
+                            self.iam_data.production_volumes, mapping
+                        )
+                    )
+                    if regional_output is not None:
+                        totals = regional_output.sum(dim="variables", skipna=False)
+                        zero_production_regions = set(
+                            totals.where(totals == 0, drop=True).region.values
+                        )
+                self.regionalize_vehicle_grade_gas(zero_production_regions)
 
                 self.update_carbon_dioxide_emissions()
 
-    def regionalize_vehicle_grade_gas(self):
+    def regionalize_vehicle_grade_gas(self, zero_production_regions=()):
         """Link CNG markets through regional compression to regional energy.
 
         Compression owns the source inventory's m3/kg conversion, electricity
@@ -166,6 +178,12 @@ class BiogasMixin:
                     return
                 source, target = replacement["source"], replacement["target"]
                 factor = float(replacement["conversion_factor"])
+                region = dataset["location"]
+                market_region = region
+                if region in zero_production_regions and not self.is_in_index(
+                    target, region
+                ):
+                    market_region = "World"
                 matches = [
                     e
                     for e in ws.technosphere(dataset)
@@ -179,11 +197,11 @@ class BiogasMixin:
                         not math.isfinite(e["amount"]) or e["amount"] <= 0
                         for e in matches
                     )
-                    or not self.is_in_index(target, dataset["location"])
+                    or not self.is_in_index(target, market_region)
                 ):
                     raise ValueError(
                         f"Missing or invalid reviewed vehicle-gas upstream replacement: {name!r}, {dataset['location']!r}; "
-                        f"matched inputs={len(matches)}, target installed={self.is_in_index(target, dataset['location'])}."
+                        f"matched inputs={len(matches)}, target installed={self.is_in_index(target, market_region)}."
                     )
                 for exchange in matches:
                     # Geographic relinking can split one purchase among several
@@ -198,11 +216,20 @@ class BiogasMixin:
                     )
                     rescale_exchange(exchange, factor, remove_uncertainty=False)
                     exchange.update(target)
-                    exchange["location"] = dataset["location"]
+                    exchange["location"] = market_region
                     exchange.pop("input", None)
                 dataset["premise vehicle gas delivery"] = {
                     "upstream replacement": replacement,
-                    "limitations": entry["limitations"],
+                    "limitations": [
+                        *entry["limitations"],
+                        *(
+                            [
+                                "The IAM reports zero regional gas production. Use the existing production-weighted World market for the gas that vehicles still consume."
+                            ]
+                            if market_region != region
+                            else []
+                        ),
+                    ],
                 }
 
             kwargs = {"mapping": {"vehicle-grade natural gas": activities}}

@@ -1445,7 +1445,20 @@ Nuclear_SMR:
     - market for nuclear fuel element, for boiling water reactor
     - market for uranium hexafluoride
 Oil CC:
-  uvek_aliases: {}
+  uvek_aliases:
+    regionalize: true
+    efficiency_requires_fuel_input: true
+    native_reference_amount: 1
+    native_limitations:
+    - The TIAM-UCL variable reports oil steam. The German UVEK oil fleet provides one kilowatt hour with an explicit heavy-fuel-oil input and documents zero combined-cycle output. Use its fuel and generation inventory with the oil-steam IAM efficiency. Local hardware and fuel composition remain unspecified.
+    model_native_aliases:
+      tiam-ucl:
+        exact: true
+        fltr:
+          name: Electricity, oil, at power plant
+          reference product: Electricity, oil, at power plant
+          unit: kilowatt hour
+          location: DE
   uvek_fuel_aliases:
     exact: true
     fltr:

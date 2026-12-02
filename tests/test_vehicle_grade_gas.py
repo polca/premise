@@ -224,9 +224,12 @@ def test_absent_vehicle_grade_inventories_are_optional(fuels):
 
 
 @pytest.mark.parametrize("fuels", [2050], indirect=True)
-@pytest.mark.parametrize("gas_amount", [48.0, 0.0, -1.0, float("nan")])
+@pytest.mark.parametrize(
+    "gas_amount, zero_production_regions",
+    [(48.0, ()), (48.0, ("CHA",)), (0.0, ()), (-1.0, ()), (float("nan"), ())],
+)
 def test_declared_native_station_uses_same_regionalization_and_retains_losses(
-    fuels, gas_amount
+    fuels, gas_amount, zero_production_regions
 ):
     from premise.inventory.activity_maps import FUELS_TECHS, get_mapping
 
@@ -259,6 +262,10 @@ def test_declared_native_station_uses_same_regionalization_and_retains_losses(
     fuels.family = "uvek"
     before_dedicated = deepcopy(dedicated)
     before_fossil = deepcopy(fossil)
+    for market in tuple(fuels.database):
+        if market["name"] == GAS and market["location"] in zero_production_regions:
+            fuels.remove_from_index(market)
+            fuels.database.remove(market)
 
     if not gas_amount > 0:
         with pytest.raises(
@@ -270,7 +277,7 @@ def test_declared_native_station_uses_same_regionalization_and_retains_losses(
         assert fossil == before_fossil
         return
 
-    fuels.regionalize_vehicle_grade_gas()
+    fuels.regionalize_vehicle_grade_gas(zero_production_regions)
 
     for region in REGIONS:
         copy = next(
@@ -283,13 +290,17 @@ def test_declared_native_station_uses_same_regionalization_and_retains_losses(
         assert exchanges[GAS]["loc"] == pytest.approx(48 / 36)
         assert exchanges[GAS]["scale"] == pytest.approx(3.6 / 36)
         assert exchanges[GAS]["uncertainty type"] == 3
-        assert exchanges[GAS]["location"] == region
+        assert exchanges[GAS]["location"] == (
+            "World" if region in zero_production_regions else region
+        )
         assert exchanges[GAS]["unit"] == "cubic meter"
         assert exchanges[ELECTRICITY]["amount"] == 0.2
         assert exchanges[ELECTRICITY]["location"] == region
         assert exchanges["Methane, fossil"]["amount"] == 0.001
-        assert (
-            copy["premise vehicle gas delivery"]["limitations"] == entry["limitations"]
+        limitations = copy["premise vehicle gas delivery"]["limitations"]
+        assert limitations[: len(entry["limitations"])] == entry["limitations"]
+        assert (len(limitations) > len(entry["limitations"])) == (
+            region in zero_production_regions
         )
     assert dedicated == before_dedicated
     assert fossil == before_fossil
