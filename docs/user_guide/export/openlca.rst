@@ -72,9 +72,6 @@ Importing the ZIP into openLCA
 4. Create a product system from an exported process and calculate with a method
    from the imported package. Use its default providers when linking processes.
 
-The :menuselection:`Database --> New database --> From file...` command
-opens ``.zolca`` database backups.
-
 The scenario includes all its technosphere providers. Matched elementary flows
 reference definitions from the method package. Other inventory flows remain in
 the export and are listed in the coverage report; they have no characterization
