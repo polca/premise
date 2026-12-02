@@ -16,6 +16,7 @@ from ..inventory.inventory_store import (
 from ..core.transformation import BaseTransformation, IAMDataCollection, List, np, ws
 from ..validation.validation import BatteryValidation
 from ..validation.validation_framework import record_validation_phase
+from ..inventory.clic_archive import activity_identity
 
 logger = create_logger("battery")
 
@@ -38,10 +39,7 @@ def battery_waste_reference_signs(database):
             raise ValueError(
                 "Generated battery treatment needs one finite nonzero reference."
             )
-        key = tuple(
-            supplier.get(k) for k in ("name", "reference product", "location", "unit")
-        )
-        signs[key] = 1 if production[0]["amount"] > 0 else -1
+        signs[activity_identity(supplier)] = 1 if production[0]["amount"] > 0 else -1
     return signs
 
 

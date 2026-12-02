@@ -81,8 +81,9 @@ def test_standard_biomass_relinks_native_dry_fuel_without_rescaling(
             assert updated[key] == fuel[key]
     assert material["exchanges"] == [fuel]
     assert owner.biomass_consumers == {boiler["code"]}
-    assert len({dataset["code"] for dataset in database}) == 3
-    if not cached:
+    if cached:
+        assert "code" not in supplier and "code" not in material
+    else:
         assert boiler["code"] == "boiler"
 
 

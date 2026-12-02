@@ -341,9 +341,7 @@ class Heat(BaseTransformation):
                 " ".join(self.market_mapping["limitations"]), UserWarning, stacklevel=2
             )
 
-        fuel_mapping = InventorySet(
-            self.database, version=self.version, model=self.model, family=self.family
-        ).generate_fuel_map()
+        fuel_mapping = self.mapping.generate_fuel_map()
         self.fuel_map_reverse = self._build_fuel_map_reverse(fuel_mapping)
         self.regionalizable_technologies = {
             technology

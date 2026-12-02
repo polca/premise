@@ -325,7 +325,10 @@ class FuelMarketsMixin:
         definitions = get_mapping(
             FUELS_TECHS, var=f"{getattr(self, 'family', 'ecoinvent')}_market_handovers"
         )
-        providers = providers or {activity_key(a): a for a in self.database}
+        if not definitions:
+            return
+        if providers is None:
+            providers = {activity_key(a): a for a in self.database}
         for fuel, entries in definitions.items():
             for entry in entries:
                 target = entry["target"]

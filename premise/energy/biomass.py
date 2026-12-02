@@ -27,6 +27,7 @@ from ..core.transformation import (
     ws,
 )
 from ..inventory.activity_maps import InventorySet, act_fltr, get_mapping
+from ..inventory.clic_archive import activity_identity
 from ..validation.validation import BiomassValidation
 from ..validation.validation_framework import record_validation_phase
 
@@ -262,15 +263,9 @@ class Biomass(BaseTransformation):
         fuel_inputs = self.mapping.generate_sets_from_filters(definitions)[
             "fuel inputs"
         ]
-        fuel_keys = {
-            (a["name"], a["reference product"], a["location"], a["unit"])
-            for a in fuel_inputs
-        }
+        fuel_keys = {activity_identity(activity) for activity in fuel_inputs}
         self.biomass_consumers = set()
         for dataset in self.database:
-            # Legacy source caches omit identifiers needed by consumer validation.
-            if not dataset.get("code"):
-                dataset["code"] = uuid.uuid4().hex
             name = dataset["name"].lower()
             if (
                 dataset["unit"]
@@ -291,9 +286,11 @@ class Biomass(BaseTransformation):
             ):
                 continue
             for exc in ws.technosphere(dataset):
-                key = (exc["name"], exc["product"], exc["location"], exc["unit"])
-                if key not in fuel_keys:
+                if activity_identity(exc) not in fuel_keys:
                     continue
+                # Only matched legacy consumers need a code for validation.
+                if not dataset.get("code"):
+                    dataset["code"] = uuid.uuid4().hex
                 self.biomass_consumers.add(dataset["code"])
                 if dataset["location"] in self.regions:
                     location = dataset["location"]

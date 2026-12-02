@@ -1670,14 +1670,13 @@ class BatteryValidation(BaseDatasetValidator):
         ).lower()
 
     def _used_battery_sign(self, exchange):
+        from ..inventory.clic_archive import activity_identity
+
         if not hasattr(self, "_used_battery_signs"):
             from ..batteries.battery import battery_waste_reference_signs
 
             self._used_battery_signs = battery_waste_reference_signs(self.database)
-        key = tuple(
-            exchange.get(k) for k in ("name", "reference product", "location", "unit")
-        )
-        return self._used_battery_signs.get(key, -1)
+        return self._used_battery_signs.get(activity_identity(exchange), -1)
 
     def _check_capacity_shares(self, dataset, exchanges):
         # Shares represent installed kWh, not a battery mass in kg.

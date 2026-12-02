@@ -95,6 +95,19 @@ def test_separated_pack_converter_preserves_mass_and_controls_boundaries():
     assert validator([data]).run_battery_checks().valid
 
 
+def test_used_battery_exchange_uses_the_generated_suppliers_reference_sign():
+    waste = exchange("used Li-ion battery", 5, "kilogram")
+    treatment = {
+        "name": waste["name"],
+        "reference product": waste["product"],
+        "location": waste["location"],
+        "unit": waste["unit"],
+        "exchanges": [{"type": "production", "amount": 1}],
+        "brightpath_conversion": {"origin": "generated"},
+    }
+    assert validator([treatment])._used_battery_sign(waste) == 1
+
+
 @pytest.mark.parametrize("role", [0, 1, 2])
 def test_separated_pack_converter_rejects_missing_or_wrong_unit_components(role):
     data = pack_converter()

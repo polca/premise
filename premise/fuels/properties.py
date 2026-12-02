@@ -10,6 +10,9 @@ import warnings
 
 PROPERTIES_KEY = "premise fuel properties"
 CNG_ENERGY_MJ_PER_KG = 46.5
+CNG_CARBON_CONVENTION = (
+    "Full oxidation; gas-supply carbon origins preserved through compression"
+)
 
 
 def annotate_cng_properties(database, *, carrier_specs=()):
@@ -19,9 +22,23 @@ def annotate_cng_properties(database, *, carrier_specs=()):
     input energy. Record that boundary difference, without explaining it away
     as measured losses or rescaling the inherited compression recipe.
     """
-    product = "natural gas, medium pressure, vehicle grade"
-    index = {activity_key(ds): ds for ds in database}
+    from ..core.utils import get_fuel_properties
     from ..inventory.activity_maps import act_fltr
+    from .native_gas import NATURAL_GAS_PRODUCTS, NativeGasProperties, gas_feed
+
+    product = "natural gas, medium pressure, vehicle grade"
+    index = {}
+    for dataset in database:
+        if (
+            dataset.get("reference product") == product
+            and dataset.get(PROPERTIES_KEY, {}).get("carbon convention")
+            == CNG_CARBON_CONVENTION
+        ):
+            dataset.pop(PROPERTIES_KEY)
+        key = activity_key(dataset)
+        index[key] = dataset if key not in index else None
+    specifications = get_fuel_properties()
+    native_gas = NativeGasProperties(index, specifications)
 
     carriers = {}
     for spec in carrier_specs:
@@ -43,10 +60,8 @@ def annotate_cng_properties(database, *, carrier_specs=()):
             spec["reference energy MJ per unit"] if spec else CNG_ENERGY_MJ_PER_KG
         )
         reference_unit = dataset["unit"] if spec else "kilogram"
+        production = [e for e in dataset["exchanges"] if e.get("type") == "production"]
         if spec:
-            production = [
-                e for e in dataset["exchanges"] if e.get("type") == "production"
-            ]
             if (
                 len(production) != 1
                 or production[0]["amount"] != 1
@@ -57,6 +72,12 @@ def annotate_cng_properties(database, *, carrier_specs=()):
                     f"Gas-property carrier requires a positive unit energy reference: {key}"
                 )
             dataset.pop(PROPERTIES_KEY, None)
+        elif (
+            len(production) != 1
+            or production[0].get("amount") != 1
+            or production[0].get("unit") != reference_unit
+        ):
+            return
         components = []
         carbon = {
             name: 0.0
@@ -94,31 +115,37 @@ def annotate_cng_properties(database, *, carrier_specs=()):
                 if provider is not None and activity_key(provider) in carriers:
                     annotate(provider, seen | {key})
                 compression = True
-            elif exchange["amount"] <= 0:
+            elif (feed := exchange.get("product", "")) != product and not gas_feed(
+                feed
+            ):
                 continue
-            elif exchange.get("product") == product:
+            elif not math.isfinite(float(exchange["amount"])) or exchange["amount"] < 0:
+                return
+            elif feed == product:
                 provider = index.get(activity_key(exchange))
                 if provider is None:
                     return
                 annotate(provider, seen | {key})
-            elif (
-                exchange.get("product", "").startswith("natural gas")
-                and exchange["unit"] == "cubic meter"
-            ):
+            elif feed in NATURAL_GAS_PRODUCTS and exchange["unit"] == "cubic meter":
                 provider = index.get(activity_key(exchange))
                 compression = True
             else:
-                continue
-            if provider is None or PROPERTIES_KEY not in provider:
+                return
+            properties = provider.get(PROPERTIES_KEY) if provider is not None else None
+            if properties is None and provider is not None and not spec:
+                properties = native_gas.properties(provider)
+            if properties is None:
                 if spec:
                     raise ValueError(
                         f"Missing upstream gas properties for {key}: {activity_key(exchange)}"
                     )
                 return  # Optional legacy supply: do not invent an origin.
-            properties = provider[PROPERTIES_KEY]
-            if spec and properties["reference unit"] != exchange["unit"]:
-                raise ValueError(f"Upstream gas-property unit mismatch for {key}")
-            if spec and (
+            unit = properties.get("reference unit", None if spec else provider["unit"])
+            if unit != exchange["unit"]:
+                if spec:
+                    raise ValueError(f"Upstream gas-property unit mismatch for {key}")
+                return
+            if (
                 not math.isfinite(properties["energy MJ per unit"])
                 or properties["energy MJ per unit"] <= 0
                 or any(
@@ -126,7 +153,9 @@ def annotate_cng_properties(database, *, carrier_specs=()):
                     for name in carbon
                 )
             ):
-                raise ValueError(f"Invalid upstream gas properties for {key}")
+                if spec:
+                    raise ValueError(f"Invalid upstream gas properties for {key}")
+                return
             input_energy += exchange["amount"] * properties["energy MJ per unit"]
             for name in carbon:
                 carbon[name] += exchange["amount"] * properties[name]
@@ -139,6 +168,10 @@ def annotate_cng_properties(database, *, carrier_specs=()):
                     "energy_MJ_per_unit": properties["energy MJ per unit"],
                 }
             )
+            if "native gas supply evidence" in properties:
+                components[-1]["native gas supply evidence"] = properties[
+                    "native gas supply evidence"
+                ]
         if not components:
             if spec:
                 raise ValueError(
@@ -166,7 +199,10 @@ def annotate_cng_properties(database, *, carrier_specs=()):
             # fossil/non-fossil carbon. Scale oxidation potential to the
             # documented delivered fuel, not the larger upstream energy input.
             carbon = {
-                name: value / total * CNG_ENERGY_MJ_PER_KG * 0.06
+                name: value
+                / total
+                * reference_energy
+                * specifications["natural gas"]["co2"]
                 for name, value in carbon.items()
             }
         properties = {
@@ -178,7 +214,7 @@ def annotate_cng_properties(database, *, carrier_specs=()):
             "carbon convention": (
                 "Full oxidation potential per outgoing reference energy; gas origin preserved through the native delivery stage"
                 if spec
-                else "Full oxidation; gas-supply carbon origins preserved through compression"
+                else CNG_CARBON_CONVENTION
             ),
             "energy source": (
                 spec["energy source"]
