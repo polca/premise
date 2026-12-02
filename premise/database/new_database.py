@@ -3313,12 +3313,16 @@ class NewDatabase:
         """Export prepared scenarios to openLCA JSON-LD ZIP packages.
 
         :param filepath: Output directory (defaults to ``export/olca``).
-        :param method_package: Matching local ecoinvent LCIA JSON-LD directory or ZIP.
+        :param method_package: Optional local ecoinvent LCIA package to override Brightpath's bundled references.
         :return: Paths to the Brightpath JSON-LD ZIPs.
         """
         from ..export.olca_export import export_scenario, load_method_mapping
 
-        method_mapping = load_method_mapping(method_package, self.version)
+        method_mapping = (
+            load_method_mapping(method_package, self.version)
+            if method_package is not None
+            else None
+        )
         artifacts = []
 
         filepath = filepath or Path(Path.cwd() / "export" / "olca")
