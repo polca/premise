@@ -79,6 +79,20 @@ def test_unique_exchange_identities_keep_type_units_geography_and_categories():
     assert scenarios == original
 
 
+def test_unique_exchange_identity_accepts_list_categories():
+    exchange = {
+        "name": "emission",
+        "categories": ["air", "urban"],
+        "unit": "kilogram",
+        "type": "biosphere",
+        "amount": 2.0,
+    }
+
+    assert get_list_unique_acts([{"database": [{"exchanges": [exchange]}]}]) == [
+        ("emission", None, ("air", "urban"), None, "kilogram", "biosphere")
+    ]
+
+
 def test_simapro_units():
     simapro_units = get_simapro_units()
     assert simapro_units["cubic meter-year"] == "m3y"

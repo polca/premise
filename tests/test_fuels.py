@@ -4,6 +4,127 @@ import pytest
 import xarray as xr
 
 from premise.fuels.base import Fuels
+from premise.inventory.infrastructure import utilization_config
+
+
+@pytest.mark.parametrize("tank_ratio", [4.7609, 2.0])
+def test_remind_reformer_scales_only_tank_with_documented_allocation(tank_ratio):
+    name = "hydrogen production, steam methane reforming, with CCS"
+    technology = "hydrogen, from natural gas, with CCS"
+    product = "hydrogen, gaseous, 25 bar"
+    factory_amount = 5.348319914762801e-10
+    factory, tank = [
+        {"type": "technosphere", "unit": "unit", "name": name, "product": product, "amount": amount}
+        for name, product, amount in (
+            ("chemical factory construction, organics", "chemical factory, organics", factory_amount),
+            ("market for liquid storage tank, chemicals, organics", "liquid storage tank, chemicals, organics", factory_amount * tank_ratio),
+        )
+    ]
+    storage = {"type": "technosphere", "unit": "kilogram", "name": "CO2 transport and storage", "amount": 6.16}
+    dataset = {
+        "name": name, "reference product": product, "unit": "kilogram",
+        "location": "USA", "exchanges": [factory, tank, storage],
+    }
+    units = {
+        "SE|Hydrogen|Gas|+|w/ CC": "EJ/yr",
+        "Cap|Hydrogen|Gas|+|w/ CC": "GW",
+        "Tech|Hydrogen|Gas|w/ CC|Lifetime": "years",
+    }
+    fuels = object.__new__(Fuels)
+    fuels.model, fuels.scenario, fuels.year = "remind", "test", 2020
+    fuels.rev_fuel_map = {name: technology}
+    fuels.database = [dataset]
+    fuels.iam_data = SimpleNamespace(
+        regions=["USA"],
+        data=xr.DataArray(
+            [[[0.9 * 0.031536], [1], [35]]],
+            dims=("region", "variables", "year"),
+            coords={"region": ["USA"], "variables": list(units), "year": [2020]},
+            attrs={"unit": units},
+        ),
+    )
+
+    fuels.update_reformer_infrastructure()
+
+    ratio = (25 * 75_000_000 / 9_000) / (35 * 8760 * 0.9)
+    assert factory["amount"] == pytest.approx(factory_amount * ratio, abs=0)
+    expected_tank_ratio = ratio if tank_ratio == 4.7609 else 1
+    assert tank["amount"] == pytest.approx(factory_amount * tank_ratio * expected_tank_ratio, abs=0)
+    assert storage["amount"] == 6.16
+
+
+@pytest.mark.parametrize("production", [0.38 * 0.031536, float("nan")])
+def test_remind_pem_equipment_uses_operating_hours_and_system_lifetime(production):
+    settings = utilization_config("remind", "electrolysis")
+    inputs = {
+        "SE|Hydrogen|+|Electricity": "EJ/yr",
+        settings["capacity_variable"]: "GW",
+        settings["lifetime_variable"]: "years",
+    }
+    name = "hydrogen production, gaseous, 30 bar, from PEM electrolysis, from grid electricity"
+    product = "hydrogen, gaseous, 30 bar"
+    equipment = [
+        {
+            "type": "technosphere",
+            "unit": "unit",
+            "name": name,
+            "amount": -1e-6 if name.startswith("treatment of ") else 1e-6,
+        }
+        for specification in settings["equipment"].values()
+        for name in (specification["fltr"][1], specification["fltr"][-1])
+    ]
+    electricity = {
+        "type": "technosphere",
+        "unit": "kilowatt hour",
+        "product": "electricity, low voltage",
+        "amount": 54,
+    }
+    dataset = {
+        "name": name,
+        "reference product": product,
+        "unit": "kilogram",
+        "location": "CH",
+        "exchanges": [
+            {"type": "production", "unit": "kilogram", "product": product, "amount": 1},
+            electricity,
+            *equipment,
+        ],
+    }
+    fuels = object.__new__(Fuels)
+    fuels.model, fuels.scenario, fuels.year = "remind", "test", 2150
+    fuels.rev_fuel_map = {name: "hydrogen, from electrolysis, PEM"}
+    fuels.database = [dataset]
+    fuels.ecoinvent_to_iam_loc = {"CH": "NEU"}
+    fuels.iam_data = SimpleNamespace(
+        regions=["NEU"],
+        data=xr.DataArray(
+            [[[0.02, production], [1, 1], [20, 30]]],
+            dims=("region", "variables", "year"),
+            coords={
+                "region": ["NEU"],
+                "variables": list(inputs),
+                "year": [2050, 2150],
+            },
+            attrs={"unit": inputs},
+        ),
+    )
+
+    fuels.update_electrolyzer_infrastructure()
+
+    audit = dataset["log parameters"]["PEM infrastructure"]
+    assert audit["IAM region"] == "NEU"
+    assert electricity["amount"] == 54
+    if "skipped" in audit:
+        assert audit["unavailable variables"] == ["SE|Hydrogen|+|Electricity"]
+        assert equipment[0]["amount"] == 1e-6
+        return
+
+    h2 = 30 * 8760 * 0.38 * (1000 / 54)
+    assert audit["installed stacks"] == 3
+    assert audit["lifetime hydrogen output (kg)"] == pytest.approx(h2)
+    assert [e["amount"] for e in equipment] == pytest.approx(
+        [3 / h2, -3 / h2, 1 / h2, -1 / h2], abs=0
+    )
 
 
 def test_petrol_variants_reclassify_consumer_carbon_only_once():

@@ -47,6 +47,12 @@ def test_zero_technologies_in_other_years_do_not_add_current_scenario_roots():
     ) == ("Coal",)
 
 
+def test_coal_usc_ccs_resolves_its_published_clic_supplier():
+    assert "electricity-production-at-hard-coal-fired-power-plant-oxy-pipeline-200km-storage-1000m" in (
+        clic_requirements.role_slugs("electricity.yaml", "Coal USC CCS")
+    )
+
+
 @pytest.mark.parametrize("system_model", ["cutoff", "EN15804", "consequential"])
 def test_electricity_roots_follow_market_windows_for_a_standalone_scenario(
     system_model,
@@ -128,6 +134,35 @@ def test_heat_roots_include_boilers_needed_only_outside_the_scenario_year():
         "heat-residential-by-combustion-of-hydrogen-using-boiler-distributed-by-"
         "pipeline-produced-by-electrolysis-pem-using-electricity-from-grid",
     )
+
+
+def test_remind_retains_all_pv_adapters_for_infrastructure_scaling():
+    mix = xr.DataArray(
+        [[1.0]],
+        dims=("variables", "region"),
+        coords={"variables": ["Solar PV Centralized"], "region": ["NEU"]},
+    )
+    scenario = {
+        "model": "remind",
+        "year": 2025,
+        "iam data": SimpleNamespace(electricity_mix=mix),
+    }
+    adapters = "lci-PV-2026-electricity.xlsx"
+    plan = plan_hybrid_inventories(
+        ["electricity"],
+        [scenario],
+        [(adapters, "3.12"), ("lci-PV-2026.xlsx", "3.12")],
+        version="3.12",
+        system_model="cutoff",
+    )
+    graph = clic_requirements.registry()["hybrid_sources"]
+    retained = [graph["nodes"][index] for index in plan.selected_nodes]
+    for segment in ("commercial", "residential", "production mix"):
+        assert sum(
+            node["file"] == adapters
+            and node["identity"][0] == f"electricity production, photovoltaic, {segment}"
+            for node in retained
+        ) == 250
 
 
 def test_target_source_profiles_exclude_replaced_legacy_public_roots(monkeypatch):

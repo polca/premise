@@ -9,9 +9,10 @@ Scope and outputs
 -------------------
 
 Premise represents PV manufacturing, installation and electricity production
-with distinct datasets. Country electricity datasets supply 1 kWh; the
-scenario transformation adjusts module area for installation efficiency while
-retaining the documented country technology recipes and yields.
+with distinct datasets. Country electricity datasets supply 1 kWh. The
+scenario transformation adjusts module area for installation efficiency.
+For REMIND, the infrastructure adjustment also updates lifetime generation
+per installation while preserving the country technology shares.
 The 2026 core is selected for all supported ecoinvent versions and system
 models. Premise applies its migration and consequential mapping data to link
 the inventories to the target database.
@@ -129,6 +130,15 @@ installation units per kWh.
    degradation multiplier is applied. This preserves the inventory source's
    numerical convention; whether the reported yield already includes
    lifetime degradation remains to be clarified with the authors.
+
+For REMIND, Premise reconstructs the country recipe's electricity shares
+from the original installation amounts, rated capacities, national yields
+and reference lifetime. It then recalculates installation amounts using
+the enclosing IAM region's PV load factor and lifetime. This applies to
+commercial, residential and combined production. REMIND supplies one
+aggregate PV series, so the same regional assumptions apply to all three.
+The packaged 2026 residential recipes supply the reference amounts because
+the published legacy residential records use different installations and yields.
 
 Cleaning in the extensions uses 20 litres of water per square metre of
 module over its lifetime: 90% becomes wastewater and 10% evaporates.

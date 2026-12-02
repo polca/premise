@@ -1,0 +1,333 @@
+/opt/homebrew/Caskroom/miniforge/base/envs/premise/lib/python3.12/site-packages/bw2calc/__init__.py:54: UserWarning:
+It seems like you have an ARM architecture, but haven't installed scikit-umfpack:
+
+    https://pypi.org/project/scikit-umfpack/
+
+Installing it could give you much faster calculations.
+
+  warnings.warn(UMFPACK_WARNING)
+12:55:48-0800 [warning  ] Can't import `SimaProBlockCSVImporter` - please install `bw2io` with `pip install bw2io[multifunctional]` or install `multifunctional` and `bw_simapro_csv` manually.
+Building pre-adjustment variant
+- Extracting source database
+Cannot find cached database. Will create one now for next time...
+Getting activity data
+
+  0%|          | 0/26533 [00:00<?, ?it/s]
+ 31%|███▏      | 8351/26533 [00:00<00:00, 83501.52it/s]
+ 64%|██████▍   | 16963/26533 [00:00<00:00, 85035.11it/s]
+ 96%|█████████▌| 25503/26533 [00:00<00:00, 85199.06it/s]
+100%|██████████| 26533/26533 [00:00<00:00, 85061.87it/s]
+Adding exchange data to activities
+
+  0%|          | 0/892943 [00:00<?, ?it/s]
+  1%|▏         | 11305/892943 [00:00<00:07, 113048.76it/s]
+  3%|▎         | 22610/892943 [00:00<00:10, 82693.39it/s]
+  4%|▍         | 33935/892943 [00:00<00:09, 94322.60it/s]
+  5%|▌         | 45269/892943 [00:00<00:08, 101020.16it/s]
+  6%|▋         | 57619/892943 [00:00<00:07, 108543.35it/s]
+  8%|▊         | 69880/892943 [00:00<00:07, 113090.76it/s]
+  9%|▉         | 81411/892943 [00:00<00:07, 113297.30it/s]
+ 11%|█         | 94472/892943 [00:00<00:06, 118664.49it/s]
+ 12%|█▏        | 108494/892943 [00:00<00:06, 125281.27it/s]
+ 14%|█▎        | 121490/892943 [00:01<00:06, 126706.93it/s]
+ 15%|█▌        | 134226/892943 [00:01<00:07, 100010.38it/s]
+ 16%|█▋        | 146604/892943 [00:01<00:07, 106060.66it/s]
+ 18%|█▊        | 159034/892943 [00:01<00:06, 110924.02it/s]
+ 19%|█▉        | 171442/892943 [00:01<00:06, 114553.00it/s]
+ 21%|██        | 183341/892943 [00:01<00:06, 114374.35it/s]
+ 22%|██▏       | 195419/892943 [00:01<00:06, 116199.21it/s]
+ 23%|██▎       | 207648/892943 [00:01<00:05, 117960.83it/s]
+ 25%|██▍       | 219610/892943 [00:01<00:05, 116254.39it/s]
+ 26%|██▌       | 232407/892943 [00:02<00:05, 119661.69it/s]
+ 27%|██▋       | 244468/892943 [00:02<00:05, 118228.46it/s]
+ 29%|██▊       | 256359/892943 [00:02<00:05, 115913.41it/s]
+ 30%|███       | 268003/892943 [00:02<00:05, 115510.35it/s]
+ 31%|███▏      | 279590/892943 [00:02<00:07, 85818.24it/s]
+ 33%|███▎      | 291616/892943 [00:02<00:06, 93962.68it/s]
+ 34%|███▍      | 302831/892943 [00:02<00:05, 98555.34it/s]
+ 35%|███▌      | 314100/892943 [00:02<00:05, 102300.75it/s]
+ 37%|███▋      | 327314/892943 [00:02<00:05, 110495.00it/s]
+ 38%|███▊      | 339942/892943 [00:03<00:04, 114941.89it/s]
+ 39%|███▉      | 351901/892943 [00:03<00:04, 116274.83it/s]
+ 41%|████      | 363798/892943 [00:03<00:04, 115355.07it/s]
+ 42%|████▏     | 375523/892943 [00:03<00:04, 114461.24it/s]
+ 43%|████▎     | 387101/892943 [00:03<00:04, 113997.30it/s]
+ 45%|████▍     | 399296/892943 [00:03<00:04, 116317.09it/s]
+ 46%|████▌     | 411501/892943 [00:03<00:04, 118003.79it/s]
+ 48%|████▊     | 424688/892943 [00:03<00:03, 122105.89it/s]
+ 49%|████▉     | 436942/892943 [00:04<00:05, 81535.00it/s]
+ 50%|█████     | 449030/892943 [00:04<00:04, 90216.56it/s]
+ 52%|█████▏    | 460382/892943 [00:04<00:04, 95800.93it/s]
+ 53%|█████▎    | 472709/892943 [00:04<00:04, 102806.23it/s]
+ 54%|█████▍    | 484029/892943 [00:04<00:03, 105582.02it/s]
+ 56%|█████▌    | 496158/892943 [00:04<00:03, 109919.34it/s]
+ 57%|█████▋    | 507697/892943 [00:04<00:03, 110745.46it/s]
+ 58%|█████▊    | 519158/892943 [00:04<00:03, 111235.33it/s]
+ 59%|█████▉    | 531254/892943 [00:04<00:03, 114046.84it/s]
+ 61%|██████    | 542860/892943 [00:04<00:03, 114146.85it/s]
+ 62%|██████▏   | 556023/892943 [00:05<00:02, 119281.31it/s]
+ 64%|██████▎   | 568152/892943 [00:05<00:02, 119874.69it/s]
+ 65%|██████▍   | 580239/892943 [00:05<00:02, 120169.48it/s]
+ 66%|██████▋   | 593257/892943 [00:05<00:02, 123148.38it/s]
+ 68%|██████▊   | 605613/892943 [00:05<00:02, 122975.75it/s]
+ 69%|██████▉   | 617939/892943 [00:05<00:02, 122771.13it/s]
+ 71%|███████   | 630236/892943 [00:05<00:03, 76988.78it/s]
+ 72%|███████▏  | 641955/892943 [00:05<00:02, 85465.03it/s]
+ 73%|███████▎  | 655196/892943 [00:06<00:02, 96332.09it/s]
+ 75%|███████▍  | 667517/892943 [00:06<00:02, 103011.21it/s]
+ 76%|███████▌  | 680832/892943 [00:06<00:01, 110906.19it/s]
+ 78%|███████▊  | 692929/892943 [00:06<00:01, 113500.80it/s]
+ 79%|███████▉  | 706041/892943 [00:06<00:01, 118431.06it/s]
+ 80%|████████  | 718431/892943 [00:06<00:01, 116381.55it/s]
+ 82%|████████▏ | 730699/892943 [00:06<00:01, 118166.03it/s]
+ 83%|████████▎ | 743328/892943 [00:06<00:01, 120506.46it/s]
+ 85%|████████▍ | 756026/892943 [00:06<00:01, 122392.87it/s]
+ 86%|████████▌ | 770054/892943 [00:06<00:00, 127653.59it/s]
+ 88%|████████▊ | 782935/892943 [00:07<00:00, 125199.09it/s]
+ 89%|████████▉ | 795545/892943 [00:07<00:00, 123657.97it/s]
+ 90%|█████████ | 807975/892943 [00:07<00:00, 123092.36it/s]
+ 92%|█████████▏| 820329/892943 [00:07<00:00, 119826.93it/s]
+ 93%|█████████▎| 832356/892943 [00:07<00:00, 117550.51it/s]
+ 95%|█████████▍| 844145/892943 [00:07<00:00, 102013.83it/s]
+ 96%|█████████▌| 854706/892943 [00:07<00:00, 101509.80it/s]
+ 97%|█████████▋| 865104/892943 [00:08<00:00, 58448.46it/s]
+ 98%|█████████▊| 878406/892943 [00:08<00:00, 71941.99it/s]
+100%|█████████▉| 890037/892943 [00:08<00:00, 81054.82it/s]
+100%|██████████| 892943/892943 [00:08<00:00, 106461.81it/s]
+Filling out exchange data
+
+  0%|          | 0/26533 [00:00<?, ?it/s]
+  2%|▏         | 455/26533 [00:00<00:05, 4530.83it/s]
+  3%|▎         | 909/26533 [00:00<00:08, 2995.77it/s]
+ 17%|█▋        | 4531/26533 [00:00<00:01, 14743.43it/s]
+ 41%|████▏     | 11005/26533 [00:00<00:00, 31539.58it/s]
+ 68%|██████▊   | 17938/26533 [00:00<00:00, 43789.79it/s]
+ 88%|████████▊ | 23257/26533 [00:00<00:00, 46764.70it/s]
+100%|██████████| 26533/26533 [00:00<00:00, 35994.17it/s]
+Set missing location of datasets to global scope.
+Set missing location of production exchanges to scope of dataset.
+Correct missing location of technosphere exchanges.
+Correct missing flow categories for biosphere exchanges
+Remove empty exchanges.
+Normalized Canadian cement refractory input in 1 dataset(s).
+Corrected passenger-car engine aluminium input and scrap chain.
+Remove uncertainty data.
+- Fetching IAM data
+Found file: remind_SSP2-PkBudg1000
+Reading remind_SSP2-PkBudg1000 as CSV file
+The following variables are missing from the IAM file: /tmp/premise-capacity-comparison/input
++----------------------------------+
+|             Variable             |
++----------------------------------+
+| Production|Industry|Cement w CCS |
++----------------------------------+
+The following variables are missing from the IAM file: /tmp/premise-capacity-comparison/input
++----------------------------------+
+|             Variable             |
++----------------------------------+
+| Production|Industry|Cement w CCS |
++----------------------------------+
+Done!
+Extracted 1 worksheets in 2.12 seconds
+Importing /Users/tagger/github/premise/premise/data/additional_inventories/lci-PV-2026-electricity.xlsx
+Remove uncertainty data.
+
+Processing scenarios for 1 sectors:   0%|       | 0/1 [00:00<?, ?it/s]
+Processing scenarios for 1 sectors: 100%|█| 1/1 [00:04<00:00,  4.96s/i
+Processing scenarios for 1 sectors: 100%|█| 1/1 [00:04<00:00,  4.96s/i
+Done!
+
+Write new database(s) to Brightway.
+
+Compacting export payload [premise-capfactor-off-remind-2050]:   0%|          | 0/27325 [00:00<?, ?dataset/s]
+Compacting export payload [premise-capfactor-off-remind-2050]:  95%|█████████▍| 25956/27325 [00:00<00:00, 259554.68dataset/s]
+
+
+Writing Brightway rows [premise-capfactor-off-remind-2050]:   0%|          | 0/27325 [00:00<?, ?dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:   4%|▎         | 1000/27325 [00:00<00:02, 9637.51dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:   8%|▊         | 2110/27325 [00:00<00:02, 10379.30dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  12%|█▏        | 3149/27325 [00:00<00:02, 8294.00dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  15%|█▍        | 4018/27325 [00:00<00:03, 6738.20dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  17%|█▋        | 4741/27325 [00:00<00:03, 5988.96dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  21%|██        | 5748/27325 [00:00<00:03, 7040.84dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  25%|██▍       | 6734/27325 [00:00<00:02, 7799.87dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  28%|██▊       | 7568/27325 [00:01<00:02, 6808.25dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  31%|███       | 8507/27325 [00:01<00:02, 7434.56dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  35%|███▍      | 9489/27325 [00:01<00:02, 6877.75dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  37%|███▋      | 10222/27325 [00:01<00:02, 6924.58dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  41%|████      | 11237/27325 [00:01<00:02, 7752.50dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  44%|████▍     | 12133/27325 [00:01<00:02, 6829.44dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  47%|████▋     | 12969/27325 [00:01<00:01, 7203.73dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  51%|█████     | 13843/27325 [00:01<00:01, 7601.77dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  55%|█████▍    | 14900/27325 [00:02<00:01, 7083.36dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  58%|█████▊    | 15733/27325 [00:02<00:01, 7389.25dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  60%|██████    | 16504/27325 [00:02<00:01, 7448.50dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  63%|██████▎   | 17319/27325 [00:02<00:01, 7636.30dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  66%|██████▌   | 18101/27325 [00:02<00:01, 7615.26dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  69%|██████▉   | 18876/27325 [00:02<00:01, 6322.08dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  72%|███████▏  | 19558/27325 [00:02<00:01, 6445.45dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  74%|███████▍  | 20236/27325 [00:02<00:01, 6451.49dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  77%|███████▋  | 20904/27325 [00:03<00:01, 5477.56dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  79%|███████▊  | 21490/27325 [00:03<00:01, 5571.07dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  81%|████████  | 22076/27325 [00:03<00:00, 5611.59dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  83%|████████▎ | 22658/27325 [00:03<00:00, 5645.37dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  86%|████████▌ | 23424/27325 [00:03<00:00, 6202.97dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  88%|████████▊ | 24095/27325 [00:03<00:00, 6346.69dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  91%|█████████▏| 24935/27325 [00:03<00:00, 5847.86dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  94%|█████████▎| 25579/27325 [00:03<00:00, 5986.98dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  96%|█████████▌| 26195/27325 [00:03<00:00, 5969.04dataset/s]
+Writing Brightway rows [premise-capfactor-off-remind-2050]:  99%|█████████▉| 27024/27325 [00:03<00:00, 6606.91dataset/s]
+
+
+Serializing geomapping [premise-capfactor-off-remind-2050]:   0%|          | 0/27325 [00:00<?, ?dataset/s]
+
+
+Serializing biosphere matrix [premise-capfactor-off-remind-2050]:   0%|          | 0/27325 [00:00<?, ?dataset/s]
+Serializing biosphere matrix [premise-capfactor-off-remind-2050]:   2%|▏         | 428/27325 [00:00<00:06, 4175.41dataset/s]
+Serializing biosphere matrix [premise-capfactor-off-remind-2050]:   3%|▎         | 846/27325 [00:00<00:09, 2717.63dataset/s]
+Serializing biosphere matrix [premise-capfactor-off-remind-2050]:  14%|█▍        | 3955/27325 [00:00<00:01, 12677.79dataset/s]
+Serializing biosphere matrix [premise-capfactor-off-remind-2050]:  27%|██▋       | 7475/27325 [00:00<00:00, 20200.21dataset/s]
+Serializing biosphere matrix [premise-capfactor-off-remind-2050]:  45%|████▍     | 12269/27325 [00:00<00:00, 29148.38dataset/s]
+Serializing biosphere matrix [premise-capfactor-off-remind-2050]:  63%|██████▎   | 17119/27325 [00:00<00:00, 35256.33dataset/s]
+Serializing biosphere matrix [premise-capfactor-off-remind-2050]:  76%|███████▋  | 20898/27325 [00:00<00:00, 35320.88dataset/s]
+Serializing biosphere matrix [premise-capfactor-off-remind-2050]:  90%|█████████ | 24719/27325 [00:00<00:00, 36196.61dataset/s]
+
+
+Serializing technosphere matrix [premise-capfactor-off-remind-2050]:   0%|          | 0/27325 [00:00<?, ?dataset/s]
+Serializing technosphere matrix [premise-capfactor-off-remind-2050]:  25%|██▌       | 6843/27325 [00:00<00:00, 68414.24dataset/s]
+Serializing technosphere matrix [premise-capfactor-off-remind-2050]:  51%|█████     | 13957/27325 [00:00<00:00, 70016.63dataset/s]
+Serializing technosphere matrix [premise-capfactor-off-remind-2050]:  78%|███████▊  | 21207/27325 [00:00<00:00, 71148.85dataset/s]
+
+
+Building search index [premise-capfactor-off-remind-2050]:   0%|          | 0/27325 [00:00<?, ?dataset/s]
+Building search index [premise-capfactor-off-remind-2050]:  15%|█▍        | 4000/27325 [00:00<00:01, 22012.38dataset/s]
+Building search index [premise-capfactor-off-remind-2050]:  29%|██▉       | 8000/27325 [00:00<00:00, 20471.79dataset/s]
+Building search index [premise-capfactor-off-remind-2050]:  37%|███▋      | 10055/27325 [00:00<00:00, 18616.26dataset/s]
+Building search index [premise-capfactor-off-remind-2050]:  51%|█████     | 14000/27325 [00:00<00:00, 18779.49dataset/s]
+Building search index [premise-capfactor-off-remind-2050]:  59%|█████▊    | 16000/27325 [00:00<00:00, 18224.32dataset/s]
+Building search index [premise-capfactor-off-remind-2050]:  66%|██████▌   | 18000/27325 [00:00<00:00, 17451.99dataset/s]
+Building search index [premise-capfactor-off-remind-2050]:  73%|███████▎  | 20000/27325 [00:01<00:00, 17482.01dataset/s]
+Building search index [premise-capfactor-off-remind-2050]:  81%|████████  | 22000/27325 [00:01<00:00, 16611.53dataset/s]
+Building search index [premise-capfactor-off-remind-2050]:  92%|█████████▏| 25014/27325 [00:01<00:00, 19979.44dataset/s]
+
+Brightway database written: premise-capfactor-off-remind-2050
+Generate scenario report.
+Report saved under /Users/tagger/github/premise/export/scenario_report.
+Generate change report.
+Report saved under /Users/tagger/github/premise/export/change reports/change-report-20261129T205700781595Z-8cbd0288.xlsx.
+Scoring electricity production activities in premise-capfactor-off-remind-2050
+Building adjusted variant
+- Extracting source database
+- Fetching IAM data
+Found file: remind_SSP2-PkBudg1000
+Reading remind_SSP2-PkBudg1000 as CSV file
+The following variables are missing from the IAM file: /tmp/premise-capacity-comparison/input
++----------------------------------+
+|             Variable             |
++----------------------------------+
+| Production|Industry|Cement w CCS |
++----------------------------------+
+The following variables are missing from the IAM file: /tmp/premise-capacity-comparison/input
++----------------------------------+
+|             Variable             |
++----------------------------------+
+| Production|Industry|Cement w CCS |
++----------------------------------+
+Done!
+Extracted 1 worksheets in 1.66 seconds
+Importing /Users/tagger/github/premise/premise/data/additional_inventories/lci-PV-2026-electricity.xlsx
+Remove uncertainty data.
+
+Processing scenarios for 1 sectors:   0%|       | 0/1 [00:00<?, ?it/s]
+Processing scenarios for 1 sectors: 100%|█| 1/1 [00:07<00:00,  7.69s/i
+Processing scenarios for 1 sectors: 100%|█| 1/1 [00:07<00:00,  7.69s/i
+Done!
+
+Write new database(s) to Brightway.
+
+Compacting export payload [premise-capfactor-on-remind-2050]:   0%|          | 0/27325 [00:00<?, ?dataset/s]
+Compacting export payload [premise-capfactor-on-remind-2050]:  97%|█████████▋| 26446/27325 [00:00<00:00, 264457.10dataset/s]
+
+
+Writing Brightway rows [premise-capfactor-on-remind-2050]:   0%|          | 0/27325 [00:00<?, ?dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:   5%|▍         | 1355/27325 [00:00<00:01, 13546.62dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  10%|▉         | 2710/27325 [00:00<00:02, 9574.15dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  14%|█▎        | 3736/27325 [00:00<00:03, 6316.86dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  17%|█▋        | 4509/27325 [00:00<00:03, 6638.45dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  20%|█▉        | 5383/27325 [00:00<00:03, 7193.22dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  23%|██▎       | 6177/27325 [00:00<00:03, 6174.87dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  26%|██▌       | 7031/27325 [00:00<00:03, 6758.87dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  29%|██▉       | 8000/27325 [00:01<00:02, 7473.40dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  32%|███▏      | 8804/27325 [00:01<00:02, 6473.19dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  35%|███▌      | 9684/27325 [00:01<00:02, 7034.05dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  38%|███▊      | 10441/27325 [00:01<00:02, 7042.63dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  41%|████      | 11259/27325 [00:01<00:02, 7346.47dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  44%|████▍     | 12133/27325 [00:01<00:02, 6408.29dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  47%|████▋     | 12833/27325 [00:01<00:02, 6553.71dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  49%|████▉     | 13522/27325 [00:01<00:02, 6619.92dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  53%|█████▎    | 14387/27325 [00:02<00:01, 7168.71dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  55%|█████▌    | 15128/27325 [00:02<00:01, 7089.21dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  59%|█████▊    | 15991/27325 [00:02<00:01, 7521.35dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  61%|██████▏   | 16758/27325 [00:02<00:01, 7400.13dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  64%|██████▍   | 17509/27325 [00:02<00:01, 5961.68dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  66%|██████▋   | 18155/27325 [00:02<00:01, 5965.07dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  69%|██████▉   | 18787/27325 [00:02<00:01, 5974.47dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  71%|███████   | 19409/27325 [00:02<00:01, 5943.78dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  73%|███████▎  | 20021/27325 [00:02<00:01, 5852.53dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  75%|███████▌  | 20618/27325 [00:03<00:01, 5786.53dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  78%|███████▊  | 21205/27325 [00:03<00:01, 5716.21dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  80%|███████▉  | 21782/27325 [00:03<00:00, 5668.19dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  82%|████████▏ | 22353/27325 [00:03<00:00, 5541.75dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  84%|████████▍ | 22910/27325 [00:03<00:00, 5449.07dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  86%|████████▌ | 23457/27325 [00:03<00:00, 5352.44dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  88%|████████▊ | 24000/27325 [00:03<00:00, 5294.75dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  90%|█████████ | 24685/27325 [00:03<00:00, 5739.87dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  92%|█████████▏| 25262/27325 [00:03<00:00, 5727.64dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  95%|█████████▍| 25837/27325 [00:04<00:00, 5636.91dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  97%|█████████▋| 26403/27325 [00:04<00:00, 5432.18dataset/s]
+Writing Brightway rows [premise-capfactor-on-remind-2050]:  99%|█████████▉| 27000/27325 [00:04<00:00, 5566.24dataset/s]
+
+
+Serializing geomapping [premise-capfactor-on-remind-2050]:   0%|          | 0/27325 [00:00<?, ?dataset/s]
+
+
+Serializing biosphere matrix [premise-capfactor-on-remind-2050]:   0%|          | 0/27325 [00:00<?, ?dataset/s]
+Serializing biosphere matrix [premise-capfactor-on-remind-2050]:  14%|█▍        | 3959/27325 [00:00<00:00, 38990.72dataset/s]
+Serializing biosphere matrix [premise-capfactor-on-remind-2050]:  31%|███▏      | 8543/27325 [00:00<00:00, 42982.53dataset/s]
+Serializing biosphere matrix [premise-capfactor-on-remind-2050]:  49%|████▉     | 13344/27325 [00:00<00:00, 45174.63dataset/s]
+Serializing biosphere matrix [premise-capfactor-on-remind-2050]:  66%|██████▋   | 18166/27325 [00:00<00:00, 46372.74dataset/s]
+Serializing biosphere matrix [premise-capfactor-on-remind-2050]:  83%|████████▎ | 22805/27325 [00:00<00:00, 41708.26dataset/s]
+
+
+Serializing technosphere matrix [premise-capfactor-on-remind-2050]:   0%|          | 0/27325 [00:00<?, ?dataset/s]
+Serializing technosphere matrix [premise-capfactor-on-remind-2050]:  25%|██▍       | 6731/27325 [00:00<00:00, 67284.56dataset/s]
+Serializing technosphere matrix [premise-capfactor-on-remind-2050]:  50%|████▉     | 13617/27325 [00:00<00:00, 68209.56dataset/s]
+Serializing technosphere matrix [premise-capfactor-on-remind-2050]:  76%|███████▌  | 20703/27325 [00:00<00:00, 69417.15dataset/s]
+
+
+Building search index [premise-capfactor-on-remind-2050]:   0%|          | 0/27325 [00:00<?, ?dataset/s]
+Building search index [premise-capfactor-on-remind-2050]:  15%|█▍        | 4000/27325 [00:00<00:01, 22527.58dataset/s]
+Building search index [premise-capfactor-on-remind-2050]:  29%|██▉       | 8000/27325 [00:00<00:00, 20770.15dataset/s]
+Building search index [premise-capfactor-on-remind-2050]:  37%|███▋      | 10087/27325 [00:00<00:00, 19201.26dataset/s]
+Building search index [premise-capfactor-on-remind-2050]:  51%|█████     | 14000/27325 [00:00<00:00, 19218.96dataset/s]
+Building search index [premise-capfactor-on-remind-2050]:  59%|█████▊    | 16000/27325 [00:00<00:00, 18670.66dataset/s]
+Building search index [premise-capfactor-on-remind-2050]:  66%|██████▋   | 18147/27325 [00:00<00:00, 19364.19dataset/s]
+Building search index [premise-capfactor-on-remind-2050]:  74%|███████▎  | 20087/27325 [00:01<00:00, 19140.43dataset/s]
+Building search index [premise-capfactor-on-remind-2050]:  81%|████████  | 22000/27325 [00:01<00:00, 17701.42dataset/s]
+Building search index [premise-capfactor-on-remind-2050]:  94%|█████████▍| 25665/27325 [00:01<00:00, 22677.64dataset/s]
+
+Brightway database written: premise-capfactor-on-remind-2050
+Generate scenario report.
+Report saved under /Users/tagger/github/premise/export/scenario_report.
+Generate change report.
+Report saved under /Users/tagger/github/premise/export/change reports/change-report-20261129T210138385317Z-c35f0c1a.xlsx.
+Scoring electricity production activities in premise-capfactor-on-remind-2050
+{
+  "without_adjustment": 4809,
+  "with_adjustment": 4809,
+  "union": 4809,
+  "matched": 4809,
+  "unmatched": 0
+}
+Wrote results/capacity_factor_2026-11-29/electricity_production_scores.csv
+Wrote results/capacity_factor_2026-11-29/summary.json

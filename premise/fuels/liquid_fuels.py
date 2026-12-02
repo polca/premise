@@ -1,7 +1,14 @@
-from .carbon import is_vehicle_fuel_consumer, reclassify_fuel_co2
 from collections import defaultdict
+import math
 
+from ..core.logger import create_logger
+from ..core.runtime_cache import load_yaml_cached
 from ..core.transformation import ws
+from ..core.utils import rescale_exchange
+from ..iam.data_collection import select_iam_inputs
+from ..inventory.activity_maps import FUELS_TECHS
+from ..inventory.infrastructure import equipment_exchanges, utilization_config
+from .carbon import is_vehicle_fuel_consumer, reclassify_fuel_co2
 from .config import (
     LIQUID_FUEL_SOURCES,
     REGION_BIODIESEL_FEEDSTOCK_MAP,
@@ -10,8 +17,113 @@ from .config import (
 )
 from .utils import fetch_mapping, get_crops_properties
 
+logger = create_logger("fuel")
+
 
 class SyntheticFuelsMixin:
+    def update_synthetic_fuel_infrastructure(self):
+        """Scale the documented Fischer–Tropsch plant on the REMIND liquid-fuel basis."""
+        settings = utilization_config(self.model, "synthetic_fuels")
+        if not settings:
+            return
+
+        fischer_tropsch = settings["fischer_tropsch"]
+        fuel_mapping = load_yaml_cached(FUELS_TECHS)
+        variables = {
+            fuel_mapping[fischer_tropsch["output_technology"]]["iam_aliases"][self.model]: "EJ/yr",
+            fischer_tropsch["capacity_variable"]: "GW",
+            fischer_tropsch["lifetime_variable"]: "years",
+        }
+        capacity_skips = tuple(settings["missing_capacity_prefixes"])
+        for dataset in self.database:
+            if dataset["unit"] != "kilogram":
+                continue
+            technique = self.rev_fuel_map.get(dataset["name"], "")
+            is_fischer_tropsch = technique in fischer_tropsch["technologies"]
+            if not (
+                is_fischer_tropsch
+                or technique in settings["missing_reference"]
+                or technique.startswith(capacity_skips)
+            ):
+                continue
+            location = dataset["location"]
+            region = (
+                location if location in self.iam_data.regions
+                else self.ecoinvent_to_iam_loc.get(location)
+            )
+            audit = {
+                "scenario": self.scenario, "year": self.year, "IAM region": region,
+                "technology": technique,
+            }
+            dataset.setdefault("log parameters", {})["conversion plant infrastructure"] = audit
+            if technique in settings["missing_reference"]:
+                audit["skipped"] = "no verified methanation equipment rating in this inventory"
+                continue
+            if not is_fischer_tropsch:
+                audit["skipped"] = "REMIND capacity covers multiple biofuel conversion routes"
+                audit["unavailable variables"] = [f"installed capacity for {technique}"]
+                continue
+
+            audit["variables and units"] = variables
+            inputs, unavailable = select_iam_inputs(
+                self.iam_data.data, variables, region, self.year
+            )
+            if unavailable:
+                audit["skipped"] = "missing IAM inputs or incompatible units"
+                audit["unavailable variables"] = unavailable
+                continue
+            output, capacity, lifetime = inputs.values()
+            if min(output, capacity, lifetime) <= 0:
+                audit["skipped"] = "nonpositive output, capacity or lifetime"
+                continue
+            raw_load_factor = output / (capacity * 0.031536)
+            if not math.isfinite(raw_load_factor) or raw_load_factor <= 0:
+                audit["skipped"] = "nonpositive or nonfinite load factor"
+                continue
+            load_factor = min(raw_load_factor, 1.0)
+            if raw_load_factor > 1:
+                logger.warning(
+                    "Capping hydrogen-to-liquids load factor %.6g in %s at 100%%.",
+                    raw_load_factor, region,
+                )
+
+            plants = equipment_exchanges(dataset, fischer_tropsch["equipment"])
+            if len(plants) != 1 or plants[0]["amount"] <= 0:
+                audit["skipped"] = "no single Fischer–Tropsch plant construction exchange"
+                continue
+            plant = plants[0]
+            # The packaged GTL inventory uses 18 kt/day, 300 days/year and
+            # 30 years (van der Giesen et al., doi:10.1021/es500191g, Table S22).
+            reference_hours = (
+                fischer_tropsch["reference_days_per_year"] * 24 * fischer_tropsch["reference_years"]
+            )
+            old_amount = plant["amount"]
+            rescale_exchange(
+                plant, reference_hours / (8760 * load_factor * lifetime),
+                remove_uncertainty=False,
+            )
+            audit.update({
+                "IAM liquids output (EJ/yr)": output,
+                "IAM capacity (GW)": capacity,
+                "reference capacity (kg fuel/hour)": fischer_tropsch["reference_kg_per_day"] / 24,
+                "reference lifetime operating hours": reference_hours,
+                "lifetime (years)": lifetime,
+                "raw load factor": raw_load_factor,
+                "load factor": load_factor,
+                "formula": "old amount × reference lifetime operating hours / IAM lifetime operating hours",
+                "exchanges": [{
+                    "provider": plant["name"],
+                    "old amount": old_amount,
+                    "new amount": plant["amount"],
+                }],
+            })
+            dataset["comment"] = (
+                f"{dataset.get('comment', '')}\n"
+                f"Premise uses REMIND {self.scenario}, {region}, {self.year}. "
+                f"Fischer–Tropsch plant construction is allocated over "
+                f"{lifetime:g} years at {load_factor:.2%} utilization."
+            ).strip()
+
     def _filter_biodiesel_feedstocks(self) -> None:
         if "biodiesel, from oil crops" not in self.fuel_map:
             return

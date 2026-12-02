@@ -300,7 +300,8 @@ def test_message_with_no_vehicle_mappings_has_no_inferred_vehicle_efficiency():
 def test_encrypted_reader_preserves_vehicle_intensity_values_and_units(tmp_path):
     key = Fernet.generate_key()
     content = (
-        "Region;Variable;Unit;2020;2050\nEUR;Energy intensity|Car|BEV;MJ/vehkm;2;1.6\n"
+        "Region;Variable;Unit;2020;2050;2060;2150\n"
+        "EUR;Energy intensity|Car|BEV;MJ/vehkm;2;1.6;;1.4\n"
     )
     (tmp_path / "remind_SSP2-NPi.csv").write_bytes(
         Fernet(key).encrypt(content.encode())
@@ -313,6 +314,12 @@ def test_encrypted_reader_preserves_vehicle_intensity_values_and_units(tmp_path)
     )
     assert data.attrs["unit"]["Energy intensity|Car|BEV"] == "MJ/vehkm"
     assert data.sel(region="EUR", year=2050).item() == pytest.approx(1.6)
+    assert data.sel(region="EUR", year=2150).item() == pytest.approx(1.4)
+    assert iam.max_year == 2150
+    unfilled = iam._IAMDataCollection__fetch_market_data(
+        data, {"car": "Energy intensity|Car|BEV"}, normalize=False, fill_missing=False
+    )
+    assert np.isnan(unfilled.sel(region="EUR", year=2060).item())
     result = iam.get_vehicle_efficiencies(
         data, {}, {}, {"car": "Energy intensity|Car|BEV"}
     )

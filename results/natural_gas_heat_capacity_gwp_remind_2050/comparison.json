@@ -1,0 +1,2742 @@
+{
+  "created_utc": "2026-11-30T14:57:51.356726+00:00",
+  "project": "ecoinvent-3.12-cutoff",
+  "source_database": "ecoinvent-3.12-cutoff",
+  "scenario": {
+    "model": "remind",
+    "pathway": "SSP2-PkBudg1000",
+    "year": 2050
+  },
+  "premise_version": [
+    2,
+    7,
+    0
+  ],
+  "premise_commit": "2da0b8e2f833759af5c733b7a49e52c46990ede2",
+  "scenario_csv": "/private/tmp/heat-pump-gwp-scenario/remind_SSP2-PkBudg1000.csv",
+  "scenario_csv_sha256": "f029561fcc16c8da1675aa7138d2447b4f1400468e3309a89cb152f0d7850da1",
+  "method": [
+    "ecoinvent-3.12",
+    "EF v3.1",
+    "climate change",
+    "global warming potential (GWP100)"
+  ],
+  "old_database": "gasheat-lf-off-remind-2050-v3",
+  "new_database": "gasheat-lf-on-remind-2050-v9",
+  "functional_unit": "1 MJ natural-gas heat output",
+  "activities_compared": 54,
+  "regional_results": [
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, combined cycle power plant, 400MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "CAZ",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.028607280183928593,
+      "new_gwp100": 0.02861208804474607,
+      "absolute_change": 4.807860817475362e-06,
+      "percent_change": 0.016806424052062674,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 6.447193078235464e-13
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 7.02148086503627e-13
+        }
+      ],
+      "calculated_load_factor": 0.539066463723998,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 1.1e-06,
+      "iam_thermal_capacity_kw": 64.70588235294117,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical gas power plant, combined cycle, 400MW electrical",
+          "provider_activity": "6fb21f72782c0b3fc6c6725dfb1dd7fb",
+          "provider_capacity_kW": 258823.52941176473,
+          "provider_capacity_electric_kW": 400000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 6.447193078235464e-13,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 258823.52941176473,
+          "new_amount": 7.02148086503627e-13,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 165277.77777777778,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "CAZ",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, combined cycle power plant, 400MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "CHA",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.031456132925665445,
+      "new_gwp100": 0.031459772079887566,
+      "absolute_change": 3.6391542221209106e-06,
+      "percent_change": 0.011568981574172632,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 6.447193078235464e-13
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 6.881902108037575e-13
+        }
+      ],
+      "calculated_load_factor": 0.5499998111859445,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.292833,
+      "iam_thermal_capacity_kw": 16883048.552252,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical gas power plant, combined cycle, 400MW electrical",
+          "provider_activity": "6fb21f72782c0b3fc6c6725dfb1dd7fb",
+          "provider_capacity_kW": 983369.7270096488,
+          "provider_capacity_electric_kW": 400000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 6.447193078235464e-13,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 983369.7270096488,
+          "new_amount": 6.881902108037575e-13,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168629.9421096106,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "CHA",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, combined cycle power plant, 400MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "EUR",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.02670631569070528,
+      "new_gwp100": 0.02670909063445989,
+      "absolute_change": 2.77494375460971e-06,
+      "percent_change": 0.01039058995162545,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "gas power plant construction, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "RER",
+          "amount": 5.613365136628288e-13
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "gas power plant construction, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "RER",
+          "amount": 5.992170090809462e-13
+        }
+      ],
+      "calculated_load_factor": 0.5499706521667818,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 5.59e-05,
+      "iam_thermal_capacity_kw": 3223.039929328622,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "gas power plant construction, combined cycle, 400MW electrical gas power plant, combined cycle, 400MW electrical",
+          "provider_activity": "9304bcbff47bd9212f383d79956e5b5d",
+          "provider_capacity_kW": 395053.0035335689,
+          "provider_capacity_electric_kW": 400000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 5.613365136628288e-13,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 395053.0035335689,
+          "new_amount": 5.992170090809462e-13,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168621.00195433528,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "EUR",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, combined cycle power plant, 400MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "IND",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.03138970079191872,
+      "new_gwp100": 0.031393340440579544,
+      "absolute_change": 3.639648660826167e-06,
+      "percent_change": 0.011595040949741175,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 6.447193078235464e-13
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 6.882009414664361e-13
+        }
+      ],
+      "calculated_load_factor": 0.5499912354021996,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.0024066,
+      "iam_thermal_capacity_kw": 138752.72999999998,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical gas power plant, combined cycle, 400MW electrical",
+          "provider_activity": "6fb21f72782c0b3fc6c6725dfb1dd7fb",
+          "provider_capacity_kW": 360000.0,
+          "provider_capacity_electric_kW": 400000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 6.447193078235464e-13,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 360000.0,
+          "new_amount": 6.882009414664361e-13,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168627.3127743144,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "IND",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, combined cycle power plant, 400MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "JPN",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.03342205890452548,
+      "new_gwp100": 0.033425474229198504,
+      "absolute_change": 3.415324673024245e-06,
+      "percent_change": 0.010218774022208166,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 6.447193078235464e-13
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 6.855305817897079e-13
+        }
+      ],
+      "calculated_load_factor": 0.5521336262109914,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 4.6e-06,
+      "iam_thermal_capacity_kw": 264.18431372549026,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical gas power plant, combined cycle, 400MW electrical",
+          "provider_activity": "6fb21f72782c0b3fc6c6725dfb1dd7fb",
+          "provider_capacity_kW": 360784.3137254902,
+          "provider_capacity_electric_kW": 400000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 6.447193078235464e-13,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 360784.3137254902,
+          "new_amount": 6.855305817897079e-13,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 169284.16979628996,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "JPN",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, combined cycle power plant, 400MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "LAM",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.028823402854506627,
+      "new_gwp100": 0.02882704221674053,
+      "absolute_change": 3.6393622339023213e-06,
+      "percent_change": 0.012626414210270553,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 6.447193078235464e-13
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 6.881884828744551e-13
+        }
+      ],
+      "calculated_load_factor": 0.5500011921459776,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.0180911,
+      "iam_thermal_capacity_kw": 1043025.0442170408,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical gas power plant, combined cycle, 400MW electrical",
+          "provider_activity": "6fb21f72782c0b3fc6c6725dfb1dd7fb",
+          "provider_capacity_kW": 359998.60705526505,
+          "provider_capacity_electric_kW": 400000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 6.447193078235464e-13,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 359998.60705526505,
+          "new_amount": 6.881884828744551e-13,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168630.36551195674,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "LAM",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, combined cycle power plant, 400MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "MEA",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.02618105851667458,
+      "new_gwp100": 0.026184348539015467,
+      "absolute_change": 3.290022340885629e-06,
+      "percent_change": 0.012566422166582214,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 5.827700794301817e-13
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 6.220660424667718e-13
+        }
+      ],
+      "calculated_load_factor": 0.5499979947943927,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.0009447,
+      "iam_thermal_capacity_kw": 54466.09036867676,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical gas power plant, combined cycle, 400MW electrical",
+          "provider_activity": "6fb21f72782c0b3fc6c6725dfb1dd7fb",
+          "provider_capacity_kW": 359988.5681623321,
+          "provider_capacity_electric_kW": 400000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 5.827700794301817e-13,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 359988.5681623321,
+          "new_amount": 6.220660424667718e-13,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168629.38520396082,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "MEA",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, combined cycle power plant, 400MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "NEU",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.02520510270749219,
+      "new_gwp100": 0.025208392330840202,
+      "absolute_change": 3.289623348012166e-06,
+      "percent_change": 0.013051418144138793,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "gas power plant construction, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "RoW",
+          "amount": 5.827700794301817e-13
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "gas power plant construction, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "RoW",
+          "amount": 6.220632127177752e-13
+        }
+      ],
+      "calculated_load_factor": 0.5500004967206312,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.0089393,
+      "iam_thermal_capacity_kw": 515387.43177617516,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "gas power plant construction, combined cycle, 400MW electrical gas power plant, combined cycle, 400MW electrical",
+          "provider_activity": "409bc961971c08001fda366891c86c18",
+          "provider_capacity_kW": 647939.6948501432,
+          "provider_capacity_electric_kW": 400000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 5.827700794301817e-13,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 647939.6948501432,
+          "new_amount": 6.220632127177752e-13,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168630.15229454555,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "NEU",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, combined cycle power plant, 400MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "OAS",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.028446606583251686,
+      "new_gwp100": 0.02845008433445393,
+      "absolute_change": 3.4777512022445e-06,
+      "percent_change": 0.012225539774202154,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 6.161191845606602e-13
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 6.576616504062816e-13
+        }
+      ],
+      "calculated_load_factor": 0.5499998468198962,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.1589126,
+      "iam_thermal_capacity_kw": 9161976.16914845,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical gas power plant, combined cycle, 400MW electrical",
+          "provider_activity": "6fb21f72782c0b3fc6c6725dfb1dd7fb",
+          "provider_capacity_kW": 438118.5279943536,
+          "provider_capacity_electric_kW": 400000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 6.161191845606602e-13,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 438118.5279943536,
+          "new_amount": 6.576616504062816e-13,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168629.9530349802,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "OAS",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, combined cycle power plant, 400MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "REF",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.0280493722723032,
+      "new_gwp100": 0.028052650880476853,
+      "absolute_change": 3.2786081736527195e-06,
+      "percent_change": 0.011688704266976657,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 5.808204072421697e-13
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 6.19982501413312e-13
+        }
+      ],
+      "calculated_load_factor": 0.550000126733075,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.1957388,
+      "iam_thermal_capacity_kw": 11285154.910816938,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical gas power plant, combined cycle, 400MW electrical",
+          "provider_activity": "6fb21f72782c0b3fc6c6725dfb1dd7fb",
+          "provider_capacity_kW": 475700.346315086,
+          "provider_capacity_electric_kW": 400000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 5.808204072421697e-13,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 475700.346315086,
+          "new_amount": 6.19982501413312e-13,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168630.03885636077,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "REF",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, combined cycle power plant, 400MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "SSA",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.029101659413235635,
+      "new_gwp100": 0.029105299145567996,
+      "absolute_change": 3.6397323323611452e-06,
+      "percent_change": 0.012506958042068916,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 6.447193078235464e-13
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 6.881900536012079e-13
+        }
+      ],
+      "calculated_load_factor": 0.5499999368218386,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.0106261,
+      "iam_thermal_capacity_kw": 612639.0169165228,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical gas power plant, combined cycle, 400MW electrical",
+          "provider_activity": "6fb21f72782c0b3fc6c6725dfb1dd7fb",
+          "provider_capacity_kW": 359999.3224243656,
+          "provider_capacity_electric_kW": 400000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 6.447193078235464e-13,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 359999.3224243656,
+          "new_amount": 6.881900536012079e-13,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168629.9806295757,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "SSA",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, combined cycle power plant, 400MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "USA",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.028826748341692607,
+      "new_gwp100": 0.028831640620399886,
+      "absolute_change": 4.892278707278874e-06,
+      "percent_change": 0.016971316533131997,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 6.559860802151902e-13
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical",
+          "provider_product": "gas power plant, combined cycle, 400MW electrical",
+          "provider_location": "GLO",
+          "amount": 7.144184537469635e-13
+        }
+      ],
+      "calculated_load_factor": 0.5390664637239979,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 6e-07,
+      "iam_thermal_capacity_kw": 35.29411764705882,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, combined cycle, 400MW electrical gas power plant, combined cycle, 400MW electrical",
+          "provider_activity": "6fb21f72782c0b3fc6c6725dfb1dd7fb",
+          "provider_capacity_kW": 141176.47058823527,
+          "provider_capacity_electric_kW": 400000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 6.559860802151902e-13,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 141176.47058823527,
+          "new_amount": 7.144184537469635e-13,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 165277.77777777775,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "USA",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, conventional power plant, 100MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "CAZ",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.031329397326973776,
+      "new_gwp100": 0.03134509410334444,
+      "absolute_change": 1.5696776370664745e-05,
+      "percent_change": 0.05010238852296567,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 2.7398371761282853e-11
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 2.983889899380048e-11
+        }
+      ],
+      "calculated_load_factor": 0.539066463723998,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 1.1e-06,
+      "iam_thermal_capacity_kw": 64.70588235294117,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, 100MW electrical gas power plant, 100MW electrical",
+          "provider_activity": "9596573018faa02c898e4f49fa5e8aef",
+          "provider_capacity_kW": 64705.88235294118,
+          "provider_capacity_electric_kW": 100000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 2.7398371761282853e-11,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 64705.88235294118,
+          "new_amount": 2.983889899380048e-11,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 165277.77777777778,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "CAZ",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, conventional power plant, 100MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "CHA",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.029144530975072722,
+      "new_gwp100": 0.0291543741693408,
+      "absolute_change": 9.843194268076283e-06,
+      "percent_change": 0.03377372679798096,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 2.2698926094890935e-11
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 2.4229425960572092e-11
+        }
+      ],
+      "calculated_load_factor": 0.5499998111859445,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.292833,
+      "iam_thermal_capacity_kw": 16883048.552252,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, 100MW electrical gas power plant, 100MW electrical",
+          "provider_activity": "9596573018faa02c898e4f49fa5e8aef",
+          "provider_capacity_kW": 245842.4317524122,
+          "provider_capacity_electric_kW": 100000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 2.2698926094890935e-11,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 245842.4317524122,
+          "new_amount": 2.4229425960572092e-11,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168629.9421096106,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "CHA",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, conventional power plant, 100MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "EUR",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.030364042149971945,
+      "new_gwp100": 0.030373729885567642,
+      "absolute_change": 9.687735595696745e-06,
+      "percent_change": 0.0319052896444072,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "gas power plant construction, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "RER",
+          "amount": 2.47792409702218e-11
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "gas power plant construction, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "RER",
+          "amount": 2.6451410695850448e-11
+        }
+      ],
+      "calculated_load_factor": 0.5499706521667818,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 5.59e-05,
+      "iam_thermal_capacity_kw": 3223.039929328622,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "gas power plant construction, 100MW electrical gas power plant, 100MW electrical",
+          "provider_activity": "52c1378864a24418803cef36f26d8b5c",
+          "provider_capacity_kW": 98763.25088339222,
+          "provider_capacity_electric_kW": 100000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 2.47792409702218e-11,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 98763.25088339222,
+          "new_amount": 2.6451410695850448e-11,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168621.00195433528,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "EUR",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, conventional power plant, 100MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "IND",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.03510438665490219,
+      "new_gwp100": 0.03511627063167141,
+      "absolute_change": 1.1883976769218318e-05,
+      "percent_change": 0.03385325283147278,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 2.7398371761282853e-11
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 2.924619289658822e-11
+        }
+      ],
+      "calculated_load_factor": 0.5499912354021996,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.0024066,
+      "iam_thermal_capacity_kw": 138752.72999999998,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, 100MW electrical gas power plant, 100MW electrical",
+          "provider_activity": "9596573018faa02c898e4f49fa5e8aef",
+          "provider_capacity_kW": 90000.0,
+          "provider_capacity_electric_kW": 100000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 2.7398371761282853e-11,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 90000.0,
+          "new_amount": 2.924619289658822e-11,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168627.3127743144,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "IND",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, conventional power plant, 100MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "JPN",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.03736974239114926,
+      "new_gwp100": 0.037380895366752404,
+      "absolute_change": 1.1152975603140325e-05,
+      "percent_change": 0.029844935740808154,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 2.7398371761282853e-11
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 2.913271171761387e-11
+        }
+      ],
+      "calculated_load_factor": 0.5521336262109914,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 4.6e-06,
+      "iam_thermal_capacity_kw": 264.18431372549026,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, 100MW electrical gas power plant, 100MW electrical",
+          "provider_activity": "9596573018faa02c898e4f49fa5e8aef",
+          "provider_capacity_kW": 90196.07843137255,
+          "provider_capacity_electric_kW": 100000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 2.7398371761282853e-11,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 90196.07843137255,
+          "new_amount": 2.913271171761387e-11,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 169284.16979628996,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "JPN",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, conventional power plant, 100MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "LAM",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.02180845765936835,
+      "new_gwp100": 0.021816494444511052,
+      "absolute_change": 8.036785142700315e-06,
+      "percent_change": 0.03685168968952102,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 1.8533333333333335e-11
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 1.9782913889037744e-11
+        }
+      ],
+      "calculated_load_factor": 0.5500011921459776,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.0180911,
+      "iam_thermal_capacity_kw": 1043025.0442170408,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, 100MW electrical gas power plant, 100MW electrical",
+          "provider_activity": "9596573018faa02c898e4f49fa5e8aef",
+          "provider_capacity_kW": 89999.65176381626,
+          "provider_capacity_electric_kW": 100000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 1.5166896016996826e-11,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 89999.65176381626,
+          "new_amount": 1.6189499884976856e-11,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168630.36551195674,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "LAM",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, conventional power plant, 100MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "MEA",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.035756236808166045,
+      "new_gwp100": 0.03576977711712711,
+      "absolute_change": 1.3540308961064451e-05,
+      "percent_change": 0.037868383727590604,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 3.122157120858609e-11
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 3.332682978561612e-11
+        }
+      ],
+      "calculated_load_factor": 0.5499979947943927,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.0009447,
+      "iam_thermal_capacity_kw": 54466.09036867676,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, 100MW electrical gas power plant, 100MW electrical",
+          "provider_activity": "9596573018faa02c898e4f49fa5e8aef",
+          "provider_capacity_kW": 89997.14204058303,
+          "provider_capacity_electric_kW": 100000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 3.122157120858609e-11,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 89997.14204058303,
+          "new_amount": 3.332682978561612e-11,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168629.38520396082,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "MEA",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, conventional power plant, 100MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "NEU",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.03435175632171563,
+      "new_gwp100": 0.03436554894078168,
+      "absolute_change": 1.3792619066047007e-05,
+      "percent_change": 0.040151132119348176,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "gas power plant construction, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "RoW",
+          "amount": 3.031986518090136e-11
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "gas power plant construction, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "RoW",
+          "amount": 3.236417484240613e-11
+        }
+      ],
+      "calculated_load_factor": 0.5500004967206312,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.0089393,
+      "iam_thermal_capacity_kw": 515387.43177617516,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "gas power plant construction, 100MW electrical gas power plant, 100MW electrical",
+          "provider_activity": "e9243c901eac31705326f44a69b9a0fc",
+          "provider_capacity_kW": 161984.9237125358,
+          "provider_capacity_electric_kW": 100000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 3.031986518090136e-11,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 161984.9237125358,
+          "new_amount": 3.236417484240613e-11,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168630.15229454555,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "NEU",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, conventional power plant, 100MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "OAS",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.03155994826280009,
+      "new_gwp100": 0.031570949434567314,
+      "absolute_change": 1.100117176722204e-05,
+      "percent_change": 0.03485801584848236,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 2.536918271622757e-11
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 2.7079725794466115e-11
+        }
+      ],
+      "calculated_load_factor": 0.5499998468198962,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.1589126,
+      "iam_thermal_capacity_kw": 9161976.16914845,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, 100MW electrical gas power plant, 100MW electrical",
+          "provider_activity": "9596573018faa02c898e4f49fa5e8aef",
+          "provider_capacity_kW": 109529.6319985884,
+          "provider_capacity_electric_kW": 100000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 2.536918271622757e-11,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 109529.6319985884,
+          "new_amount": 2.7079725794466115e-11,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168629.9530349802,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "OAS",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, conventional power plant, 100MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "REF",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.05303840316708831,
+      "new_gwp100": 0.053057894993328095,
+      "absolute_change": 1.9491826239781407e-05,
+      "percent_change": 0.0367504017388498,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "gas power plant construction, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "RoW",
+          "amount": 4.2850013546477854e-11
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "gas power plant construction, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "RoW",
+          "amount": 4.573919623499558e-11
+        }
+      ],
+      "calculated_load_factor": 0.550000126733075,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.1957388,
+      "iam_thermal_capacity_kw": 11285154.910816938,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "gas power plant construction, 100MW electrical gas power plant, 100MW electrical",
+          "provider_activity": "e9243c901eac31705326f44a69b9a0fc",
+          "provider_capacity_kW": 118925.0865787715,
+          "provider_capacity_electric_kW": 100000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 4.2850013546477854e-11,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 118925.0865787715,
+          "new_amount": 4.573919623499558e-11,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168630.03885636077,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "REF",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, conventional power plant, 100MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "SSA",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.032554035698178954,
+      "new_gwp100": 0.03256591745133028,
+      "absolute_change": 1.1881753151324337e-05,
+      "percent_change": 0.03649855661977952,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 2.7398371761282853e-11
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 2.924573019944919e-11
+        }
+      ],
+      "calculated_load_factor": 0.5499999368218386,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.0106261,
+      "iam_thermal_capacity_kw": 612639.0169165228,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, 100MW electrical gas power plant, 100MW electrical",
+          "provider_activity": "9596573018faa02c898e4f49fa5e8aef",
+          "provider_capacity_kW": 89999.8306060914,
+          "provider_capacity_electric_kW": 100000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 2.7398371761282853e-11,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 89999.8306060914,
+          "new_amount": 2.924573019944919e-11,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 168629.9806295757,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "SSA",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat and power co-generation, natural gas, conventional power plant, 100MW electrical",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "USA",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.029791539686969418,
+      "new_gwp100": 0.02980617736520707,
+      "absolute_change": 1.4637678237651441e-05,
+      "percent_change": 0.04913367483336817,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 2.5550693283088675e-11
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for gas power plant, 100MW electrical",
+          "provider_product": "gas power plant, 100MW electrical",
+          "provider_location": "GLO",
+          "amount": 2.7826637390657922e-11
+        }
+      ],
+      "calculated_load_factor": 0.5390664637239979,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 6e-07,
+      "iam_thermal_capacity_kw": 35.29411764705882,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for gas power plant, 100MW electrical gas power plant, 100MW electrical",
+          "provider_activity": "9596573018faa02c898e4f49fa5e8aef",
+          "provider_capacity_kW": 35294.11764705882,
+          "provider_capacity_electric_kW": 100000.0,
+          "capacity_basis": "capacity stated in infrastructure exchange name; converted from electric rating using REMIND heat/electricity output ratio",
+          "old_amount": 2.5550693283088675e-11,
+          "reference_lifetime_operation_hours": 180000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime operating hours",
+          "reference_capacity_kW": 35294.11764705882,
+          "new_amount": 2.7826637390657922e-11,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 165277.77777777775,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas CHP",
+      "iam_region": "USA",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at boiler condensing modulating >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "CA-QC",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.06518369479250614,
+      "new_gwp100": 0.0651836924921447,
+      "absolute_change": -2.3003614429972785e-09,
+      "percent_change": -3.5290442679247747e-06,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.74509803921569e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.74509803921569e-09
+        }
+      ],
+      "calculated_load_factor": null,
+      "lifetime_years": null,
+      "iam_heat_output_ej_per_year": null,
+      "iam_thermal_capacity_kw": null,
+      "infrastructure_formula_inputs": [],
+      "route": null,
+      "iam_region": null,
+      "infrastructure_audit": null
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at boiler condensing modulating >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "Europe without Switzerland",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.06924086149338148,
+      "new_gwp100": 0.06924085951053859,
+      "absolute_change": -1.9828428898804873e-09,
+      "percent_change": -2.863688941534548e-06,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "industrial furnace production, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "RER",
+          "amount": 2.74509803921569e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "industrial furnace production, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "RER",
+          "amount": 2.74509803921569e-09
+        }
+      ],
+      "calculated_load_factor": null,
+      "lifetime_years": null,
+      "iam_heat_output_ej_per_year": null,
+      "iam_thermal_capacity_kw": null,
+      "infrastructure_formula_inputs": [],
+      "route": null,
+      "iam_region": null,
+      "infrastructure_audit": null
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at boiler condensing modulating >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "RoW",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.06929889403324337,
+      "new_gwp100": 0.06929889244484176,
+      "absolute_change": -1.588401604690759e-09,
+      "percent_change": -2.292102385670347e-06,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.74509803921569e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.74509803921569e-09
+        }
+      ],
+      "calculated_load_factor": null,
+      "lifetime_years": null,
+      "iam_heat_output_ej_per_year": null,
+      "iam_thermal_capacity_kw": null,
+      "infrastructure_formula_inputs": [],
+      "route": null,
+      "iam_region": null,
+      "infrastructure_audit": null
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at boiler modulating >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "CA-QC",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.06925767444518936,
+      "new_gwp100": 0.06925767286908892,
+      "absolute_change": -1.5761004446002147e-09,
+      "percent_change": -2.2757051243438298e-06,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.91666666666667e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.91666666666667e-09
+        }
+      ],
+      "calculated_load_factor": null,
+      "lifetime_years": null,
+      "iam_heat_output_ej_per_year": null,
+      "iam_thermal_capacity_kw": null,
+      "infrastructure_formula_inputs": [],
+      "route": null,
+      "iam_region": null,
+      "infrastructure_audit": null
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at boiler modulating >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "Europe without Switzerland",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.07356841456848634,
+      "new_gwp100": 0.07356841298215928,
+      "absolute_change": -1.5863270558247322e-09,
+      "percent_change": -2.156261036390106e-06,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "industrial furnace production, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "RER",
+          "amount": 2.91666666666668e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "industrial furnace production, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "RER",
+          "amount": 2.91666666666668e-09
+        }
+      ],
+      "calculated_load_factor": null,
+      "lifetime_years": null,
+      "iam_heat_output_ej_per_year": null,
+      "iam_thermal_capacity_kw": null,
+      "infrastructure_formula_inputs": [],
+      "route": null,
+      "iam_region": null,
+      "infrastructure_audit": null
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at boiler modulating >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "RoW",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.07363007430394769,
+      "new_gwp100": 0.07363007409509789,
+      "absolute_change": -2.0884979856639063e-10,
+      "percent_change": -2.8364740556341417e-07,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.91666666666667e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.91666666666667e-09
+        }
+      ],
+      "calculated_load_factor": null,
+      "lifetime_years": null,
+      "iam_heat_output_ej_per_year": null,
+      "iam_thermal_capacity_kw": null,
+      "infrastructure_formula_inputs": [],
+      "route": null,
+      "iam_region": null,
+      "infrastructure_audit": null
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "CAZ",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.06949114445228663,
+      "new_gwp100": 0.06948259732893702,
+      "absolute_change": -8.547123349605945e-06,
+      "percent_change": -0.012299586396180562,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.94736842105263e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.3817896410342222e-09
+        }
+      ],
+      "calculated_load_factor": 0.40360717062179613,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 3.6999999999999997e-06,
+      "iam_thermal_capacity_kw": 290.6941176470589,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 2.94736842105263e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.3817896410342222e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 123745.95851264268,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "CAZ",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "CHA",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.07831645368413245,
+      "new_gwp100": 0.078308214937584,
+      "absolute_change": -8.238746548455689e-06,
+      "percent_change": -0.010519815646514719,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.94736842105263e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.4031931958809388e-09
+        }
+      ],
+      "calculated_load_factor": 0.4000125248697449,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.0019159999999999733,
+      "iam_thermal_capacity_kw": 151885.14774800092,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 2.94736842105263e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.4031931958809388e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 122643.8401250638,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "CHA",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "EUR",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.0742754429034727,
+      "new_gwp100": 0.07426838083423747,
+      "absolute_change": -7.0620692352307834e-06,
+      "percent_change": -0.009507946313302984,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "industrial furnace production, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "RER",
+          "amount": 2.94736842105264e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "industrial furnace production, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "RER",
+          "amount": 2.479833364329552e-09
+        }
+      ],
+      "calculated_load_factor": 0.3876499896572802,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 1.200000000000002e-06,
+      "iam_thermal_capacity_kw": 98.16007067137798,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "industrial furnace production, natural gas industrial furnace, natural gas",
+          "provider_activity": "06e456010172aea5aa795c45763bfafb",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "embedded infrastructure: capacity stated in infrastructure exchange name",
+          "old_amount": 2.94736842105264e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.479833364329552e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 118853.48682892212,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "EUR",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "IND",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.07881115005609213,
+      "new_gwp100": 0.07880184319625873,
+      "absolute_change": -9.306859833399517e-06,
+      "percent_change": -0.011809064868073538,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.94736842105263e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.331284210526188e-09
+        }
+      ],
+      "calculated_load_factor": 0.4123510010892888,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 1.3000000000000858e-06,
+      "iam_thermal_capacity_kw": 99.97000000000116,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 2.94736842105263e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.331284210526188e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 126426.81693397595,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "IND",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "JPN",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.0827907538742796,
+      "new_gwp100": 0.08278416888494969,
+      "absolute_change": -6.584989329913582e-06,
+      "percent_change": -0.007953773847635404,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.94736842105263e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.5115541795665603e-09
+        }
+      ],
+      "calculated_load_factor": 0.3827539878912852,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 1.2000000000000004e-06,
+      "iam_thermal_capacity_kw": 99.41568627450977,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 2.94736842105263e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.5115541795665603e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 117352.37268746803,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "JPN",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "LAM",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.07139325396137236,
+      "new_gwp100": 0.07138503625299625,
+      "absolute_change": -8.217708376112576e-06,
+      "percent_change": -0.011510483022048046,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.94736842105263e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.4032718926653555e-09
+        }
+      ],
+      "calculated_load_factor": 0.39999942618560114,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.015158600000000001,
+      "iam_thermal_capacity_kw": 1201691.8557829591,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 2.94736842105263e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.4032718926653555e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 122639.82406850532,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "LAM",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "MEA",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.06999534845975444,
+      "new_gwp100": 0.06998713089787999,
+      "absolute_change": -8.217561874454549e-06,
+      "percent_change": -0.011740154246364654,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.94736842105263e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.4032680574657706e-09
+        }
+      ],
+      "calculated_load_factor": 0.4000000645154073,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.14088610000000001,
+      "iam_thermal_capacity_kw": 11168670.509631323,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 2.94736842105263e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.4032680574657706e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 122640.01978042389,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "MEA",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "NEU",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.0692661354175165,
+      "new_gwp100": 0.06925704109056585,
+      "absolute_change": -9.094326950648268e-06,
+      "percent_change": -0.013129542879553036,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.94736842105263e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.3452346932433063e-09
+        }
+      ],
+      "calculated_load_factor": 0.40989815680438385,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 1.2999999999992184e-06,
+      "iam_thermal_capacity_kw": 100.56822382478276,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 2.94736842105263e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.3452346932433063e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 125674.7748762241,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "NEU",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "OAS",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.07577546442194152,
+      "new_gwp100": 0.07576614082862271,
+      "absolute_change": -9.32359331881627e-06,
+      "percent_change": -0.012304237776628035,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.94736842105263e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.330371274969472e-09
+        }
+      ],
+      "calculated_load_factor": 0.41251254182521585,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 1.3000000000096268e-06,
+      "iam_thermal_capacity_kw": 99.93085154891014,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 2.94736842105263e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.330371274969472e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 126476.34532361117,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "OAS",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "REF",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.07538847481491205,
+      "new_gwp100": 0.07538025640037624,
+      "absolute_change": -8.218414535812735e-06,
+      "percent_change": -0.01090142035103936,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.94736842105263e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.403269217304823e-09
+        }
+      ],
+      "calculated_load_factor": 0.39999987147182636,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.28771230000000003,
+      "iam_thermal_capacity_kw": 22808250.289183065,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 2.94736842105263e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.403269217304823e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 122639.96059326196,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "REF",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "SSA",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.0726703021170663,
+      "new_gwp100": 0.07266207500445311,
+      "absolute_change": -8.227112613182208e-06,
+      "percent_change": -0.01132114821805752,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.94736842105263e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.4032330523904406e-09
+        }
+      ],
+      "calculated_load_factor": 0.40000589084688876,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.001291500000000001,
+      "iam_thermal_capacity_kw": 102381.48308347724,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 2.94736842105263e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.4032330523904406e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 122641.8061336561,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "SSA",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "USA",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.07090856416493546,
+      "new_gwp100": 0.0709002771582022,
+      "absolute_change": -8.287006733262436e-06,
+      "percent_change": -0.011686891182827175,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.94736842105263e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.398803602017883e-09
+        }
+      ],
+      "calculated_load_factor": 0.40074451164966995,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 1.9699999999999998e-05,
+      "iam_thermal_capacity_kw": 1558.8058823529411,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 2.94736842105263e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.398803602017883e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 122868.26727178882,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "USA",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace low-NOx >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "CAZ",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.07450593815607161,
+      "new_gwp100": 0.07449692596306338,
+      "absolute_change": -9.012193008223202e-06,
+      "percent_change": -0.012095939238221387,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 3.11111111111111e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.5141112877583466e-09
+        }
+      ],
+      "calculated_load_factor": 0.40360717062179613,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 3.6999999999999997e-06,
+      "iam_thermal_capacity_kw": 290.6941176470589,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 3.11111111111111e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.5141112877583466e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 123745.95851264268,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "CAZ",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace low-NOx >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "CHA",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.08562799599450119,
+      "new_gwp100": 0.08561932001445993,
+      "absolute_change": -8.675980041256137e-06,
+      "percent_change": -0.010132176913046909,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 3.11111111111111e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.536703928985436e-09
+        }
+      ],
+      "calculated_load_factor": 0.4000125248697449,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.0019159999999999733,
+      "iam_thermal_capacity_kw": 151885.14774800092,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 3.11111111111111e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.536703928985436e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 122643.8401250638,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "CHA",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace low-NOx >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "EUR",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.07972907976036608,
+      "new_gwp100": 0.07972162525317034,
+      "absolute_change": -7.454507195747695e-06,
+      "percent_change": -0.009349797110602687,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "industrial furnace production, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "RER",
+          "amount": 3.1111111111111135e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "industrial furnace production, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "RER",
+          "amount": 2.6176018845700768e-09
+        }
+      ],
+      "calculated_load_factor": 0.3876499896572802,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 1.200000000000002e-06,
+      "iam_thermal_capacity_kw": 98.16007067137798,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "industrial furnace production, natural gas industrial furnace, natural gas",
+          "provider_activity": "06e456010172aea5aa795c45763bfafb",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "embedded infrastructure: capacity stated in infrastructure exchange name",
+          "old_amount": 3.1111111111111135e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.6176018845700768e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 118853.48682892212,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "EUR",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace low-NOx >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "IND",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.08808850422810222,
+      "new_gwp100": 0.08807867969198593,
+      "absolute_change": -9.824536116281868e-06,
+      "percent_change": -0.011153028652688413,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 3.11111111111111e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.4607999999998656e-09
+        }
+      ],
+      "calculated_load_factor": 0.4123510010892888,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 1.3000000000000858e-06,
+      "iam_thermal_capacity_kw": 99.97000000000116,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 3.11111111111111e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.4607999999998656e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 126426.81693397595,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "IND",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace low-NOx >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "JPN",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.08973121325637232,
+      "new_gwp100": 0.08972426283045808,
+      "absolute_change": -6.950425914239999e-06,
+      "percent_change": -0.007745828527228049,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 3.11111111111111e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.651084967320259e-09
+        }
+      ],
+      "calculated_load_factor": 0.3827539878912852,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 1.2000000000000004e-06,
+      "iam_thermal_capacity_kw": 99.41568627450977,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 3.11111111111111e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.651084967320259e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 117352.37268746803,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "JPN",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace low-NOx >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "LAM",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.07636012592329564,
+      "new_gwp100": 0.07635145157768725,
+      "absolute_change": -8.674345608389311e-06,
+      "percent_change": -0.01135978431610063,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 3.11111111111111e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.5367869978134313e-09
+        }
+      ],
+      "calculated_load_factor": 0.39999942618560114,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.015158600000000001,
+      "iam_thermal_capacity_kw": 1201691.8557829591,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 3.11111111111111e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.5367869978134313e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 122639.82406850532,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "LAM",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace low-NOx >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "MEA",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.07623726169327912,
+      "new_gwp100": 0.07622858744106044,
+      "absolute_change": -8.674252218676681e-06,
+      "percent_change": -0.01137796928433188,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 3.11111111111111e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.536782949547203e-09
+        }
+      ],
+      "calculated_load_factor": 0.4000000645154073,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.14088610000000001,
+      "iam_thermal_capacity_kw": 11168670.509631323,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 3.11111111111111e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.536782949547203e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 122640.01978042389,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "MEA",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace low-NOx >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "NEU",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.0754374928899529,
+      "new_gwp100": 0.07542789319152915,
+      "absolute_change": -9.599698423748415e-06,
+      "percent_change": -0.012725367792576492,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 3.11111111111111e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.475525509534602e-09
+        }
+      ],
+      "calculated_load_factor": 0.40989815680438385,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 1.2999999999992184e-06,
+      "iam_thermal_capacity_kw": 100.56822382478276,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 3.11111111111111e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.475525509534602e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 125674.7748762241,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "NEU",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace low-NOx >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "OAS",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.08233427955206318,
+      "new_gwp100": 0.08232444224450043,
+      "absolute_change": -9.837307562751696e-06,
+      "percent_change": -0.011948009524431757,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 3.11111111111111e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.45983634580111e-09
+        }
+      ],
+      "calculated_load_factor": 0.41251254182521585,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 1.3000000000096268e-06,
+      "iam_thermal_capacity_kw": 99.93085154891014,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 3.11111111111111e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.45983634580111e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 126476.34532361117,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "OAS",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace low-NOx >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "REF",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.0819254441090652,
+      "new_gwp100": 0.08191676903339225,
+      "absolute_change": -8.67507567295367e-06,
+      "percent_change": -0.01058898827744903,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 3.11111111111111e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.5367841738217582e-09
+        }
+      ],
+      "calculated_load_factor": 0.39999987147182636,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.28771230000000003,
+      "iam_thermal_capacity_kw": 22808250.289183065,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 3.11111111111111e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.5367841738217582e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 122639.96059326196,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "REF",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace low-NOx >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "SSA",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.07957509355266819,
+      "new_gwp100": 0.07956641915166102,
+      "absolute_change": -8.674401007172095e-06,
+      "percent_change": -0.010900899540167153,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 3.11111111111111e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.5367459997454657e-09
+        }
+      ],
+      "calculated_load_factor": 0.40000589084688876,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 0.001291500000000001,
+      "iam_thermal_capacity_kw": 102381.48308347724,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 3.11111111111111e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.5367459997454657e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 122641.8061336561,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "SSA",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    },
+    {
+      "activity": {
+        "name": "heat production, natural gas, at industrial furnace low-NOx >100kW",
+        "reference_product": "heat, district or industrial, natural gas",
+        "location": "USA",
+        "unit": "megajoule"
+      },
+      "old_gwp100": 0.0763100256386575,
+      "new_gwp100": 0.0763012787787507,
+      "absolute_change": -8.746859906802462e-06,
+      "percent_change": -0.011462268337081305,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 3.11111111111111e-09
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "market for industrial furnace, natural gas",
+          "provider_product": "industrial furnace, natural gas",
+          "provider_location": "GLO",
+          "amount": 2.532070468796655e-09
+        }
+      ],
+      "calculated_load_factor": 0.40074451164966995,
+      "lifetime_years": 35.0,
+      "iam_heat_output_ej_per_year": 1.9699999999999998e-05,
+      "iam_thermal_capacity_kw": 1558.8058823529411,
+      "infrastructure_formula_inputs": [
+        {
+          "provider": "market for industrial furnace, natural gas industrial furnace, natural gas",
+          "provider_activity": "652a3d6729091f608e77976437b97507",
+          "provider_capacity_kW": 1000.0,
+          "provider_capacity_electric_kW": null,
+          "capacity_basis": "ecoinvent natural-gas furnace adapter documents an identical 1 MW oil-furnace infrastructure inventory",
+          "old_amount": 3.11111111111111e-09,
+          "reference_lifetime_operation_hours": 100000.0,
+          "reference_operation_hours_basis": "ecoinvent provider comment states lifetime and annual operation hours",
+          "reference_capacity_kW": 1000.0,
+          "new_amount": 2.532070468796655e-09,
+          "infrastructure_output_amount": 1.0,
+          "iam_lifetime_operation_hours": 122868.26727178882,
+          "allocation_preserved": true
+        }
+      ],
+      "route": "heat, secondary, from natural gas residual",
+      "iam_region": "USA",
+      "infrastructure_audit": "updated using disaggregated REMIND gas heat capacity, output and lifetime"
+    }
+  ]
+}

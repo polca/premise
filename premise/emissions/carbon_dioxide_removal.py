@@ -16,6 +16,8 @@ from ..inventory.inventory_store import (
     get_scenario_inventory,
     replace_scenario_inventory,
 )
+from ..inventory.activity_maps import act_fltr
+from ..inventory.infrastructure import equipment_exchanges, utilization_config
 from ..core.transformation import (
     BaseTransformation,
     IAMDataCollection,
@@ -26,8 +28,8 @@ from ..core.transformation import (
     get_suppliers_of_a_region,
 )
 from ..electricity.electricity import filter_technology
-from ..core.utils import rescale_exchanges
-from ..iam.data_collection import cdr_alias_candidates
+from ..core.utils import rescale_exchange, rescale_exchanges
+from ..iam.data_collection import cdr_alias_candidates, select_iam_inputs
 
 logger = create_logger("cdr")
 
@@ -84,6 +86,7 @@ def _update_cdr(scenario, version, system_model):
         cdr.regionalize_cdr_activities()
         cdr.create_cdr_markets()
         cdr.relink_datasets()
+        cdr.update_dac_infrastructure()
         replace_scenario_inventory(scenario, cdr.database)
         scenario["cache"] = cdr.cache
         scenario["index"] = cdr.index
@@ -179,6 +182,106 @@ class CarbonDioxideRemoval(BaseTransformation):
     @staticmethod
     def _dataset_key(dataset):
         return dataset["name"], dataset["reference product"]
+
+    def update_dac_infrastructure(self):
+        """Allocate capture equipment and disposal over REMIND lifetime capture."""
+        settings = utilization_config(self.model, "dac")
+        if not settings:
+            return
+
+        activity_filter = fetch_mapping()[settings["inventory_group"]]
+        for dataset in act_fltr(self.database, **activity_filter):
+            if dataset["unit"] != "kilogram" or dataset["reference product"] != settings["reference_product"]:
+                continue
+
+            location = dataset["location"]
+            region = (
+                location
+                if location in self.iam_data.regions
+                else self.ecoinvent_to_iam_loc.get(location)
+            )
+            audit = {
+                "scenario": self.pathway,
+                "year": self.year,
+                "IAM region": region,
+                "variables and units": settings["inputs"],
+            }
+            dataset.setdefault("log parameters", {})["DAC infrastructure"] = audit
+
+            inputs, unavailable = select_iam_inputs(
+                self.iam_data.data, settings["inputs"], region, self.year
+            )
+            if unavailable:
+                audit["skipped"] = "missing IAM inputs or incompatible units"
+                audit["unavailable variables"] = unavailable
+                continue
+
+            gross_capture, capacity, lifetime = inputs.values()
+            if min(gross_capture, capacity, lifetime) <= 0:
+                audit["skipped"] = "nonpositive capture, capacity or lifetime"
+                continue
+            raw_load_factor = gross_capture / capacity
+            if not np.isfinite(raw_load_factor) or raw_load_factor <= 0:
+                audit["skipped"] = "nonpositive or nonfinite load factor"
+                continue
+            load_factor = min(raw_load_factor, 1.0)
+            if raw_load_factor > 1:
+                logger.warning(
+                    "Capping DAC load factor %.6g in %s at 100%%.",
+                    raw_load_factor,
+                    region,
+                )
+
+            plants = [
+                (exchange, equipment_type, reference)
+                for equipment_type, reference in settings["equipment"].items()
+                for exchange in equipment_exchanges(dataset, reference)
+            ]
+            product = dataset["reference product"]
+            output = sum(
+                exchange["amount"] for exchange in ws.production(dataset)
+                if exchange.get("product", product) == product
+                and exchange["unit"] == "kilogram"
+            )
+            if len(plants) != 1 or plants[0][0]["amount"] <= 0 or output <= 0:
+                audit["skipped"] = "no unique rated capture system or positive reference output"
+                continue
+
+            plant, equipment_type, reference = plants[0]
+            equipment = [plant, *equipment_exchanges(dataset, {"fltr": reference["disposal"]})]
+            reference_capacity = reference["reference_capacity_kg_per_year"]
+            plant_amount = output / (reference_capacity * load_factor * lifetime)
+            factor = plant_amount / plant["amount"]
+            exchanges = []
+            for exchange in equipment:
+                old_amount = exchange["amount"]
+                # Apply the same factor to end-of-life and construction to
+                # preserve the plant's original disposal-to-construction ratio.
+                rescale_exchange(exchange, factor, remove_uncertainty=False)
+                exchanges.append({
+                    "provider": exchange["name"],
+                    "role": "plant" if exchange is plant else "disposal",
+                    "old amount": old_amount,
+                    "new amount": exchange["amount"],
+                })
+
+            audit.update({
+                "IAM gross capture (Mt CO2/yr)": gross_capture,
+                "equipment type": equipment_type,
+                "IAM capacity (Mt CO2/yr)": capacity,
+                "reference capacity (kg CO2/yr)": reference_capacity,
+                "lifetime (years)": lifetime,
+                "raw load factor": raw_load_factor,
+                "load factor": load_factor,
+                "formula": "reference output / (reference capacity × load factor × lifetime)",
+                "exchanges": exchanges,
+            })
+            dataset["comment"] = (
+                f"{dataset.get('comment', '')}\n"
+                f"Premise uses REMIND {self.pathway}, {region}, {self.year}. "
+                f"Capture-system equipment and its disposal are allocated over "
+                f"{lifetime:g} years at a {load_factor:.2%} fleet load factor."
+            ).strip()
 
     @staticmethod
     def _as_list(value):

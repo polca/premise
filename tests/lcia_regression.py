@@ -185,6 +185,7 @@ def assert_lcia_regression_scores(case_key, database_names):
     tolerance = data.get("tolerance", {})
     rel = tolerance.get("relative", 1e-6)
     abs_ = tolerance.get("absolute", 1e-9)
+    score_tolerances = data.get("score_tolerances", {})
 
     try:
         expected_scores = data["cases"][case_key]["scores"]
@@ -224,10 +225,24 @@ def assert_lcia_regression_scores(case_key, database_names):
                 lca.redo_lcia({node.id: 1})
 
             expected = database_scores[activity_key]
-            if lca.score != pytest.approx(expected, rel=rel, abs=abs_):
+            specific_tolerance = (
+                score_tolerances.get(case_key, {})
+                .get(database_name, {})
+                .get(activity_key, {})
+            )
+            if lca.score != pytest.approx(
+                expected,
+                rel=specific_tolerance.get("relative", rel),
+                abs=specific_tolerance.get("absolute", abs_),
+            ):
+                relative_change = (
+                    (lca.score / expected - 1) * 100 if expected else float("inf")
+                )
                 divergences.append(
                     f"{case_key}/{database_name}/{activity_key}: "
-                    f"private reference differs, method={method!r}"
+                    f"private reference differs (expected={expected:.12g}, "
+                    f"actual={lca.score:.12g}, "
+                    f"change={relative_change:+.4f}%), method={method!r}"
                 )
 
     if divergences:

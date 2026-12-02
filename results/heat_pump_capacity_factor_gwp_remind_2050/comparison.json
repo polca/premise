@@ -1,0 +1,347 @@
+{
+  "created_utc": "2026-11-30T13:27:27.746929+00:00",
+  "project": "ecoinvent-3.12-cutoff",
+  "source_database": "ecoinvent-3.12-cutoff",
+  "scenario": {
+    "model": "remind",
+    "pathway": "SSP2-PkBudg1000",
+    "year": 2050
+  },
+  "premise_version": [
+    2,
+    7,
+    0
+  ],
+  "brightway_data_version": "4.7",
+  "brightway_calc_version": "2.5.0",
+  "umfpack_available": true,
+  "premise_commit": "311f32227337e856a869efc8741b84d06bdd7ba3",
+  "scenario_csv": "/private/tmp/heat-pump-gwp-scenario/remind_SSP2-PkBudg1000.csv",
+  "scenario_csv_sha256": "f029561fcc16c8da1675aa7138d2447b4f1400468e3309a89cb152f0d7850da1",
+  "method": [
+    "ecoinvent-3.12",
+    "EF v3.1",
+    "climate change",
+    "global warming potential (GWP100)"
+  ],
+  "old_database": "heatpump-lf-off-remind-2050",
+  "new_database": "heatpump-lf-on-remind-2050",
+  "functional_unit": "1 MJ industrial heat output",
+  "excluded_unscaled_activity_locations": [
+    "RER"
+  ],
+  "regional_results": [
+    {
+      "region": "CAZ",
+      "unit": "kg CO2-eq/MJ heat",
+      "old_gwp100": 0.0025070718237441498,
+      "new_gwp100": 0.0025594175842626192,
+      "absolute_change": 5.2345760518469463e-05,
+      "percent_change": 2.087924247830064,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 2.3148148148148148e-08
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 3.170979996837979e-08
+        }
+      ],
+      "calculated_heat_pump_load_factor": 0.39999989927889534,
+      "remind_heat_pump_lifetime_years": 25.0
+    },
+    {
+      "region": "CHA",
+      "unit": "kg CO2-eq/MJ heat",
+      "old_gwp100": 0.003014995226711525,
+      "new_gwp100": 0.0030673416414075515,
+      "absolute_change": 5.234641469602664e-05,
+      "percent_change": 1.7362022411266276,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 2.3148148148148148e-08
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 3.1709792045477666e-08
+        }
+      ],
+      "calculated_heat_pump_load_factor": 0.3999999992215265,
+      "remind_heat_pump_lifetime_years": 25.0
+    },
+    {
+      "region": "EUR",
+      "unit": "kg CO2-eq/MJ heat",
+      "old_gwp100": 0.002191394420207329,
+      "new_gwp100": 0.002243740278814814,
+      "absolute_change": 5.234585860748467e-05,
+      "percent_change": 2.388700916858788,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 2.3148148148148148e-08
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 3.170979446011536e-08
+        }
+      ],
+      "calculated_heat_pump_load_factor": 0.3999999687623232,
+      "remind_heat_pump_lifetime_years": 25.0
+    },
+    {
+      "region": "IND",
+      "unit": "kg CO2-eq/MJ heat",
+      "old_gwp100": 0.00419014575186927,
+      "new_gwp100": 0.00424249347775361,
+      "absolute_change": 5.2347725884339946e-05,
+      "percent_change": 1.2493056085456367,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 2.3148148148148148e-08
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 3.170979445399055e-08
+        }
+      ],
+      "calculated_heat_pump_load_factor": 0.399999968839584,
+      "remind_heat_pump_lifetime_years": 25.0
+    },
+    {
+      "region": "JPN",
+      "unit": "kg CO2-eq/MJ heat",
+      "old_gwp100": 0.003539716404625077,
+      "new_gwp100": 0.003592062591434131,
+      "absolute_change": 5.234618680905389e-05,
+      "percent_change": 1.4788243131754086,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 2.3148148148148148e-08
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 3.1709591647809093e-08
+        }
+      ],
+      "calculated_heat_pump_load_factor": 0.4000025271338429,
+      "remind_heat_pump_lifetime_years": 25.0
+    },
+    {
+      "region": "LAM",
+      "unit": "kg CO2-eq/MJ heat",
+      "old_gwp100": 0.0039293361182591805,
+      "new_gwp100": 0.003981682414771493,
+      "absolute_change": 5.234629651231209e-05,
+      "percent_change": 1.3321918750871076,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 2.3148148148148148e-08
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 3.1709788793972933e-08
+        }
+      ],
+      "calculated_heat_pump_load_factor": 0.40000004023731184,
+      "remind_heat_pump_lifetime_years": 25.0
+    },
+    {
+      "region": "MEA",
+      "unit": "kg CO2-eq/MJ heat",
+      "old_gwp100": 0.004137555753003922,
+      "new_gwp100": 0.004189903327829595,
+      "absolute_change": 5.23475748256735e-05,
+      "percent_change": 1.2651811347235142,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 2.3148148148148148e-08
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 3.170979181313096e-08
+        }
+      ],
+      "calculated_heat_pump_load_factor": 0.40000000215244086,
+      "remind_heat_pump_lifetime_years": 25.0
+    },
+    {
+      "region": "NEU",
+      "unit": "kg CO2-eq/MJ heat",
+      "old_gwp100": 0.0027136558356576916,
+      "new_gwp100": 0.0027660019010145717,
+      "absolute_change": 5.2346065356880054e-05,
+      "percent_change": 1.9289868917439001,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 2.3148148148148148e-08
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 3.1709782196706555e-08
+        }
+      ],
+      "calculated_heat_pump_load_factor": 0.400000123457903,
+      "remind_heat_pump_lifetime_years": 25.0
+    },
+    {
+      "region": "OAS",
+      "unit": "kg CO2-eq/MJ heat",
+      "old_gwp100": 0.004060608973490688,
+      "new_gwp100": 0.004112956092149737,
+      "absolute_change": 5.234711865904906e-05,
+      "percent_change": 1.2891445347432473,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 2.3148148148148148e-08
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 3.170979107200717e-08
+        }
+      ],
+      "calculated_heat_pump_load_factor": 0.40000001150127307,
+      "remind_heat_pump_lifetime_years": 25.0
+    },
+    {
+      "region": "REF",
+      "unit": "kg CO2-eq/MJ heat",
+      "old_gwp100": 0.004389285576949582,
+      "new_gwp100": 0.004441632448427784,
+      "absolute_change": 5.234687147820209e-05,
+      "percent_change": 1.192605734133645,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 2.3148148148148148e-08
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 3.1709791484059524e-08
+        }
+      ],
+      "calculated_heat_pump_load_factor": 0.4000000063034796,
+      "remind_heat_pump_lifetime_years": 25.0
+    },
+    {
+      "region": "SSA",
+      "unit": "kg CO2-eq/MJ heat",
+      "old_gwp100": 0.0036112092729554696,
+      "new_gwp100": 0.0036635558080413237,
+      "absolute_change": 5.234653508585409e-05,
+      "percent_change": 1.4495569525111662,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 2.3148148148148148e-08
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 3.170979245799863e-08
+        }
+      ],
+      "calculated_heat_pump_load_factor": 0.39999999401782216,
+      "remind_heat_pump_lifetime_years": 25.0
+    },
+    {
+      "region": "USA",
+      "unit": "kg CO2-eq/MJ heat",
+      "old_gwp100": 0.0028784261796221703,
+      "new_gwp100": 0.0029307727577207224,
+      "absolute_change": 5.234657809855209e-05,
+      "percent_change": 1.818583310183186,
+      "old_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 2.3148148148148148e-08
+        }
+      ],
+      "new_infrastructure_exchanges": [
+        {
+          "provider": "heat pump production, industrial, water-water, 100 kW",
+          "provider_product": "heat pump, water-water, 100kW",
+          "provider_location": "RER",
+          "amount": 3.170979479513058e-08
+        }
+      ],
+      "calculated_heat_pump_load_factor": 0.399999964536308,
+      "remind_heat_pump_lifetime_years": 25.0
+    }
+  ]
+}
