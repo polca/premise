@@ -2440,6 +2440,15 @@ ethyl tert-butyl ether:
     fltr:
     - ethyl tert-butyl ether
 methanol, from wood:
+  uvek_aliases:
+    exact: true
+    fltr:
+      name: Methanol, from synthetic gas, at plant
+      reference product: Methanol, from synthetic gas, at plant
+      unit: kilogram
+    native_reference_amount: 1
+    native_limitations:
+    - The Swiss plant produces methanol from fixed-bed and fluidized-bed wood gasification without carbon capture. Its pilot-scale inventory represents the IAM woody feedstock route on the same plant-gate kilogram basis. Feedstock, plant scale and geography may differ.
   lhv:
     unit: megajoule
     value: 19.9
