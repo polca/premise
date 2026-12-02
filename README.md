@@ -66,6 +66,18 @@ Changelog
 ---------
 Release notes are maintained in [`CHANGELOG.md`](CHANGELOG.md).
 
+What's new in 2.7.2
+------------------
+
+- Export openLCA JSON-LD using Brightpath's bundled method references,
+  including ecoinvent 3.11. Import the matching LCIA methods ZIP before the
+  scenario ZIP.
+- Preserve valid exchange formulas and their process parameters in openLCA.
+- Hold the last declared mining and refining market shares in later scenario
+  years.
+
+See the [2.7.2 changelog](CHANGELOG.md#272---2026-12-02) for details.
+
 What's new in 2.7.0
 -------------------
 
