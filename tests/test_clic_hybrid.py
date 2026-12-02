@@ -23,6 +23,30 @@ def activity(name, **kwargs):
     }
 
 
+def test_cofiring_registry_restores_only_the_two_declared_plant_products():
+    nodes = module.registry()["hybrid_sources"]["nodes"]
+    expected = {
+        (
+            "hard coal igcc power plant 450mw",
+            None,
+            "RER",
+            "unit",
+        ): "Hard coal IGCC power plant 450MW",
+        (
+            "wood combustion power plant 20 mw",
+            None,
+            "RER",
+            "unit",
+        ): "Wood combustion power plant 20 MW",
+    }
+    for owner in (2344, 2345):
+        assert (
+            module._declared_supplier_products(nodes[owner]["inputs"], nodes)
+            == expected
+        )
+    assert module._declared_supplier_products([{"nodes": [57]}], nodes) == {}
+
+
 def test_prepared_cache_restores_owned_hashable_brightway_references(
     monkeypatch, tmp_path
 ):

@@ -41,6 +41,21 @@ def _key(identity):
     )
 
 
+def _declared_supplier_products(dependencies, nodes):
+    """Index explicitly reviewed purchases whose workbook omits the product."""
+    products = {}
+    for dependency in dependencies:
+        if not dependency.get("restore_reference_product"):
+            continue
+        (supplier,) = dependency["nodes"]
+        name, product, location, unit = nodes[supplier]["identity"]
+        key = _key((name, None, location, unit))
+        if not product or key in products:
+            raise ClicInventoryError("Ambiguous registered supplier product repair.")
+        products[key] = product
+    return products
+
+
 def managed_inventory_key(activity):
     """Stable provider identity retained in source and scenario caches."""
     clic = activity.get("clic provenance", {})
@@ -575,6 +590,12 @@ def _import_retained_inventories(
 
         def rebind(records):
             for activity in records:
+                node_id = activity.get("_premise_hybrid_id")
+                products = (
+                    _declared_supplier_products(nodes[node_id].get("inputs", ()), nodes)
+                    if node_id is not None
+                    else {}
+                )
                 activity["inventory provenance"] = {
                     **provenance,
                     "provider": "retained workbook",
@@ -589,6 +610,9 @@ def _import_retained_inventories(
                 for edge in activity["exchanges"]:
                     if edge["type"] != "technosphere":
                         continue
+                    previous = activity_identity(edge)
+                    if product := products.get(_key(previous)):
+                        edge.update(product=product, **{"reference product": product})
                     candidates = aliases.get(_key(activity_identity(edge)), ())
                     same_file = [
                         a for filename, a in candidates if filename == path.name
@@ -616,7 +640,6 @@ def _import_retained_inventories(
                                 f"CLIC replacement changes a retained purchase unit in {path.name}: "
                                 f"{activity_identity(edge)!r} -> {activity_identity(target)!r}."
                             )
-                        previous = activity_identity(edge)
                         edge.update(
                             name=target["name"],
                             product=target["reference product"],
@@ -624,15 +647,15 @@ def _import_retained_inventories(
                             input=(target["database"], target["code"]),
                         )
                         edge["reference product"] = target["reference product"]
-                        if previous != activity_identity(edge):
-                            diagnostics.append(
-                                {
-                                    "code": "clic.retained_supplier_rebound",
-                                    "file": path.name,
-                                    "from": list(previous),
-                                    "to": list(activity_identity(edge)),
-                                }
-                            )
+                    if previous != activity_identity(edge):
+                        diagnostics.append(
+                            {
+                                "code": "clic.retained_supplier_rebound",
+                                "file": path.name,
+                                "from": list(previous),
+                                "to": list(activity_identity(edge)),
+                            }
+                        )
 
         if family != "ecoinvent":
             from .profiles import apply_inventory_profiles, profiles
