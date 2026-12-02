@@ -497,6 +497,36 @@ def test_provider_groups_preserve_order_and_invalidate_after_index_mutation():
     assert not transformation.is_in_index({**exchange, "location": "CH"})
 
 
+def test_provider_groups_select_matching_units_before_geography():
+    transformation = object.__new__(BaseTransformation)
+    name = "gas supply"
+    providers = [
+        {
+            "name": name,
+            "reference product": name,
+            "location": "DE",
+            "unit": "normal cubic meter",
+        },
+        {
+            "name": name,
+            "reference product": name,
+            "location": "FR",
+            "unit": "megajoule",
+        },
+    ]
+    transformation.index = defaultdict(list, {(name, name): providers})
+    exchange = {"name": name, "product": name}
+    energy = transformation._get_provider_groups({**exchange, "unit": "megajoule"})
+    volume = transformation._get_provider_groups(
+        {**exchange, "unit": "normal cubic meter"}
+    )
+    assert energy[2] == ["FR"]
+    assert volume[2] == ["DE"]
+    assert (
+        transformation._get_provider_groups({**exchange, "unit": "megajoule"}) is energy
+    )
+
+
 def test_provider_index_records_are_compact_immutable_mappings():
     production_volume = np.float64(2.5)
     dataset = {

@@ -756,8 +756,10 @@ class BaseTransformation:
         else:
             self.index = defaultdict(list, index)
         self._provider_index_generation = 0
-        self._provider_group_cache: dict[tuple[int, tuple[str, str]], tuple] = {}
-        self._provider_location_cache: dict[tuple[int, tuple[str, str]], set[str]] = {}
+        self._provider_group_cache: dict[
+            tuple[int, tuple[str, str], str | None], tuple
+        ] = {}
+        self._provider_location_cache: dict[tuple[int, tuple], set[str]] = {}
         self._provider_semantic_index: dict[tuple[str, str, str], int] | None = None
 
     def create_index(self):
@@ -866,7 +868,7 @@ class BaseTransformation:
 
     def _get_provider_locations(
         self,
-        key: tuple[str, str],
+        key: tuple[str, str] | tuple[str, str, str | None],
         possible_datasets: list[dict] | None = None,
     ) -> set[str]:
         """Return provider locations for an exact index key and generation."""
@@ -896,26 +898,32 @@ class BaseTransformation:
         legacy index.
         """
 
-        key = (exchange["name"], exchange["product"])
-        possible_datasets = self.index[key]
-        if len(possible_datasets) == 0 and "market for" in exchange["name"]:
-            key = (
-                exchange["name"].replace("market for", "market group for"),
-                exchange["product"],
-            )
-            possible_datasets = self.index[key]
-
+        name, product = exchange["name"], exchange["product"]
+        unit = exchange.get("unit")
         generation = getattr(self, "_provider_index_generation", 0)
         cache = getattr(self, "_provider_group_cache", None)
         if cache is None:
             cache = self._provider_group_cache = {}
-        cache_key = (generation, key)
-        cached = cache.get(cache_key)
-        if cached is not None:
-            return cached
+        cache_key = (generation, (name, product), unit)
+        if cache_key in cache:
+            return cache[cache_key]
+
+        key = (name, product)
+        possible_datasets = [
+            provider
+            for provider in self.index[key]
+            if unit is None or provider["unit"] == unit
+        ]
+        if not possible_datasets and "market for" in name:
+            key = (name.replace("market for", "market group for"), product)
+            possible_datasets = [
+                provider
+                for provider in self.index[key]
+                if unit is None or provider["unit"] == unit
+            ]
 
         possible_locations = [dataset["location"] for dataset in possible_datasets]
-        locations_set = self._get_provider_locations(key, possible_datasets)
+        locations_set = self._get_provider_locations((*key, unit), possible_datasets)
         by_location = defaultdict(list)
         for dataset in possible_datasets:
             by_location[dataset["location"]].append(dataset)
@@ -2271,6 +2279,7 @@ class BaseTransformation:
                         ws.equals("name", o[0]),
                         ws.equals("reference product", o[1]),
                         ws.equals("location", o[2]),
+                        ws.equals("unit", o[3]),
                     )
 
                 except ws.NoResults:
@@ -2299,13 +2308,12 @@ class BaseTransformation:
                 set(names), set(alternative_locations)
             ):
                 if (name_to_look_for, alt_loc) != (act["name"], act["location"]):
-                    if self.is_in_index(
-                        {
-                            "name": name_to_look_for,
-                            "product": exc["product"],
-                            "location": alt_loc,
-                            "unit": exc["unit"],
-                        }
+                    if any(
+                        provider["location"] == alt_loc
+                        and provider["unit"] == exc["unit"]
+                        for provider in self.index.get(
+                            (name_to_look_for, exc["product"]), ()
+                        )
                     ):
                         entries.append(
                             (
@@ -2639,6 +2647,7 @@ class BaseTransformation:
                 for ds in self.database
                 if ds["name"] == exchange["name"]
                 and ds["reference product"] == exchange["product"]
+                and ds["unit"] == exchange["unit"]
             ]
 
             if len(possible_datasets) > 0:
