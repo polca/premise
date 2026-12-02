@@ -1,5 +1,7 @@
 # REMIND 2050 electricity capacity-factor adjustment comparison
 
+> Historical comparison: this run predates the aggregate hydro infrastructure capacity fix. Its reported alpine reservoir hydro outlier is superseded by the follow-up run in [the 2 December comparison](../capacity_factor_2026-12-02/COMPARISON.md).
+
 ## Setup
 
 - Scenario: REMIND `SSP2-PkBudg1000`, 2050; full REMIND 3.5.2 input.

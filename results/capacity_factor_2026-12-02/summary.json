@@ -1,0 +1,56 @@
+{
+  "created_utc": "2026-12-02T16:29:33.167089+00:00",
+  "premise_version": [
+    2,
+    7,
+    0
+  ],
+  "premise_source_file": "/Users/tagger/github/premise/premise/__init__.py",
+  "premise_git_commit": "34632fbef267e1fae1524cfa7adb74aa19f45376",
+  "brightway_project": "ecoinvent-3.12-cutoff",
+  "source_database": "ecoinvent-3.12-cutoff",
+  "source_version": "3.12",
+  "scenario": {
+    "model": "REMIND",
+    "pathway": "SSP2-PkBudg1000",
+    "year": 2050
+  },
+  "input_csv": "/private/tmp/premise-capacity-comparison/input/remind_SSP2-PkBudg1000.csv",
+  "input_csv_sha256": "fc551c73a874198cb16db6ddb204374e4ffd2606c5b32e49e71684abdbab7300",
+  "functional_unit": "1 kilowatt hour electricity production activity",
+  "method": [
+    "ecoinvent-3.12",
+    "EF v3.1",
+    "climate change",
+    "global warming potential (GWP100)"
+  ],
+  "method_unit": "kg CO2-Eq",
+  "comparison": "Same Premise update with only update_power_plant_infrastructure disabled in baseline.",
+  "activity_counts": {
+    "without_adjustment": 5309,
+    "with_adjustment": 5309,
+    "union": 5309,
+    "matched": 5309,
+    "unmatched": 0
+  },
+  "changed_infrastructure_inputs": {
+    "activities": 2269,
+    "exchange_provider_edges": 33390
+  },
+  "score_change_counts": {
+    "decreased": 3862,
+    "increased": 1034,
+    "unchanged": 413
+  },
+  "delta_percent_summary": {
+    "mean": -8.652091134583895,
+    "median": -3.719665165747002,
+    "minimum": -90.20426897720296,
+    "maximum": 39.98755075643424
+  },
+  "delta_absolute_summary": {
+    "sum": -8.561564603119367,
+    "mean": -0.0016126510836540528
+  },
+  "csv": "electricity_production_scores.csv"
+}

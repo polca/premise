@@ -114,6 +114,8 @@ remind:
       - methane, synthetic
     missing_capacity_prefixes: [biodiesel, bioethanol, biogas]
   solid_heat:
+    # The paired CHP co-product reference hours are specific to ecoinvent 3.12.
+    version: "3.12"
     reference_product_prefix: heat,
     electricity_coproduct_reference: biomass_chp
     routes:
