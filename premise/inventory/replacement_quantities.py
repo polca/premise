@@ -3,12 +3,13 @@
 import copy
 import math
 import warnings
+from collections import defaultdict
+from functools import cache
 from pathlib import Path
-
-import yaml
 
 from .clic_archive import ClicInventoryError, activity_identity, content_hash
 from .inventory_imports import BaseInventoryImport
+from ..core.runtime_cache import load_yaml_cached
 from ..core.utils import rescale_exchange
 
 REVIEW_PATH = (
@@ -91,14 +92,14 @@ def _reference_supply(record, edge, slot, slots, donor):
     return result
 
 
-def _prepare_process_templates(records, database, background, target):
+def _prepare_process_templates(records, suppliers, background, target):
     """Apply explicit whole-process proxy decisions before background migration.
 
     These are known, allocated foreground inventories, not missing-quantity
     placeholders. Keep their reviews separate from the placeholder filler and
     retain the replaced source exchanges in the owned provenance.
     """
-    review = yaml.safe_load(TEMPLATE_PATH.read_text())
+    review = load_yaml_cached(TEMPLATE_PATH)
     if review.get("schema_version") != 1:
         raise ClicInventoryError("Unsupported native process-template review schema.")
     notes = []
@@ -127,7 +128,7 @@ def _prepare_process_templates(records, database, background, target):
             if applied["review_digest"] != digest:
                 raise ClicInventoryError("Native process-template review changed.")
             continue
-        donors = [a for a in database if list(activity_identity(a)) == recipe["donor"]]
+        donors = suppliers().get(tuple(recipe["donor"]), ())
         if len(donors) != 1:
             raise ClicInventoryError(
                 "Missing or ambiguous native process-template donor."
@@ -234,11 +235,19 @@ def prepare_replacement_quantities(records, database, background, target):
     Separately reviewed whole-process proxies replace known allocated records;
     they do not relax the unknown-quantity placeholder guards.
     """
-    review = yaml.safe_load(REVIEW_PATH.read_text())
+    review = load_yaml_cached(REVIEW_PATH)
     if review.get("schema_version") != 1:
         raise ClicInventoryError("Unsupported native replacement review schema.")
+
+    @cache
+    def suppliers():
+        index = defaultdict(list)
+        for activity in database:
+            index[activity_identity(activity)].append(activity)
+        return index
+
     pending = []
-    diagnostics = _prepare_process_templates(records, database, background, target)
+    diagnostics = _prepare_process_templates(records, suppliers, background, target)
     for record in records:
         placeholders = [
             edge
@@ -269,11 +278,7 @@ def prepare_replacement_quantities(records, database, background, target):
                 f"Review file: {REVIEW_PATH}"
             )
         recipe = recipes[0]
-        donors = [
-            activity
-            for activity in database
-            if list(activity_identity(activity)) == recipe["donor"]
-        ]
+        donors = suppliers().get(tuple(recipe["donor"]), ())
         if len(donors) != 1:
             raise ClicInventoryError(
                 f"Missing or ambiguous native donor: {recipe['donor']!r}."
@@ -380,18 +385,16 @@ def prepare_replacement_quantities(records, database, background, target):
         for edge in filled["exchanges"]:
             if edge["type"] != "technosphere":
                 continue
-            suppliers = [
-                a for a in database if activity_identity(a) == activity_identity(edge)
-            ]
+            matches = suppliers().get(activity_identity(edge), ())
             if (
-                len(suppliers) != 1
-                or not suppliers[0].get("code")
-                or not suppliers[0].get("database")
+                len(matches) != 1
+                or not matches[0].get("code")
+                or not matches[0].get("database")
             ):
                 raise ClicInventoryError(
                     f"Native replacement supplier is not uniquely linked: {_selector(edge)!r}."
                 )
-            edge["input"] = (suppliers[0]["database"], suppliers[0]["code"])
+            edge["input"] = (matches[0]["database"], matches[0]["code"])
             edge[NATIVE_INPUT] = True
         pending.append(
             (

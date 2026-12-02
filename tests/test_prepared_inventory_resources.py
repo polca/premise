@@ -5,7 +5,8 @@ import json
 
 import pytest
 
-from premise.inventory.prepared_resources import _identity, prepare_inventory_resource
+from premise.inventory.clic_archive import activity_identity
+from premise.inventory.prepared_resources import prepare_inventory_resource
 from premise.core.filesystem_constants import DATA_DIR
 
 GEOTHERMAL_PATH = DATA_DIR / "clic/uvek_2026_geothermal_screening.json"
@@ -18,7 +19,7 @@ def background():
     for a in records:
         for exchange in a["exchanges"]:
             if exchange["type"] == "technosphere" and exchange["input"][1] not in codes:
-                providers[_identity(exchange)] = {
+                providers[activity_identity(exchange)] = {
                     **{
                         k: exchange[k]
                         for k in ("name", "reference product", "location", "unit")

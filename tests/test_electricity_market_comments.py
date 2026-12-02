@@ -91,3 +91,24 @@ def test_market_comments_include_coverage_and_preserve_provenance(
                     f"Average electricity mix over a {period}-year period 2050-{2050 + period}."
                     in comment
                 )
+
+
+def test_inactive_residential_solar_does_not_require_a_supplier(electricity):
+    electricity.system_model = "cutoff"
+    mix = electricity.iam_data.electricity_mix
+    residential_solar = xr.zeros_like(mix).assign_coords(
+        variables=["Solar PV Residential"]
+    )
+    electricity.iam_data.electricity_mix = xr.concat(
+        [mix, residential_solar], dim="variables"
+    )
+    electricity.iam_data.production_volumes = electricity.iam_data.electricity_mix * 100
+    electricity.powerplant_map["Solar PV Residential"] = []
+
+    electricity.create_new_markets_low_voltage()
+
+    assert not any(
+        exchange.get("premise electricity technology") == "Solar PV Residential"
+        for dataset in electricity.database
+        for exchange in dataset["exchanges"]
+    )

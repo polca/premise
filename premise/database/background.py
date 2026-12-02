@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
 from dataclasses import asdict, dataclass
 import math
 import re
@@ -75,11 +74,13 @@ def extract_uvek_source(source, biosphere_name, *, keep_uncertainty=True):
     """
     import bw2data as bd
 
+    from ..inventory.inventory_copy import clone_inventory_dataset
+
     if biosphere_name not in bd.databases:
         raise ValueError(
             f"The selected UVEK biosphere {biosphere_name!r} is not installed."
         )
-    native = deepcopy(bd.Database(source).load())
+    native = clone_inventory_dataset(bd.Database(source).load())
     biosphere = bd.Database(biosphere_name).load()
     if not native:
         raise ValueError(f"The UVEK source {source!r} is empty.")

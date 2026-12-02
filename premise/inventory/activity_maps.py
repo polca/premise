@@ -793,23 +793,6 @@ class InventorySet:
                     )
                 ]
 
-        if self.family == "uvek":
-            # Native UVEK identities cannot establish a CLIC scientific role.
-            # Published records enter only through the reviewed bindings below.
-            techs = {
-                technology: [
-                    activity
-                    for activity in activities
-                    if not activity.get("clic provenance")
-                    or (
-                        filtr[technology].get("allow_generated_helpers", False)
-                        and activity.get("clic provenance", {}).get("role")
-                        == "generated helper"
-                    )
-                ]
-                for technology, activities in techs.items()
-            }
-
         # Published slugs provide stable role identity when CLIC revises a
         # dataset's name/product or when colliding source identities need a
         # namespace. Native providers retain the existing filter semantics.
@@ -817,19 +800,26 @@ class InventorySet:
         for technology, definition in filtr.items():
             for slug in definition.get("clic_slugs", ()):
                 clic_roles[slug].append(technology)
-        if clic_roles or any("clic_role_key" in entry for entry in filtr.values()):
+        uvek = self.family == "uvek"
+        if (
+            uvek
+            or clic_roles
+            or any("clic_role_key" in entry for entry in filtr.values())
+        ):
 
             def eligible(activity, technology):
                 provenance = activity.get("clic provenance", {})
                 bindings = provenance.get("role_bindings")
                 key = filtr[technology].get("clic_role_key")
-                if self.family == "uvek":
+                if uvek:
                     return key is not None and bindings is not None and key in bindings
                 return bindings is None or key is None or key in bindings
 
             for technology, definition in filtr.items():
-                if "clic_slugs" in definition:
-                    allowed = set(definition["clic_slugs"])
+                if uvek or "clic_slugs" in definition:
+                    allowed = set(definition.get("clic_slugs", ()))
+                    # UVEK name filters match native records. Published CLIC
+                    # records are added below using their reviewed role bindings.
                     techs[technology] = [
                         activity
                         for activity in techs[technology]
@@ -840,22 +830,24 @@ class InventorySet:
                             == "generated helper"
                         )
                         or (
-                            activity["clic provenance"].get("slug") in allowed
+                            not uvek
+                            and activity["clic provenance"].get("slug") in allowed
                             and eligible(activity, technology)
                         )
                     ]
-            present = {
-                technology: {id(item) for item in values}
-                for technology, values in techs.items()
-            }
-            for activity in database:
-                slug = activity.get("clic provenance", {}).get("slug")
-                for technology in clic_roles.get(slug, ()):
-                    if id(activity) not in present[technology] and eligible(
-                        activity, technology
-                    ):
-                        techs[technology].append(activity)
-                        present[technology].add(id(activity))
+            if clic_roles:
+                present = {
+                    technology: {id(item) for item in values}
+                    for technology, values in techs.items()
+                }
+                for activity in database:
+                    slug = activity.get("clic provenance", {}).get("slug")
+                    for technology in clic_roles.get(slug, ()):
+                        if id(activity) not in present[technology] and eligible(
+                            activity, technology
+                        ):
+                            techs[technology].append(activity)
+                            present[technology].add(id(activity))
 
         mapping = techs
 

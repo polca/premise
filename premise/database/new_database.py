@@ -2856,23 +2856,9 @@ class NewDatabase:
 
         return data
 
-    def update(
-        self,
-        sectors: [str, list, None] = None,
-        *,
-        persist: bool = True,
-    ) -> None:
-        """
-        Update a specific sector by name.
-
-        :param persist: checkpoint the scenario store after the update. Set to
-            ``False`` to retain it in memory for immediate inspection or export.
-        """
-        if getattr(self, "source_family", "ecoinvent") == "uvek":
-            from .background import validate_uvek_scope
-
-            sectors = validate_uvek_scope(sectors)
-        self.sector_update_methods = {
+    def _sector_update_methods(self) -> dict:
+        """Build the shared sector dispatch with the selected background axes."""
+        methods = {
             "biomass": {
                 "func": _update_biomass,
                 "args": (self.version, self.system_model),
@@ -2945,6 +2931,30 @@ class NewDatabase:
                 "args": (self.version, self.system_model, self.gains_scenario),
             },
         }
+        if getattr(self, "source_family", "ecoinvent") == "uvek":
+            background_args = (self.source_family, self.biosphere_version)
+            for sector, method in methods.items():
+                if sector != "external":
+                    method["args"] += background_args
+        return methods
+
+    def update(
+        self,
+        sectors: [str, list, None] = None,
+        *,
+        persist: bool = True,
+    ) -> None:
+        """
+        Update a specific sector by name.
+
+        :param persist: checkpoint the scenario store after the update. Set to
+            ``False`` to retain it in memory for immediate inspection or export.
+        """
+        if getattr(self, "source_family", "ecoinvent") == "uvek":
+            from .background import validate_uvek_scope
+
+            sectors = validate_uvek_scope(sectors)
+        self.sector_update_methods = self._sector_update_methods()
         if isinstance(sectors, str):
             description = f"Processing scenarios for sector '{sectors}'"
             sectors = [
@@ -3005,8 +3015,6 @@ class NewDatabase:
                     # Prepare the function and arguments
                     update_func = self.sector_update_methods[sector]["func"]
                     fixed_args = self.sector_update_methods[sector]["args"]
-                    if getattr(self, "source_family", "ecoinvent") == "uvek":
-                        fixed_args += (self.source_family, self.biosphere_version)
                     if sector == "emissions" and "_inventory_store" not in scenario:
                         database = scenario.pop("_inventory_working_copy")
                         # These indexes are neither serialized nor used by

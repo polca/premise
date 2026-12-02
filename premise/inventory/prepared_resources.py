@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import copy
 import json
 import math
+from collections import defaultdict
 from pathlib import Path
 
-FIELDS = ("name", "reference product", "location", "unit")
+from .clic_archive import activity_identity
 
 
 def inventory_resource_paths(sectors, scenarios, family):
@@ -17,10 +17,16 @@ def inventory_resource_paths(sectors, scenarios, family):
     from .clic_requirements import applicable_roles, registry
 
     selected = set()
-    scenarios = list(scenarios) or [{}]
+    scenarios = [
+        scenario for scenario in scenarios if scenario.get("iam data") is not None
+    ]
+    sector_mappings = registry()["sector_mappings"]
+    aliases = f"{family}_aliases"
     for sector in sectors:
-        for filename in registry()["sector_mappings"].get(sector, ()):
-            definitions = get_mapping(VARIABLES_DIR / filename, f"{family}_aliases")
+        for filename in sector_mappings.get(sector, ()):
+            path = VARIABLES_DIR / filename
+            definitions = get_mapping(path, aliases)
+            active_resources = {}
             for role, entry in definitions.items():
                 resource = entry.get("inventory_resource")
                 if not resource:
@@ -28,21 +34,22 @@ def inventory_resource_paths(sectors, scenarios, family):
                 active_only = entry.get("inventory_requires_active_role", False)
                 if not isinstance(active_only, bool):
                     raise ValueError("inventory_requires_active_role must be boolean.")
-                if not active_only or any(
-                    scenario.get("iam data") is not None
-                    and role
-                    in applicable_roles(
+                if active_only:
+                    active_resources[role] = resource
+                else:
+                    selected.add(resource)
+            if active_resources:
+                for scenario in scenarios:
+                    roles = applicable_roles(
                         sector,
-                        get_mapping(
-                            VARIABLES_DIR / filename,
-                            f"{family}_aliases",
-                            model=scenario.get("model"),
-                        ),
+                        get_mapping(path, aliases, model=scenario.get("model")),
                         scenario,
                     )
-                    for scenario in scenarios
-                ):
-                    selected.add(resource)
+                    selected.update(
+                        active_resources[role]
+                        for role in roles
+                        if role in active_resources
+                    )
     return selected
 
 
@@ -62,17 +69,10 @@ def inventory_resource_roots(resources):
     return roots
 
 
-def _identity(record):
-    return tuple(
-        record.get(k, record.get("product") if k == "reference product" else None)
-        for k in FIELDS
-    )
-
-
-def _check_supplier_quantities(database, checks):
+def _check_supplier_quantities(providers, checks):
     """Refuse a derived inventory when its declared supplier basis changed."""
     for check in checks:
-        matches = [r for r in database if _identity(r) == _identity(check["identity"])]
+        matches = providers.get(activity_identity(check["identity"]), ())
         if len(matches) != 1:
             raise ValueError(
                 "Prepared inventory supplier check is absent or ambiguous."
@@ -121,19 +121,21 @@ def prepare_inventory_resource(database, path, *, target=None, biosphere_name=No
         raise ValueError(
             "Prepared inventory resource has a different background context."
         )
-    _check_supplier_quantities(database, definition.get("supplier_checks", ()))
-    records = copy.deepcopy(definition["activities"])
-    existing = {record["code"]: record for record in database}
+    records = definition["activities"]
+    existing = {}
+    providers = defaultdict(list)
+    for record in database:
+        existing[record["code"]] = record
+        providers[activity_identity(record)].append(record)
+    _check_supplier_quantities(providers, definition.get("supplier_checks", ()))
     present = [record["code"] in existing for record in records]
     if any(present):
         if not all(present) or any(
-            _identity(existing[r["code"]]) != _identity(r) for r in records
+            activity_identity(existing[r["code"]]) != activity_identity(r)
+            for r in records
         ):
             raise ValueError("Incomplete or conflicting prepared inventory resource.")
         return []
-    providers = {}
-    for record in database:
-        providers.setdefault(_identity(record), []).append(record)
     internal = {r["code"]: r for r in records}
     for record in records:
         for exchange in record["exchanges"]:
@@ -158,10 +160,11 @@ def prepare_inventory_resource(database, path, *, target=None, biosphere_name=No
             if reference and reference[1] in internal:
                 supplier = internal[reference[1]]
             else:
-                matches = providers.get(_identity(exchange), [])
+                key = activity_identity(exchange)
+                matches = providers.get(key, ())
                 if len(matches) != 1:
                     raise ValueError(
-                        f"Prepared inventory supplier is absent or ambiguous: {_identity(exchange)!r}."
+                        f"Prepared inventory supplier is absent or ambiguous: {key!r}."
                     )
                 supplier = matches[0]
             exchange["input"] = (supplier["database"], supplier["code"])

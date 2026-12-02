@@ -144,7 +144,7 @@ def test_fuel_dispatch_forwards_axes_before_preparation(monkeypatch, family):
     owner.prepare_inventories.assert_called_once_with(["fuels"])
 
 
-def test_public_gate_still_refuses_unverified_battery_before_preparation():
+def test_public_gate_still_refuses_unverified_metals_before_preparation():
     from unittest.mock import Mock
 
     from premise import NewDatabase
@@ -152,6 +152,6 @@ def test_public_gate_still_refuses_unverified_battery_before_preparation():
     owner = object.__new__(NewDatabase)
     owner.source_family = "uvek"
     owner.prepare_inventories = Mock()
-    with pytest.raises(ValueError, match="unsupported sectors.*battery"):
-        owner.update("battery")
+    with pytest.raises(ValueError, match="unsupported sectors.*metals"):
+        owner.update("metals")
     owner.prepare_inventories.assert_not_called()

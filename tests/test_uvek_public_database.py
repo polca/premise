@@ -46,3 +46,28 @@ def test_uvek_cache_separates_biosphere_database_and_source_revision(monkeypatch
     owner.biosphere_name = "canonical-biosphere310"
     metadata["modified"] = "second"
     assert owner._database_cache_path(owner.source) != original
+
+
+def test_incremental_update_passes_uvek_axes_to_the_shared_sector(monkeypatch):
+    from premise import IncrementalDatabase
+    from premise.database import new_database
+
+    sector = Mock(side_effect=lambda scenario, *args: scenario)
+    monkeypatch.setattr(new_database, "_update_biomass", sector)
+    owner = object.__new__(IncrementalDatabase)
+    owner.source_family = "uvek"
+    owner.version = "2026"
+    owner.system_model = "cutoff"
+    owner.biosphere_version = "3.10"
+    owner.gains_scenario = "CLE"
+    owner.use_absolute_efficiency = False
+    owner.scenarios = [{"model": "remind", "pathway": "SSP2-NPi", "year": 2050}]
+    owner.prepare_inventories = Mock()
+    owner._load_original_database = Mock(return_value=[])
+    owner._store_updated_scenario = Mock()
+
+    owner.update({"biomass": "biomass"})
+
+    owner.prepare_inventories.assert_called_once_with(["biomass"])
+    assert sector.call_count == 1
+    assert sector.call_args.args[1:] == ("2026", "cutoff", "uvek", "3.10")
