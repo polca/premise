@@ -36,6 +36,10 @@ Hydrogen, gaseous, 700 bar, from SMR of NG, at fuelling station:
 Hydrogen production, steam methane reforming of natural gas, 25 bar:
   product: hydrogen
   unit: kilogram
+Hydrogen supply, distributed by pipeline, produced by Steam Methane Reforming using natural gas from Switzerland:
+  product: hydrogen
+  unit: kilogram
+  compression_feed: true
 Electricity, low voltage, at grid:
   product: electricity, low voltage
   unit: kilowatt hour

@@ -11,12 +11,17 @@ def _energy_aliases():
     definitions = load_yaml_cached(
         DATA_DIR / "transport" / "vehicle_energy_aliases.yaml"
     )
-    return {(name, row["unit"]): row["product"] for name, row in definitions.items()}
+    return {(name, row["unit"]): row for name, row in definitions.items()}
 
 
 def canonical_vehicle_energy_product(product, unit):
     """Interpret exact declared labels without changing the supplier or unit."""
-    return _energy_aliases().get((product, unit), product)
+    return _energy_aliases().get((product, unit), {}).get("product", product)
+
+
+def is_reviewed_compression_feed(product, unit):
+    """Check whether a native purchase can retain the published compression contract."""
+    return _energy_aliases().get((product, unit), {}).get("compression_feed", False)
 
 
 def vehicle_energy_exchange(exchange):

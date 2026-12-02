@@ -300,23 +300,48 @@ def test_conditional_compression_contract_preserves_balance_and_pressure_caveats
         _normalize_compression_contract(activity, [])
 
 
-def test_migrated_hydrogen_product_preserves_compression_quantities():
+@pytest.mark.parametrize(
+    "product",
+    [
+        "hydrogen, gaseous",
+        "Hydrogen supply, distributed by pipeline, produced by Steam Methane Reforming using natural gas from Switzerland",
+    ],
+)
+def test_migrated_hydrogen_product_preserves_compression_quantities(product):
     from test_vehicle_hydrogen import vehicle
     from premise.inventory.clic_adapter import _normalize_compression_contract
     from premise.transport.vehicle_hydrogen import prepare_hydrogen_compression
 
     activity = vehicle(kind="car")
     activity["code"] = "migrated-car"
-    activity["exchanges"][1]["product"] = "hydrogen, gaseous"
+    activity["exchanges"][1]["product"] = product
     amounts = [e["amount"] for e in activity["exchanges"]]
     diagnostics = []
     _normalize_compression_contract(activity, diagnostics)
-    assert (
-        activity["hydrogen tank compression"]["hydrogen product"] == "hydrogen, gaseous"
-    )
+    assert activity["hydrogen tank compression"]["hydrogen product"] == product
     assert [e["amount"] for e in activity["exchanges"]] == amounts
     assert prepare_hydrogen_compression(activity) is not None
     assert diagnostics[0]["code"] == "clic.compression_product_migrated"
+    activity["exchanges"][1]["product"] = "hydrogen, gaseous, from electrolysis"
+    assert prepare_hydrogen_compression(activity) is not None
     activity["exchanges"][2]["amount"] *= 2
     with pytest.raises(ValueError, match="hydrogen use requires"):
         prepare_hydrogen_compression(activity)
+
+
+def test_already_dispensed_native_hydrogen_does_not_rebind_compression():
+    from test_vehicle_hydrogen import vehicle
+
+    from premise.inventory.clic_adapter import _normalize_compression_contract
+
+    activity = vehicle(kind="car")
+    activity["code"] = "already-dispensed"
+    activity["exchanges"][1][
+        "product"
+    ] = "Hydrogen, gaseous, 700 bar, from SMR of NG, at fuelling station"
+    diagnostics = []
+    original = activity["hydrogen tank compression"]
+    _normalize_compression_contract(activity, diagnostics)
+
+    assert activity["hydrogen tank compression"] == original
+    assert not diagnostics

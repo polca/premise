@@ -71,7 +71,13 @@ def _adapt_consequential(records, version, diagnostics):
 def _normalize_compression_contract(activity, diagnostics):
     """Adapt the published conditional-delivery metadata without changing its LCI."""
     from ..core.filesystem_constants import VARIABLES_DIR
-    from ..transport.vehicle_hydrogen import COMPRESSION_KEY, COMPRESSION_COMMENT
+    from ..transport.vehicle_energy import is_reviewed_compression_feed
+    from ..transport.vehicle_hydrogen import (
+        COMPRESSION_KEY,
+        COMPRESSION_COMMENT,
+        COMPRESSION_FEED_COMMENT,
+        prepare_hydrogen_compression,
+    )
     from .activity_maps import get_mapping
 
     value = activity.get(COMPRESSION_KEY)
@@ -80,30 +86,46 @@ def _normalize_compression_contract(activity, diagnostics):
     specification = (
         json.loads(value) if isinstance(value, str) else copy.deepcopy(value)
     )
-    if "electricity product" in specification and "hydrogen product" in specification:
-        products = {
-            edge.get("product")
-            for edge in activity["exchanges"]
-            if edge["type"] == "technosphere"
+
+    def mark_feed(edges):
+        for edge in edges:
+            comment = edge.get("comment") or ""
+            if not comment.startswith(COMPRESSION_FEED_COMMENT):
+                edge["comment"] = f"{COMPRESSION_FEED_COMMENT}. {comment}".rstrip()
+
+    def hydrogen_purchase(edge):
+        product = edge.get("product") or ""
+        return (
+            edge["type"] == "technosphere"
             and edge.get("unit") == "kilogram"
-            and str(edge.get("product", "")).startswith("hydrogen,")
-        }
-        if specification[
-            "hydrogen product"
-        ] == "hydrogen, gaseous, low pressure" and products == {"hydrogen, gaseous"}:
-            # ecoinvent 3.8 uses the undifferentiated gaseous-H2 reference.
-            # Bind the migrated product while retaining the explicit delivery
-            # pressure scenario, electricity intensity and purchase quantities.
-            specification["hydrogen product"] = "hydrogen, gaseous"
+            and (
+                product.startswith("hydrogen,")
+                or is_reviewed_compression_feed(product, "kilogram")
+            )
+        )
+
+    if "electricity product" in specification and "hydrogen product" in specification:
+        hydrogen = [edge for edge in activity["exchanges"] if hydrogen_purchase(edge)]
+        products = {edge["product"] for edge in hydrogen}
+        if (
+            specification["hydrogen product"] == "hydrogen, gaseous, low pressure"
+            and len(products) == 1
+        ):
+            product = next(iter(products))
+            if product != "hydrogen, gaseous" and not is_reviewed_compression_feed(
+                product, "kilogram"
+            ):
+                return
+            specification["hydrogen product"] = product
             activity[COMPRESSION_KEY] = specification
-            from ..transport.vehicle_hydrogen import prepare_hydrogen_compression
+            mark_feed(hydrogen)
 
             prepare_hydrogen_compression(activity)
             diagnostics.append(
                 {
                     "code": "clic.compression_product_migrated",
                     "activity_code": activity["code"],
-                    "message": "Bound compression to the target's generic gaseous-hydrogen product; delivery-pressure assumptions and quantities are unchanged.",
+                    "message": "Bound compression to the reviewed hydrogen purchase; delivery-pressure assumptions and quantities are unchanged.",
                 }
             )
         return
@@ -137,11 +159,11 @@ def _normalize_compression_contract(activity, diagnostics):
     hydrogen = [
         edge
         for edge in activity["exchanges"]
-        if edge["type"] == "technosphere"
-        and edge.get("unit") == "kilogram"
-        and (
-            str(edge.get("product", "")).startswith("hydrogen,")
-            or edge.get("product") in native_hydrogen
+        if hydrogen_purchase(edge)
+        or (
+            edge["type"] == "technosphere"
+            and edge.get("unit") == "kilogram"
+            and edge.get("product") in native_hydrogen
         )
     ]
     products = [
@@ -171,6 +193,7 @@ def _normalize_compression_contract(activity, diagnostics):
         }
     )
     activity[COMPRESSION_KEY] = specification
+    mark_feed(hydrogen)
     for edge in electricity:
         edge["comment"] = f"{COMPRESSION_COMMENT}. {edge['comment']}"
     diagnostics.append(

@@ -8,6 +8,7 @@ from ..core.utils import rescale_exchange
 
 COMPRESSION_KEY = "hydrogen tank compression"
 COMPRESSION_COMMENT = "Hydrogen tank compression"
+COMPRESSION_FEED_COMMENT = "Hydrogen feed for tank compression"
 
 
 def compression_specification(dataset):
@@ -71,6 +72,22 @@ def prepare_hydrogen_compression(dataset):
     specification = compression_specification(dataset)
     if specification is None:
         return None
+    # The adapter marks the verified purchase in the comment, which relinking preserves.
+    hydrogen_products = {
+        edge.get("product", edge.get("reference product"))
+        for edge in dataset["exchanges"]
+        if edge["type"] == "technosphere"
+        and (edge.get("comment") or "").startswith(COMPRESSION_FEED_COMMENT)
+    }
+    if hydrogen_products:
+        if len(hydrogen_products) != 1 or None in hydrogen_products:
+            raise ValueError("Compression hydrogen requires one current product")
+        specification = {
+            **specification,
+            "hydrogen product": next(iter(hydrogen_products)),
+        }
+        dataset[COMPRESSION_KEY] = specification
+
     # Geographic relinking can replace a native product label with an IAM one.
     products = {
         e.get("product", e.get("reference product"))
