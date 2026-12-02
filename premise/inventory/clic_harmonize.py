@@ -10,7 +10,6 @@ import json
 import os
 import tempfile
 import time
-import warnings
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
@@ -19,15 +18,9 @@ import portalocker
 
 from .clic_archive import ClicInventoryError, activity_identity, content_hash
 from .clic_download import _write_json
-from .clic_rule_approvals import (
-    annotate_compatibility_reviews,
-    approved_compatibility_rule_scopes,
-    approved_recipe_source_omission,
-    compatibility_approval_metadata,
-)
 from .clic_target import resolve_inventory_target
 
-CLIC_HARMONIZATION_SCHEMA = 3
+CLIC_HARMONIZATION_SCHEMA = 4
 
 
 @dataclass
@@ -86,39 +79,6 @@ def _catalog_fingerprint(provider, context):
     }
 
 
-def _partial_mapping_coverage(diagnostics):
-    """Summarize only applied, fingerprinted partial decisions, including cache hits."""
-    partial = {}
-    for diagnostic in diagnostics:
-        if diagnostic.get("code") != "clic.compatibility_proxy_limitations":
-            continue
-        review = diagnostic.get("details", {})
-        inspection = review.get("inspection", {})
-        if (
-            inspection.get("final_disposition")
-            != "partial_with_final_unsupported_branches"
-        ):
-            continue
-        recipe_id = inspection["generated_recipe_id"]
-        partial[review["fingerprint"]] = {
-            "fingerprint": review["fingerprint"],
-            "rule_id": review["rule_id"],
-            "source_profile": copy.deepcopy(inspection["source_profile"]),
-            "recipe_id": recipe_id,
-            "represented_treatment_mass_fraction": inspection[
-                "represented_treatment_mass_fraction"
-            ],
-            "final_unsupported_mass_fraction": inspection[
-                "final_unsupported_mass_fraction"
-            ],
-            "omitted_branch_count": len(
-                inspection["approved_recipe_source_omissions"][recipe_id]
-            ),
-            "final_disposition": inspection["final_disposition"],
-        }
-    return [partial[key] for key in sorted(partial)]
-
-
 class ClicHarmonizer:
     """Cache independent source cohorts, leaving unrelated cohorts reusable.
 
@@ -135,9 +95,11 @@ class ClicHarmonizer:
         catalog_provider=None,
         allow_documented_proxies=None,
         migration_policy="pragmatic",
+        background_aliases=(),
     ):
         self.cache_dir = Path(cache_dir)
         self.catalog_provider = catalog_provider
+        self.background_aliases = background_aliases
         if migration_policy not in {"pragmatic", "strict"}:
             raise ValueError("CLIC migration_policy must be 'pragmatic' or 'strict'.")
         self.migration_policy = migration_policy
@@ -159,6 +121,10 @@ class ClicHarmonizer:
         target_context = resolve_inventory_target(
             version, family=family, system_model=system_model
         )
+        if target_context.technosphere.system_model == "consequential":
+            # Migrate within the cut-off model. The adapter applies
+            # consequential supplier rules against the actual background.
+            target_context = resolve_inventory_target(version, family=family)
         from brightpath import BrightwayInventory, FormatProfile, InventoryContext
         from brightpath.background import (
             catalog_provider_from_environment,
@@ -187,25 +153,8 @@ class ClicHarmonizer:
             )
         if self.allow_documented_proxies:
             allowed_losses.add("migration.documented_proxy")
-            if target_context.technosphere.family == "uvek":
-                # Forward reviewed UVEK helpers report their boundary differences
-                # under this code. Omissions and biosphere losses remain separate
-                # gates, even in pragmatic mode.
-                allowed_losses.add("migration.technosphere_information_loss")
         if allowed_losses:
             policy = replace(policy, on_information_loss=PolicyAction.WARN)
-        approved_scopes = (
-            approved_compatibility_rule_scopes(target_context)
-            if self.allow_documented_proxies
-            else ()
-        )
-        if approved_scopes:
-            policy = replace(
-                policy,
-                approved_compatibility_rules=approved_scopes,
-                on_ambiguous_rule=PolicyAction.ERROR,
-            )
-        approval_metadata = compatibility_approval_metadata(approved_scopes)
         policy_metadata = {
             "mode": self.migration_policy,
             "allow_inferred_reverse": self.migration_policy == "pragmatic",
@@ -216,47 +165,72 @@ class ClicHarmonizer:
             ),
             "permitted_information_losses": sorted(allowed_losses),
             "allow_documented_proxies": self.allow_documented_proxies,
+            **({"uvek_supplier_review": "brightpath"} if family == "uvek" else {}),
             "validate_source": True,
             "validate_target": True,
             "minimum_coverage": 1.0,
-            **(
-                {"approved_compatibility_rules": list(approved_scopes)}
-                if approved_scopes
-                else {}
-            ),
-            **(
-                {"compatibility_approval_reviews": approval_metadata}
-                if approval_metadata
-                else {}
-            ),
         }
-        groups, contexts = defaultdict(list), {}
+        groups, contexts, native_replacements = defaultdict(list), {}, {}
         rows = {row["activity_code"]: row for row in resolved.versions}
         native_by_code = {a["code"]: a for a in resolved.activities}
-        from .clic_omissions import prepare_approved_omissions
-
-        prepared, omissions = prepare_approved_omissions(
-            resolved.activities, resolved.versions, target
-        )
-        omissions_by_code = defaultdict(list)
-        for omission in omissions:
-            omissions_by_code[omission["details"]["activity_code"]].append(omission)
-        for activity in prepared:
+        for activity in resolved.activities:
             background = rows[activity["code"]]["background"]
+            replacement = rows[activity["code"]].get("replacement")
+            if replacement is not None:
+                scientific = {
+                    key: value
+                    for key, value in activity.items()
+                    if key != "clic provenance"
+                }
+                if background["technosphere"] != {
+                    "family": "ecoinvent",
+                    "version": version,
+                    "system_model": system_model,
+                } or replacement["replacement_inventory_sha256"] != content_hash(
+                    scientific
+                ):
+                    raise ClicInventoryError(
+                        "Native commercial replacement does not match its reviewed target or inventory fingerprint."
+                    )
+                # These coefficients already belong to the actual destination
+                # background. In particular EN15804 scrap must not be treated
+                # as cut-off data. The adapter validates every native link.
+                native_replacements[activity["code"]] = copy.deepcopy(activity)
+                continue
             key = content_hash(background)
             groups[key].append(activity)
             contexts[key] = background
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        activities, summaries, diagnostics = {}, [], list(resolved.diagnostics)
+        activities, summaries, diagnostics = (
+            dict(native_replacements),
+            [],
+            list(resolved.diagnostics),
+        )
         target_catalogs = _catalog_fingerprint(provider, target_context)
         for key, records in groups.items():
-            cohort_omissions = [
-                omission
-                for activity in records
-                for omission in omissions_by_code[activity["code"]]
-            ]
             source = contexts[key]
             source_context = _context(source)
+            cohort_policy = policy
+            cohort_allowed_losses = allowed_losses
+            reviewed_uvek_route = (
+                source_context.technosphere.family == "ecoinvent"
+                and target_context.technosphere.family == "uvek"
+            )
+            if reviewed_uvek_route:
+                from brightpath.background.migration import forward_uvek_contexts
+
+                if not forward_uvek_contexts(source_context, target_context):
+                    raise ClicInventoryError(
+                        f"Brightpath has no reviewed route from {source!r} to {target!r}."
+                    )
+                # Brightpath's planner labels the crosswalk heuristic. Its
+                # reviewed route checks every supplier and owner at execution.
+                cohort_policy = replace(
+                    policy,
+                    on_heuristic_mapping=PolicyAction.WARN,
+                    on_ambiguous_rule=PolicyAction.ERROR,
+                )
+                cohort_allowed_losses = allowed_losses | {"migration.heuristic_mapping"}
             own_codes = {a["code"] for a in records}
             foreign = set()
             for activity in records:
@@ -273,6 +247,20 @@ class ClicHarmonizer:
             scientific_records = [
                 {k: v for k, v in a.items() if k != "clic provenance"} for a in records
             ]
+            original_codes = {}
+            if reviewed_uvek_route:
+                for activity in scientific_records:
+                    clic_code = activity["code"]
+                    source_code = (
+                        rows[clic_code].get("source_activity_code") or clic_code
+                    )
+                    identity = (source_code, activity_identity(activity))
+                    if identity in original_codes:
+                        raise ClicInventoryError(
+                            f"Duplicate CLIC source owner for UVEK review: {identity!r}."
+                        )
+                    original_codes[identity] = clic_code
+                    activity["code"] = source_code
             signature = {
                 "schema": CLIC_HARMONIZATION_SCHEMA,
                 "source": source,
@@ -284,12 +272,13 @@ class ClicHarmonizer:
                 "policy": policy_metadata,
                 "source_catalogs": _catalog_fingerprint(provider, source_context),
                 "target_catalogs": target_catalogs,
-                **(
-                    {"approved_clic_omissions": cohort_omissions}
-                    if cohort_omissions
-                    else {}
-                ),
+                "reviewed_uvek_route": reviewed_uvek_route,
+                "activity_codes": [activity["code"] for activity in records],
             }
+            if self.background_aliases:
+                signature["background_aliases"] = self.background_aliases
+                if system_model == "consequential":
+                    signature["apply_background_aliases_at_destination"] = True
             fingerprint = content_hash(signature)
             metadata_path = self.cache_dir / f"{fingerprint}.json"
             payload_path = self.cache_dir / f"{fingerprint}.inventory.json.gz"
@@ -327,21 +316,30 @@ class ClicHarmonizer:
                     try:
                         migrated = inventory.migrate_background(
                             target_context,
-                            policy=policy,
+                            policy=cohort_policy,
                             catalog_provider=provider,
-                            additional_foreground_targets=tuple(sorted(foreign)),
+                            additional_foreground_targets=tuple(
+                                sorted(
+                                    foreign
+                                    | {
+                                        tuple(row["source"])
+                                        for row in self.background_aliases
+                                    }
+                                )
+                            ),
                         )
                     except Exception as error:
                         report = getattr(error, "report", None)
                         if report is not None:
                             failed_audit = json.loads(report.to_json())
-                            annotate_compatibility_reviews(
-                                failed_audit, approval_metadata
-                            )
-                            if cohort_omissions:
-                                failed_audit["approved_clic_omissions"] = copy.deepcopy(
-                                    cohort_omissions
-                                )
+                            failed_audit["clic_sources"] = [
+                                {
+                                    "activity_code": activity["code"],
+                                    "slug": rows[activity["code"]].get("slug"),
+                                    "identity": activity_identity(activity),
+                                }
+                                for activity in records
+                            ]
                             _gzip_write(audit_path, failed_audit)
                         raise ClicInventoryError(
                             f"CLIC background migration from {source!r} to {target!r} failed: {error}. "
@@ -351,18 +349,12 @@ class ClicHarmonizer:
                     report_data = (
                         json.loads(report.to_json()) if report is not None else {}
                     )
-                    annotate_compatibility_reviews(report_data, approval_metadata)
-                    if cohort_omissions:
-                        report_data["approved_clic_omissions"] = copy.deepcopy(
-                            cohort_omissions
-                        )
                     _gzip_write(audit_path, report_data)
                     unexpected_losses = (
                         [
                             loss.code
                             for loss in report.losses
-                            if loss.code not in allowed_losses
-                            and not approved_recipe_source_omission(loss, report_data)
+                            if loss.code not in cohort_allowed_losses
                         ]
                         if report
                         else []
@@ -372,13 +364,49 @@ class ClicHarmonizer:
                             f"CLIC migration has unapproved losses: {unexpected_losses!r}. Diagnostic: {audit_path}"
                         )
                     cached = migrated.data
+                    if reviewed_uvek_route:
+                        restored = set()
+                        for activity in cached:
+                            owner = (activity["code"], activity_identity(activity))
+                            if owner in original_codes:
+                                activity["code"] = original_codes[owner]
+                                restored.add(owner)
+                        if restored != original_codes.keys():
+                            raise ClicInventoryError(
+                                "UVEK migration changed a CLIC foreground owner."
+                            )
+                    alias_changes = []
+                    if self.background_aliases and system_model != "consequential":
+                        from .clic_replacements import apply_background_aliases
+
+                        alias_changes = apply_background_aliases(
+                            cached, self.background_aliases
+                        )
+                        # The temporary link contracts must all resolve to real
+                        # suppliers; they are absent from this final validation.
+                        from brightpath.background import validate_background_links
+
+                        validation = validate_background_links(
+                            cached,
+                            target_context,
+                            provider,
+                            foreground_technosphere_targets=tuple(sorted(foreign)),
+                        )
+                        if validation.has_errors:
+                            raise ClicInventoryError(
+                                f"Commercial supplier proxies leave invalid target links: {validation.issues!r}"
+                            )
+                        report_data["commercial_supplier_proxies"] = alias_changes
+                        report_data["commercial_supplier_validation"] = "passed"
+                        _gzip_write(audit_path, report_data)
                     # Brightpath's immutable details contain nested mappings;
                     # its public report serializer supplies portable values.
                     issues = [
                         issue
                         for stage in report_data.get("stages", ())
                         for issue in stage.get("issues", ())
-                    ] + copy.deepcopy(cohort_omissions)
+                    ]
+                    issues.extend(alias_changes)
                     metadata = {
                         "fingerprint": fingerprint,
                         "source": source,
@@ -415,10 +443,6 @@ class ClicHarmonizer:
                 activity["database"] = "__clic__"
                 if activity["code"] in rows:
                     activity["clic provenance"] = copy.deepcopy(rows[activity["code"]])
-                    if omissions_by_code[activity["code"]]:
-                        activity["clic provenance"]["approved_omissions"] = (
-                            copy.deepcopy(omissions_by_code[activity["code"]])
-                        )
                 else:
                     activity["clic provenance"] = {
                         "role": "generated helper",
@@ -449,7 +473,6 @@ class ClicHarmonizer:
                     and reference[1] in activities
                 ):
                     edge["input"] = ("__clic__", reference[1])
-        partial_mappings = _partial_mapping_coverage(diagnostics)
         manifest = {
             "schema_version": CLIC_HARMONIZATION_SCHEMA,
             "source": "CLIC",
@@ -462,18 +485,18 @@ class ClicHarmonizer:
             "migration_resource_fingerprint": resources,
             "policy": policy_metadata,
             "cohorts": summaries,
-            **({"partial_mappings": partial_mappings} if partial_mappings else {}),
             "generated_helpers": sorted(
                 code for code in activities if code not in rows
             ),
-            **(
-                {"approved_clic_omissions": copy.deepcopy(omissions)}
-                if omissions
-                else {}
-            ),
         }
-        for omission in omissions:
-            warnings.warn(omission["message"], UserWarning, stacklevel=2)
+        if native_replacements:
+            manifest["native_replacement_count"] = len(native_replacements)
+        if self.background_aliases:
+            manifest["commercial_background_substitutions"] = [
+                item
+                for item in diagnostics
+                if item["code"] == "clic.commercial_background_proxy"
+            ]
         return HarmonizedClicInventory(
             list(activities.values()), manifest, resolved.lockfile(), diagnostics
         )

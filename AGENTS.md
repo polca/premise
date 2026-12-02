@@ -33,7 +33,7 @@
   Its maintainer generators are `dev/build_clic_role_registry.py`, followed by
   `dev/build_clic_hybrid_registry.py`. Review identity bindings, units, retained
   workbook hashes and physical boundaries before accepting generated changes.
-- Supported background targets start at ecoinvent 3.7. Older inventory and
+- Supported ecoinvent background targets range from 3.8 through 3.12. Older inventory and
   datapackage sources remain valid migration inputs; keep source-version validation
   separate from target-version validation.
 - Preserve archive integrity checks, live freshness checks, deterministic recipe

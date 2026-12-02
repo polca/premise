@@ -2,10 +2,12 @@
 
 from types import SimpleNamespace
 
+import pytest
 import xarray as xr
 
 from premise.inventory.activity_maps import InventorySet
 from premise.inventory import clic_requirements
+from premise.inventory.clic_hybrid import plan_hybrid_inventories
 
 CSP_SLUG = "electricity-production-at-110-mw-concentrating-solar-power-plant-with-thermal-energy-storage"
 
@@ -97,7 +99,6 @@ def test_uvek_role_rejects_changed_csp_production_reference():
 
 
 def test_role_binding_rejects_unreviewed_reference_unit_change(monkeypatch):
-    import pytest
     from premise.inventory.clic_archive import ClicInventoryError
 
     data = {
@@ -132,6 +133,89 @@ def test_zero_technologies_in_other_years_do_not_add_current_scenario_roots():
     assert clic_requirements.applicable_roles(
         "electricity", {"Coal": {}, "Solar": {}}, {"iam data": iam, "year": 2050}
     ) == ("Coal",)
+
+
+@pytest.mark.parametrize("system_model", ["cutoff", "EN15804", "consequential"])
+def test_electricity_roots_follow_market_windows_for_a_standalone_scenario(
+    system_model,
+):
+    mix = xr.DataArray(
+        [
+            [
+                [1, 1, 1, 1, 1],
+                [0, 0, 0, 0.1, 0.1],
+                [0.1, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0.1],
+            ]
+        ],
+        dims=("region", "variables", "year"),
+        coords={
+            "region": ["USA"],
+            "variables": [
+                "Coal PC",
+                "Storage, Hydrogen",
+                "Biomass IGCC CCS",
+                "Coal IGCC",
+            ],
+            "year": [2020, 2040, 2080, 2100, 2120],
+        },
+    )
+    scenario = {
+        "model": "remind",
+        "year": 2040,
+        "iam data": SimpleNamespace(electricity_mix=mix, system_model=system_model),
+    }
+    expected = (
+        ("Coal PC",)
+        if system_model == "consequential"
+        else ("Coal PC", "Storage, Hydrogen")
+    )
+    assert (
+        clic_requirements.applicable_roles(
+            "electricity", dict.fromkeys(mix.variables.values), scenario
+        )
+        == expected
+    )
+
+    plan = plan_hybrid_inventories(
+        ["electricity"],
+        [scenario],
+        [("lci-hydrogen-turbine.xlsx", "3.9")],
+        version="3.11",
+        system_model=system_model,
+    )
+    slug = (
+        "electricity-production-from-hydrogen-fired-one-gigawatt-gas-turbine-"
+        "for-grid-balancing"
+    )
+    assert (slug in plan.clic_roots) == (system_model != "consequential")
+
+
+def test_heat_roots_include_boilers_needed_only_outside_the_scenario_year():
+    historical_volume = xr.DataArray(
+        [[[1.0, 0.5, 0.0, 0.0]]],
+        dims=("variables", "region", "year"),
+        coords={
+            "variables": ["heat, buildings, from hydrogen boiler"],
+            "region": ["CAZ"],
+            "year": [2020, 2025, 2040, 2050],
+        },
+    )
+    iam = SimpleNamespace(
+        buildings_heat_end_use=historical_volume,
+        production_volumes=historical_volume.assign_coords(
+            variables=["heat, buildings, from LPG boiler"]
+        ),
+    )
+
+    assert clic_requirements.required_roots(
+        ["heat"],
+        [{"model": "remind", "iam data": iam, "year": 2040}],
+        source_files=[("lci-hydrogen-heating.xlsx", "3.9")],
+    ) == (
+        "heat-residential-by-combustion-of-hydrogen-using-boiler-distributed-by-"
+        "pipeline-produced-by-electrolysis-pem-using-electricity-from-grid",
+    )
 
 
 def test_target_source_profiles_exclude_replaced_legacy_public_roots(monkeypatch):

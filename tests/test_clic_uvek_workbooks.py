@@ -16,10 +16,9 @@ from premise.inventory.clic_archive import ClicInventoryError
 def identity_migration(monkeypatch):
     """A synthetic exact migration isolates graph adaptation from rule science."""
     from brightpath import BrightwayInventory
-    from brightpath.core.policies import PolicyAction
 
     def migrate(inventory, target, *, policy, **kwargs):
-        assert policy.on_heuristic_mapping == PolicyAction.ERROR
+        assert not policy.approved_compatibility_rules
         assert policy.validate_source and policy.validate_target
         assert policy.minimum_coverage == 1.0
         assert target.technosphere.family == "uvek"
@@ -404,27 +403,6 @@ def test_user_uvek_discovers_public_root_without_legacy_migration(
     assert metadata[0]["activity_count"] == 1
 
 
-def test_retained_source_without_scoped_proxy_consent_keeps_resource_guard(
-    retained, catalogs, tmp_path
-):
-    plan, _, public = retained
-    database = [public]
-    before = deepcopy(database)
-    with pytest.raises(ClicInventoryError, match="heuristic compatibility resource"):
-        hybrid.import_retained_inventories(
-            plan,
-            database,
-            [public],
-            version="2026",
-            family="uvek",
-            system_model="cutoff",
-            catalog_provider=catalogs,
-            cache_dir=tmp_path,
-            allow_documented_proxies=False,
-        )
-    assert database == before
-
-
 def test_retained_foreground_links_do_not_need_background_rule_approval(
     retained, catalogs, tmp_path
 ):
@@ -532,10 +510,9 @@ def test_uvek_source_role_baseline_must_be_reviewed(retained):
 def shared_helper_migration(monkeypatch):
     """Both independent sources invoke the same deterministic synthetic recipe."""
     from brightpath import BrightwayInventory
-    from brightpath.core.policies import PolicyAction
 
     def migrate(inventory, target, *, policy, **kwargs):
-        assert policy.on_heuristic_mapping == PolicyAction.ERROR
+        assert not policy.approved_compatibility_rules
         records = deepcopy(inventory.data)
         needed = False
         for record in records:

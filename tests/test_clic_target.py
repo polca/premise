@@ -27,7 +27,7 @@ def test_uvek_never_acquires_a_cross_model_route(system_model):
 
 
 @pytest.mark.parametrize(
-    "version,expected", [("3.7.1", "3.7"), ("3.9.1", "3.9"), ("3.12", "3.12")]
+    "version,expected", [("3.8", "3.8"), ("3.9.1", "3.9"), ("3.12", "3.12")]
 )
 def test_existing_ecoinvent_target_aliases_remain_unchanged(version, expected):
     target = resolve_inventory_target(version)
@@ -35,7 +35,7 @@ def test_existing_ecoinvent_target_aliases_remain_unchanged(version, expected):
     assert target.technosphere.version == target.biosphere.version == expected
 
 
-@pytest.mark.parametrize("version", ["3.5", "3.6", "2026"])
+@pytest.mark.parametrize("version", ["3.5", "3.6", "3.7", "3.7.1", "2026"])
 def test_ecoinvent_targets_still_use_the_existing_version_guard(version):
     with pytest.raises(ValueError, match="Unsupported ecoinvent background version"):
         resolve_inventory_target(version)
@@ -48,5 +48,5 @@ def test_en15804_bridge_remains_explicit():
 
 
 def test_unknown_target_family_is_refused():
-    with pytest.raises(ValueError, match="Unsupported inventory target family"):
+    with pytest.raises(ValueError, match="Unsupported source_family"):
         resolve_inventory_target("2026", family="other")

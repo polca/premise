@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import gzip
 import hashlib
 import json
@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Mapping
 from collections import defaultdict
+from packaging.version import Version
 
 import portalocker
 
@@ -41,6 +42,8 @@ class ClicInventoryOptions:
     ``freshness='snapshot'`` explicitly accepts latest as of the archive date.
     Offline runs always report snapshot freshness. No credentials are needed
     to use public Zenodo archives or public CLIC version metadata.
+    ``license_policy='commercial'`` screens the selected foreground, including
+    upstream suppliers; the default preserves existing license handling.
     """
 
     archive_path: str | Path | None = None
@@ -50,8 +53,11 @@ class ClicInventoryOptions:
     freshness: str = "live"
     allow_documented_proxies: bool | None = None
     migration_policy: str = "pragmatic"
+    license_policy: str = "default"
 
     def __post_init__(self):
+        if self.license_policy not in {"default", "commercial"}:
+            raise ValueError("CLIC license_policy must be 'default' or 'commercial'.")
         if self.freshness not in {"live", "snapshot"}:
             raise ValueError("CLIC freshness must be 'live' or 'snapshot'.")
         if self.migration_policy not in {"pragmatic", "strict"}:
@@ -82,12 +88,66 @@ class ClicInventoryProvider:
             raise TypeError("clic_options must be ClicInventoryOptions or a mapping.")
         self.options = options
         self.recipe = ClicRecipe.read(recipe)
+        if self.recipe.compatibility_replacements is not None:
+            if self.options.license_policy == "commercial":
+                raise ClicInventoryError(
+                    "Create a new commercial recipe instead of changing the policy of a compatibility recipe."
+                )
+            from .clic_replacements import replacement_registry
+
+            if self.recipe.compatibility_replacements[
+                "registry_fingerprint"
+            ] != content_hash(replacement_registry()):
+                raise ClicInventoryError(
+                    "Compatibility replacement registry changed; review and regenerate the recipe."
+                )
+        if self.recipe.license_policy is not None:
+            from .clic_licenses import POLICY_FINGERPRINT
+
+            if self.recipe.license_policy["fingerprint"] != POLICY_FINGERPRINT:
+                raise ClicInventoryError(
+                    "CLIC recipe license policy changed; review and regenerate the recipe."
+                )
+            # A commercial recipe cannot silently replay without its checks.
+            self.options = replace(options, license_policy="commercial")
+            locked = self.recipe.license_policy.get("replacements")
+            if locked is not None:
+                from .clic_replacements import replacement_registry
+
+                if not isinstance(locked, Mapping) or locked.get(
+                    "registry_fingerprint"
+                ) != content_hash(replacement_registry()):
+                    raise ClicInventoryError(
+                        "Commercial replacement registry changed; review and regenerate the recipe."
+                    )
         self.archive = archive
         self.session = session
         self.catalog_provider = catalog_provider
         self.manifest = None
         self.lockfile = None
         self.diagnostics = []
+        self.license_report = None
+
+    def check_target(self, version, system_model, *, family="ecoinvent"):
+        target = resolve_inventory_target(
+            version, family=family, system_model=system_model
+        )
+        if self.options.license_policy == "commercial":
+            if target.technosphere.family != "ecoinvent":
+                raise ClicInventoryError(
+                    "CLIC commercial policy currently supports ecoinvent targets only."
+                )
+            if system_model == "consequential":
+                raise ClicInventoryError(
+                    "CLIC commercial policy does not yet cover consequential inventory adaptations."
+                )
+        if target.technosphere.family != "ecoinvent" and (
+            self.recipe.compatibility_replacements is not None
+        ):
+            raise ClicInventoryError(
+                "Compatibility replacement recipes require an ecoinvent target."
+            )
+        return target.technosphere.version
 
     @property
     def cache_dir(self):
@@ -116,7 +176,7 @@ class ClicInventoryProvider:
                 )
         return self.archive
 
-    def resolve(self, roots=None, *, use_cache=True):
+    def _resolve_native(self, roots=None, *, use_cache=True):
         archive = self.get_archive()
         roots = tuple(
             sorted(
@@ -131,6 +191,7 @@ class ClicInventoryProvider:
             signature = content_hash(
                 {
                     "schema": CLIC_GRAPH_SCHEMA,
+                    "source_activity_codes": True,
                     "archive": archive.manifest,
                     "roots": roots,
                     "pins": {
@@ -169,8 +230,37 @@ class ClicInventoryProvider:
                     )
         else:
             resolved = archive.resolve(roots, recipe=self.recipe)
+        return resolved
+
+    def _check_resolution(self, resolved, *, replacements=()):
         if not self.options.offline and self.options.freshness == "live":
-            verify_latest_versions(resolved, session=self.session)
+            if self.options.license_policy == "commercial":
+                replaced = {row["slug"] for row in replacements}
+                verify_latest_versions(
+                    replace(
+                        resolved,
+                        versions=[
+                            row
+                            for row in resolved.versions
+                            if row["slug"] not in replaced
+                        ],
+                    ),
+                    session=self.session,
+                    verify_licenses=True,
+                )
+            else:
+                verify_latest_versions(resolved, session=self.session)
+        if self.options.license_policy == "commercial":
+            from .clic_licenses import enforce_commercial_licenses
+
+            self.license_report = enforce_commercial_licenses(
+                resolved, self.get_archive(), replacements=replacements
+            )
+
+    def resolve(self, roots=None, *, use_cache=True):
+        """Resolve and check native CLIC records; replacements need a build target."""
+        resolved = self._resolve_native(roots, use_cache=use_cache)
+        self._check_resolution(resolved)
         return resolved
 
     def prepare(
@@ -187,17 +277,62 @@ class ClicInventoryProvider:
         biosphere_codes=None,
         classifications=None,
     ):
-        target = resolve_inventory_target(
-            version, family=family, system_model=system_model
+        family = str(family).strip().casefold()
+        version = self.check_target(version, system_model, family=family)
+        replacement_report = None
+        commercial = self.options.license_policy == "commercial"
+        compatibility_only = (
+            family == "ecoinvent"
+            and not commercial
+            and Version(version) < Version("3.12")
         )
-        version = target.technosphere.version
-        family = target.technosphere.family
-        resolved = self.resolve(roots, use_cache=use_cache)
+        if (
+            self.recipe.compatibility_replacements is not None
+            and self.recipe.compatibility_replacements["target"]
+            != {"version": version, "system_model": system_model}
+        ):
+            raise ClicInventoryError(
+                "Compatibility replacement target differs from the recipe."
+            )
+        if commercial or compatibility_only:
+            from .clic_replacements import replace_commercial_inventories
+
+            native_resolution = self._resolve_native(roots, use_cache=use_cache)
+            resolved, replacement_report = replace_commercial_inventories(
+                native_resolution,
+                self.get_archive(),
+                database,
+                version=version,
+                system_model=system_model,
+                compatibility_only=compatibility_only,
+            )
+            locked = (
+                self.recipe.compatibility_replacements
+                if compatibility_only
+                else (self.recipe.license_policy or {}).get("replacements")
+            )
+            if locked is not None and locked != {
+                key: replacement_report[key]
+                for key in ("registry_fingerprint", "target", "fingerprint")
+            }:
+                raise ClicInventoryError(
+                    "Reviewed replacements differ from the recipe; verify the target and native source inventories."
+                )
+            self._check_resolution(
+                resolved, replacements=replacement_report["substitutions"]
+            )
+        else:
+            resolved = self.resolve(roots, use_cache=use_cache)
         harmonized = ClicHarmonizer(
             self.cache_dir / "harmonized",
             catalog_provider=self.catalog_provider,
             allow_documented_proxies=self.options.allow_documented_proxies,
             migration_policy=self.options.migration_policy,
+            background_aliases=(
+                replacement_report["background_aliases"]
+                if replacement_report is not None
+                else ()
+            ),
         ).harmonize(
             resolved,
             version=version,
@@ -235,6 +370,11 @@ class ClicInventoryProvider:
             classifications=classifications,
             namespace_identities=collisions,
             catalog_provider=self.catalog_provider,
+            background_aliases=(
+                replacement_report["background_aliases"]
+                if system_model == "consequential" and replacement_report is not None
+                else ()
+            ),
         )
         from .clic_requirements import registry
 
@@ -267,8 +407,28 @@ class ClicInventoryProvider:
                 for a in records
             ]
         )
-        self.lockfile = harmonized.lockfile
+        self.lockfile = (
+            native_resolution.lockfile()
+            if replacement_report is not None
+            else harmonized.lockfile
+        )
         self.lockfile["namespace_slugs"] = namespace_slugs
+        if replacement_report is not None:
+            self.manifest["commercial_replacements"] = replacement_report
+            replacement_lock = {
+                key: replacement_report[key]
+                for key in ("registry_fingerprint", "target", "fingerprint")
+            }
+            if compatibility_only:
+                self.lockfile["compatibility_replacements"] = replacement_lock
+        if self.license_report is not None:
+            self.manifest["license_policy"] = self.license_report
+            self.lockfile["license_policy"] = {
+                "name": "commercial",
+                "fingerprint": self.license_report["policy_fingerprint"],
+            }
+            if replacement_report is not None:
+                self.lockfile["license_policy"]["replacements"] = replacement_lock
         self.diagnostics = harmonized.diagnostics + diagnostics
         return records
 

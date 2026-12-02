@@ -1,8 +1,6 @@
 # constants used in premise
 ---
 SUPPORTED_EI_VERSIONS:
-  - "3.7"
-  - "3.7.1"
   - "3.8"
   - "3.9"
   - "3.9.1"
@@ -10,6 +8,33 @@ SUPPORTED_EI_VERSIONS:
   - "3.10.1"
   - "3.11"
   - "3.12"
+
+# UVEK ships a separate technosphere release and uses this biosphere in Premise.
+UVEK_BACKGROUND:
+  version: "2026"
+  system_model: cutoff
+  biosphere_family: ecoinvent
+  biosphere_version: "3.10"
+  inventory_source_version: "3.12"
+  default_sectors: [biomass, electricity, heat]
+  supported_sectors:
+    - biomass
+    - electricity
+    - heat
+    - cement
+    - steel
+    - mining
+    - renewable
+    - cdr
+    - fuels
+    - ships
+    - buses
+    - two_wheelers
+    - trains
+    - cars
+    - trucks
+    - final energy
+    - battery
 
 # Native inventory and datapackage sources can be older than the target database.
 SUPPORTED_INVENTORY_SOURCE_VERSIONS:

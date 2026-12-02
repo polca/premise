@@ -1,0 +1,401 @@
+{
+  "scenario": {
+    "model": "remind",
+    "pathway": "SSP2-NPi",
+    "year": 2050,
+    "sectors": [
+      "biomass",
+      "electricity",
+      "heat"
+    ]
+  },
+  "target": {
+    "technosphere": {
+      "family": "uvek",
+      "version": "2026",
+      "system_model": "cutoff"
+    },
+    "biosphere": {
+      "family": "ecoinvent",
+      "version": "3.10"
+    }
+  },
+  "brightpath": {
+    "branch": "cleaning",
+    "snapshot_head": "14eb5e59dfaa8bbdf411e224c963a10b7c702224",
+    "includes_uncommitted_mapping_edits": true,
+    "migration_manifest_sha256": "826d90d7b72fad3b6046843e985e18f4ac65342d0bf810f3cac941ec66ad6817"
+  },
+  "clic_archive": {
+    "zenodo_record": "24278693",
+    "archive_sha256": "c25dd435fbfe8f1a34d7489ec9b23622663b9a7620aa8f0956d9656833f195a6"
+  },
+  "roots": [
+    "electricity-production-at-110-mw-concentrating-solar-power-plant-with-thermal-energy-storage",
+    "electricity-production-at-biomass-fired-igcc-power-plant",
+    "electricity-production-at-biomass-fired-igcc-power-plant-post-pipeline-200km-storage-1000m",
+    "electricity-production-at-hard-coal-fired-igcc-power-plant",
+    "electricity-production-at-hard-coal-fired-igcc-power-plant-pre-pipeline-200km-storage-1000m",
+    "electricity-production-at-lignite-fired-igcc-power-plant",
+    "electricity-production-at-lignite-fired-igcc-power-plant-pre-pipeline-200km-storage-1000m",
+    "electricity-production-at-natural-gas-fired-combined-cycle-power-plant-post-pipeline-200km-storage-1000m",
+    "electricity-production-from-hydrogen-fired-one-gigawatt-gas-turbine-for-grid-balancing",
+    "heat-production-from-hydrogen-fired-one-gigawatt-gas-turbine",
+    "heat-residential-by-combustion-of-methanol-using-boiler-distributed-by-truck-produced-with-biomass",
+    "heat-residential-by-combustion-of-methanol-using-boiler-distributed-by-truck-produced-with-coal"
+  ],
+  "cohorts": [
+    {
+      "profile": {
+        "biosphere": {
+          "family": "ecoinvent",
+          "version": "3.6"
+        },
+        "technosphere": {
+          "family": "ecoinvent",
+          "system_model": "cutoff",
+          "version": "3.6"
+        }
+      },
+      "activities": 27,
+      "findings": [
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for SOx retained, in hard coal flue gas desulfurisation (RER). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for SOx retained, in hard coal flue gas desulfurisation",
+            "SOx retained, in hard coal flue gas desulfurisation",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-8ec82825a525039d",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "electricity-production-at-hard-coal-fired-igcc-power-plant"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "treatment of aluminium scrap, new, at refiner (RER). The source supplies a co-product of aluminium scrap treatment. The native inventory uses bauxite and includes primary alumina production. This changes the feedstock and the cut-off boundary.",
+          "source": [
+            "treatment of aluminium scrap, new, at refiner",
+            "aluminium oxide, non-metallurgical",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-2d7bd6f9508a4c17",
+          "disposition": "reject",
+          "owners": [
+            "construction-bigcc-power-plant-450mw",
+            "construction-hard-coal-igcc-power-plant-450mw",
+            "electricity-production-at-hard-coal-fired-igcc-power-plant",
+            "electricity-production-at-hard-coal-fired-igcc-power-plant-pre-pipeline-200km-storage-1000m"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": {
+        "biosphere": {
+          "family": "ecoinvent",
+          "version": "3.9"
+        },
+        "technosphere": {
+          "family": "ecoinvent",
+          "system_model": "cutoff",
+          "version": "3.9"
+        }
+      },
+      "activities": 27,
+      "findings": [
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "treatment of inert waste, sanitary landfill (RER). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "treatment of inert waste, sanitary landfill",
+            "inert waste",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-77c42f7980b13c0c",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "electricity-production-at-biomass-fired-igcc-power-plant",
+            "electricity-production-at-biomass-fired-igcc-power-plant-post-pipeline-200km-storage-1000m"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for titanium (GLO). The exact supplier needs one unambiguous reviewed rule.",
+          "source": [
+            "market for titanium",
+            "titanium",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": null,
+          "disposition": "unresolved",
+          "owners": [
+            "electrolyzer-production-1mwe-pem-stack"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste reinforcement steel (CH). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for waste reinforcement steel",
+            "waste reinforcement steel",
+            "CH",
+            "kilogram"
+          ],
+          "rule": "bp-6ac3c055dea65676",
+          "disposition": "unresolved",
+          "owners": [
+            "treatment-of-concentrating-solar-power-plant-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for inert waste (RER). The ecoinvent activity includes an explicit freight or waste-treatment service with inventory burdens. The UVEK entry is documented as a placeholder with only a reference exchange. Using it would erase those burdens.",
+          "source": [
+            "market for inert waste",
+            "inert waste",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-9b61f70d244c42eb",
+          "disposition": "reject",
+          "owners": [
+            "treatment-of-concentrating-solar-power-plant-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for used nitrate salts, for solar power application (GLO). The source reference identifies a used solar-thermal nitrate salt stream. The selected UVEK target represents colour toner for printing. The supplied functions differ.",
+          "source": [
+            "market for used nitrate salts, for solar power application",
+            "used nitrate salts, for solar power application",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-eaef795b21447963",
+          "disposition": "reject",
+          "owners": [
+            "treatment-of-concentrating-solar-power-plant-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste concrete, not reinforced (CH). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for waste concrete, not reinforced",
+            "waste concrete, not reinforced",
+            "CH",
+            "kilogram"
+          ],
+          "rule": "bp-4335e9c5e2d93a7f",
+          "disposition": "unresolved",
+          "owners": [
+            "treatment-of-concentrating-solar-power-plant-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste glass (CH). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for waste glass",
+            "waste glass",
+            "CH",
+            "kilogram"
+          ],
+          "rule": "bp-954bd1c433edd37a",
+          "disposition": "unresolved",
+          "owners": [
+            "treatment-of-concentrating-solar-power-plant-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste mineral oil (CH). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for waste mineral oil",
+            "waste mineral oil",
+            "CH",
+            "kilogram"
+          ],
+          "rule": "bp-ef0d29b6fa71b9c8",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "treatment-of-concentrating-solar-power-plant-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste steel (CH). The ecoinvent waste-steel market collects waste already generated, includes delivery, and sends it to a treatment mix. The UVEK building-waste dataset charges deconstruction and models different disposal steps. Substituting it would introduce a building-stage burden and remove the original delivery and treatment mix.",
+          "source": [
+            "market for waste steel",
+            "waste steel",
+            "CH",
+            "kilogram"
+          ],
+          "rule": "bp-e13cda86901e7d49",
+          "disposition": "reject",
+          "owners": [
+            "treatment-of-concentrating-solar-power-plant-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste copper (CH). The UVEK activity models building waste and adds an explicit deconstruction service. The source starts with waste already generated and models either a treatment operation or delivery to the treatment facilities. Substitution would add building demolition to the treatment of existing waste.",
+          "source": [
+            "market for waste copper",
+            "waste copper",
+            "CH",
+            "kilogram"
+          ],
+          "rule": "bp-bbe2018871b46ec4",
+          "disposition": "reject",
+          "owners": [
+            "treatment-of-concentrating-solar-power-plant-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste plastic, mixture (DE). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for waste plastic, mixture",
+            "waste plastic, mixture",
+            "DE",
+            "kilogram"
+          ],
+          "rule": "bp-e172491d6da0b115",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "treatment-of-electrolyzer-balance-of-plant-1mwe-pem"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for ceramic tile (GLO). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for ceramic tile",
+            "ceramic tile",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-688374518770ccba",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "concentrating-solar-power-plant-construction-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for flat glass, coated (RER). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for flat glass, coated",
+            "flat glass, coated",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-49570b4c4014afaf",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "concentrating-solar-power-plant-construction-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for nitrate salts, for solar power application (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for nitrate salts, for solar power application",
+            "nitrate salts, for solar power application",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-cfcab3636e7a220d",
+          "disposition": "unresolved",
+          "owners": [
+            "concentrating-solar-power-plant-construction-110-mw"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": {
+        "biosphere": {
+          "family": "ecoinvent",
+          "version": "3.10"
+        },
+        "technosphere": {
+          "family": "ecoinvent",
+          "system_model": "cutoff",
+          "version": "3.10"
+        }
+      },
+      "activities": 6,
+      "findings": [
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "sodium production, sodium chloride electrolysis, molten salt cell (RER). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "sodium production, sodium chloride electrolysis, molten salt cell",
+            "sodium",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-2a1ae0fa7f1d5caa",
+          "disposition": "unresolved",
+          "owners": [
+            "polymer-electrolyte-membrane-nafion-production"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": {
+        "biosphere": {
+          "family": "ecoinvent",
+          "version": "3.7"
+        },
+        "technosphere": {
+          "family": "ecoinvent",
+          "system_model": "cutoff",
+          "version": "3.7"
+        }
+      },
+      "activities": 2,
+      "findings": []
+    },
+    {
+      "profile": {
+        "biosphere": {
+          "family": "ecoinvent",
+          "version": "3.8"
+        },
+        "technosphere": {
+          "family": "ecoinvent",
+          "system_model": "cutoff",
+          "version": "3.8"
+        }
+      },
+      "activities": 5,
+      "findings": []
+    },
+    {
+      "profile": {
+        "biosphere": {
+          "family": "ecoinvent",
+          "version": "3.12"
+        },
+        "technosphere": {
+          "family": "ecoinvent",
+          "system_model": "cutoff",
+          "version": "3.12"
+        }
+      },
+      "activities": 9,
+      "findings": []
+    }
+  ]
+}

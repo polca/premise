@@ -14,6 +14,8 @@ Detailed catalogues, mappings, schemas and the public Python interface.
    /reference/geography
    /reference/inventories
    /reference/inventory-migration
+   /reference/clic-commercial
+   /reference/clic-commercial-mappings
    /reference/external-scenario-format
    /reference/change-report-schema
    /reference/api

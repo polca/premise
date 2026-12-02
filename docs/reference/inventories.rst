@@ -1,10 +1,13 @@
 Inventory catalogue and sources
 =================================
 
-After the ecoinvent database is extracted and checked, a number of additional inventories
-are imported, regardless of the year of scenario that is being considered.
+CLIC pages describe the published reference inventories. Premise's source
+selection, adaptations and generated scenario activities are documented in
+these chapters.
 
-All inventories can be found in the `premise/data/additional_inventories <https://github.com/polca/premise/tree/76dbf845ef73bb765024dda1143960a24964a5fe/premise/data/additional_inventories>`__ folder.
+After extracting and checking the source database, Premise selects supplemental
+inventories from CLIC according to the sectors and scenario technologies needed
+by each build. Required workbook-only inventories remain in the hybrid pipeline.
 
 Inventory sources by sector
 -----------------------------
@@ -56,9 +59,32 @@ includes the companion; native source cache keys are unchanged.
 Constructor workbook selection
 --------------------------------
 
+CLIC is the standard supplemental inventory provider; there is no
+``inventory_source`` selector. Inventories are prepared lazily when sectors are
+updated, and the hybrid dependency selection retains required workbooks.
+Cut-off, consequential and EN15804 builds use slug-based CLIC selection and
+strict destination linking. CLIC inventories migrate between cut-off releases
+before Premise applies consequential supplier rules and links to the actual
+consequential background. The inventory manifest records those relinks.
+Commercial CLIC screening covers ecoinvent cut-off and EN15804 builds. The
+UVEK 2026 cut-off workflow uses the ecoinvent 3.10 biosphere and its own
+reviewed mappings and sector coverage.
+
 This table is generated from the constructor's inventory-selection statements.
 It records selection before activity-level filtering, migration and linking.
 Selection does not guarantee that every activity survives those steps or is
 used by a scenario. Workbook source version is distinct from target version.
 
 .. include:: generated/inventory-selection.inc
+
+Commercial CLIC selection
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+To screen the selected CLIC activities and their upstream CLIC suppliers for
+commercially permitted licenses, set
+``clic_options={"license_policy": "commercial"}``.
+
+See :doc:`clic-commercial` for replacement behavior, supported targets, report
+contents, recipe replay and license scope. Approximate replacements can change
+results substantially; the policy does not certify the entire resulting database
+for commercial reuse.

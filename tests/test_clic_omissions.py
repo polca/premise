@@ -1,9 +1,7 @@
 """Identity-matched omissions retain original data and visible warnings."""
 
 import copy
-import gzip
 import json
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -189,9 +187,7 @@ def test_other_contexts_keep_used_salt_exchange(change):
     assert audits == []
 
 
-def test_harmonization_and_cache_retain_scoped_warning_audit_and_provenance(
-    tmp_path, monkeypatch
-):
+def test_harmonization_passes_original_exchange_to_brightpath(tmp_path, monkeypatch):
     from brightpath import BiosphereProfile, BrightwayInventory, TechnosphereProfile
     from brightpath.background import (
         BiosphereCatalog,
@@ -229,24 +225,11 @@ def test_harmonization_and_cache_retain_scoped_warning_audit_and_provenance(
     monkeypatch.setattr(BrightwayInventory, "migrate_background", migrate)
     harmonizer = ClicHarmonizer(tmp_path, catalog_provider=provider)
     for hit in (False, True):
-        with pytest.warns(UserWarning, match="foregone reuse credit"):
-            result = harmonizer.harmonize(graph, family="uvek", version="2026")
+        result = harmonizer.harmonize(graph, family="uvek", version="2026")
         assert result.manifest["cohorts"][0]["cache_hit"] is hit
-        audit_path = result.manifest["cohorts"][0]["audit_file"]
-        audit = json.loads(gzip.decompress(Path(audit_path).read_bytes()))
-        assert (
-            audit["approved_clic_omissions"][0]["details"]["source_exchange"]["amount"]
-            == -23000000
-        )
-        assert (
-            result.activities[0]["clic provenance"]["approved_omissions"]
-            == result.manifest["approved_clic_omissions"]
-        )
-        assert any(
-            d["code"] == "migration.technosphere_omission" for d in result.diagnostics
-        )
+        assert len(result.activities[0]["exchanges"]) == 3
     assert len(calls) == 1
-    assert len(calls[0][0]["exchanges"]) == 2
+    assert len(calls[0][0]["exchanges"]) == 3
     assert len(graph.activities[0]["exchanges"]) == 3
 
 

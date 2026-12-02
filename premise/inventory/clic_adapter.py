@@ -24,6 +24,50 @@ def _folded(identity):
     )
 
 
+def _adapt_consequential(records, version, diagnostics):
+    from .inventory_imports import (
+        check_for_datasets_compliance_with_consequential_database,
+        get_consequential_blacklist,
+    )
+
+    def report_relink(activity, index, exchange, replacement):
+        diagnostics.append(
+            {
+                "code": "clic.consequential_supplier_relinked",
+                "activity_code": activity["code"],
+                "exchange_index": index,
+                "requested": list(activity_identity(exchange)),
+                "matched": list(
+                    activity_identity({**replacement, "unit": exchange["unit"]})
+                ),
+            }
+        )
+
+    published = [
+        activity
+        for activity in records
+        if not activity.get("clic provenance", {}).get("replacement")
+    ]
+    blacklist = get_consequential_blacklist()
+    adapted = check_for_datasets_compliance_with_consequential_database(
+        published, blacklist, version, on_relink=report_relink
+    )
+    kept = {a["code"] for a in adapted}
+    excluded = {
+        activity["code"] for activity in published if activity["code"] not in kept
+    }
+    diagnostics.extend(
+        {
+            "code": "clic.consequential_activity_excluded",
+            "activity_code": activity["code"],
+            "slug": activity.get("clic provenance", {}).get("slug"),
+        }
+        for activity in published
+        if activity["code"] in excluded
+    )
+    return [activity for activity in records if activity["code"] not in excluded]
+
+
 def _normalize_compression_contract(activity, diagnostics):
     """Adapt the published conditional-delivery metadata without changing its LCI."""
     from ..core.filesystem_constants import VARIABLES_DIR
@@ -37,6 +81,31 @@ def _normalize_compression_contract(activity, diagnostics):
         json.loads(value) if isinstance(value, str) else copy.deepcopy(value)
     )
     if "electricity product" in specification and "hydrogen product" in specification:
+        products = {
+            edge.get("product")
+            for edge in activity["exchanges"]
+            if edge["type"] == "technosphere"
+            and edge.get("unit") == "kilogram"
+            and str(edge.get("product", "")).startswith("hydrogen,")
+        }
+        if specification[
+            "hydrogen product"
+        ] == "hydrogen, gaseous, low pressure" and products == {"hydrogen, gaseous"}:
+            # ecoinvent 3.8 uses the undifferentiated gaseous-H2 reference.
+            # Bind the migrated product while retaining the explicit delivery
+            # pressure scenario, electricity intensity and purchase quantities.
+            specification["hydrogen product"] = "hydrogen, gaseous"
+            activity[COMPRESSION_KEY] = specification
+            from ..transport.vehicle_hydrogen import prepare_hydrogen_compression
+
+            prepare_hydrogen_compression(activity)
+            diagnostics.append(
+                {
+                    "code": "clic.compression_product_migrated",
+                    "activity_code": activity["code"],
+                    "message": "Bound compression to the target's generic gaseous-hydrogen product; delivery-pressure assumptions and quantities are unchanged.",
+                }
+            )
         return
     if not specification.get(
         "delivery pressure is an explicit scenario not native-label evidence"
@@ -126,6 +195,7 @@ def prepare_clic_for_premise(
     classifications=None,
     namespace_identities=(),
     catalog_provider=None,
+    background_aliases=(),
 ):
     """Return owned, fully linked foregrounds without changing the source graph."""
     target = resolve_inventory_target(version, family=family, system_model=system_model)
@@ -155,6 +225,14 @@ def prepare_clic_for_premise(
     from .inventory_imports import get_classification_entry
 
     records = copy.deepcopy(prepared.activities)
+    diagnostics = []
+    if system_model == "consequential":
+        from .clic_replacements import apply_background_aliases
+
+        records = _adapt_consequential(records, version, diagnostics)
+        if background_aliases:
+            diagnostics.extend(apply_background_aliases(records, background_aliases))
+
     original_identities = {
         activity["code"]: activity_identity(activity) for activity in records
     }
@@ -170,11 +248,17 @@ def prepare_clic_for_premise(
     foreground_identities = defaultdict(list)
     for activity in records:
         foreground_identities[activity_identity(activity)].append(activity)
-    diagnostics = []
     if system_model == "EN15804":
         from ..iam.system_models import adapt_en15804_scrap_exchanges
 
-        count = adapt_en15804_scrap_exchanges(records, database)
+        count = adapt_en15804_scrap_exchanges(
+            [
+                record
+                for record in records
+                if not record.get("clic provenance", {}).get("replacement")
+            ],
+            database,
+        )
         if count:
             diagnostics.append(
                 {"code": "clic.en15804_native_scrap_adapted", "exchange_count": count}

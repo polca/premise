@@ -22,53 +22,44 @@ class BackgroundSpec:
 
 def resolve_source_background(version, *, family="ecoinvent", system_model="cutoff"):
     """Keep a publisher release distinct from its canonical biosphere version."""
+    from ..core.utils import check_ecoinvent_target_version, load_constants
+
     family = str(family).strip().casefold()
     if family == "ecoinvent":
-        from ..core.utils import check_ecoinvent_target_version
-
         version = check_ecoinvent_target_version(version)
         return BackgroundSpec(family, version, system_model, "ecoinvent", version)
     if family != "uvek":
         raise ValueError(f"Unsupported source_family {family!r}.")
-    if str(version) != "2026" or system_model != "cutoff":
+    config = load_constants()["UVEK_BACKGROUND"]
+    if str(version) != config["version"] or system_model != config["system_model"]:
         raise ValueError(
-            "The UVEK pilot requires release 2026 and system_model='cutoff'."
+            f"UVEK requires release {config['version']} "
+            f"and requires system_model={config['system_model']!r}."
         )
-    return BackgroundSpec("uvek", "2026", "cutoff", "ecoinvent", "3.10")
+    return BackgroundSpec(
+        family,
+        config["version"],
+        config["system_model"],
+        config["biosphere_family"],
+        config["biosphere_version"],
+    )
 
 
 def validate_uvek_scope(sectors):
     """Refuse unverified sectors before inventory preparation or scenario mutation."""
+    from ..core.utils import load_constants
+
+    config = load_constants()["UVEK_BACKGROUND"]
     if sectors is None:
-        return ["biomass", "electricity", "heat"]
+        return list(config["default_sectors"])
     selected = [sectors] if isinstance(sectors, str) else sectors
     if not isinstance(selected, list) or not all(isinstance(s, str) for s in selected):
         raise TypeError("sectors must be a string or a list of strings.")
-    unsupported = sorted(
-        set(selected)
-        - {
-            "biomass",
-            "electricity",
-            "heat",
-            "cement",
-            "steel",
-            "mining",
-            "renewable",
-            "cdr",
-            "fuels",
-            "ships",
-            "buses",
-            "two_wheelers",
-            "trains",
-            "cars",
-            "trucks",
-            "final energy",
-            "battery",
-        }
-    )
+    supported = config["supported_sectors"]
+    unsupported = sorted(set(selected).difference(supported))
     if unsupported:
         raise ValueError(
-            "UVEK 2026 supports biomass, electricity, heat, cement, steel, mining, renewable, cdr, fuels, ships, buses, two_wheelers, trains, cars, trucks, final energy and battery; "
+            f"UVEK {config['version']} supports {', '.join(supported)}. "
             f"unsupported sectors: {unsupported}."
         )
     return list(selected)

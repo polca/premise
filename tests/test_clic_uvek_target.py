@@ -144,3 +144,58 @@ def test_uvek_cross_model_refusal_precedes_archive_access(tmp_path):
             [], [], family="uvek", version="2026", system_model="consequential"
         )
     client.get_archive.assert_not_called()
+
+
+def test_unreviewed_background_supplier_is_refused_by_brightpath(tmp_path):
+    import gzip
+    import json
+
+    from brightpath import BiosphereProfile, TechnosphereProfile
+    from brightpath.background import (
+        BiosphereCatalog,
+        InMemoryCatalogProvider,
+        TechnosphereCatalog,
+    )
+
+    supplier = ("fixture supplier with no UVEK review",) * 2 + ("GLO", "kilogram")
+    catalogs = InMemoryCatalogProvider(
+        technosphere=[
+            TechnosphereCatalog(
+                TechnosphereProfile(family, version, "cutoff"),
+                frozenset({supplier}) if family == "ecoinvent" else frozenset(),
+            )
+            for family, version in (
+                ("ecoinvent", "3.12"),
+                ("uvek", "2025"),
+                ("uvek", "2026"),
+            )
+        ],
+        biosphere=[
+            BiosphereCatalog(BiosphereProfile("ecoinvent", version), frozenset())
+            for version in ("3.12", "3.10")
+        ],
+    )
+    root = native(1, 1, "Foreground", exchanges=[purchase(supplier[0])])
+    root["inventory_snapshot"]["code"] = "original-owner-code"
+    archive = catalog(root)
+    resolved = archive.resolve(["dataset-1"])
+    assert resolved.versions[0]["source_activity_code"] == "original-owner-code"
+    assert resolved.activities[0]["code"] != "original-owner-code"
+
+    client = ClicInventoryProvider(
+        archive=archive,
+        catalog_provider=catalogs,
+        options={"cache_dir": tmp_path, "offline": True},
+    )
+    with pytest.raises(ClicInventoryError, match="unambiguous reviewed rule"):
+        client.prepare(["dataset-1"], [], family="uvek", version="2026")
+    audits = tmp_path / "harmonized"
+    assert not list(audits.glob("*.inventory.json.gz"))
+    with gzip.open(next(audits.glob("*.audit.json.gz")), "rt") as stream:
+        audit = json.load(stream)
+    assert any(
+        issue["code"] == "migration.uvek_supplier_quality_blocked"
+        and issue["details"]["source"] == list(supplier)
+        for stage in audit["stages"]
+        for issue in stage["issues"]
+    )

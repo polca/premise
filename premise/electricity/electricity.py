@@ -17,6 +17,10 @@ import yaml
 
 from ..export.export import biosphere_flows_dictionary
 from ..core.filesystem_constants import VARIABLES_DIR
+from ..iam.electricity_mix import (
+    compute_time_weighted_mix,
+    electricity_market_periods,
+)
 from ..core.logger import create_logger
 from ..reporting.provenance import record_change_event
 from ..inventory.inventory_store import (
@@ -419,32 +423,6 @@ def select_or_interpolate(data, year, **kwargs):
     if "variables" in selected.dims:
         selected = selected.sortby("variables").sum(dim="variables")
     return selected.values.item()
-
-
-def compute_time_weighted_mix(mix, region, year, period):
-    interp_range = np.arange(year, year + period + 1)
-
-    values = (
-        mix.sel(region=region)
-        .interp(year=interp_range, kwargs={"fill_value": "extrapolate"})
-        .mean(dim="year")
-        .values
-    )
-
-    # Remove negative contributions
-    values = np.where(values < 0, 0.0, values)
-
-    total = values.sum()
-
-    if total == 0:
-        raise ValueError(
-            "All mix components are zero or negative after filtering; "
-            "cannot compute a normalized mix."
-        )
-
-    values = values / total
-
-    return dict(zip(mix.variables.values, values))
 
 
 def make_generic_market_dataset(
@@ -956,12 +934,7 @@ class Electricity(BaseTransformation):
             )
             return self.add_geo_definition_metadata(new_dataset)
 
-        if self.system_model == "consequential":
-            periods = [
-                0,
-            ]
-        else:
-            periods = [0, 20, 40, 60]
+        periods = electricity_market_periods(self.system_model)
 
         new_datasets = [
             generate_regional_markets(region, period)
@@ -1158,12 +1131,7 @@ class Electricity(BaseTransformation):
 
             return self.add_geo_definition_metadata(new_dataset)
 
-        if self.system_model == "consequential":
-            periods = [
-                0,
-            ]
-        else:
-            periods = [0, 20, 40, 60]
+        periods = electricity_market_periods(self.system_model)
 
         new_datasets = [
             generate_regional_markets(region, period)
@@ -1383,12 +1351,7 @@ class Electricity(BaseTransformation):
 
             return self.add_geo_definition_metadata(new_dataset)
 
-        if self.system_model == "consequential":
-            periods = [
-                0,
-            ]
-        else:
-            periods = [0, 20, 40, 60]
+        periods = electricity_market_periods(self.system_model)
 
         new_datasets = [
             generate_regional_markets(region, period)

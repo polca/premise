@@ -11,18 +11,20 @@ Archive downloads show byte progress, transfer speed and an estimated remaining
 time. The selected archive version and date are displayed on download and cached
 reuse; the date is its creation timestamp, or its publication date when available.
 
-Approved CLIC exchange omissions match the owning dataset and exchange by name,
-reference product and location. Source and target background scope still apply;
-duplicate matching exchanges are rejected. Historical version IDs and hashes
-in the approval are evidence only and do not block later matching versions or
-metadata corrections. Each warning and audit records the actual omitted quantity
-and source exchange, alongside the original approved exchange. This policy does
-not change archive checksums or explicit recipe/lockfile verification.
+For current UVEK builds, Brightpath applies the supplier and foreground-owner
+reviews for the ecoinvent-to-UVEK route. Premise preserves the original owner
+identity during migration and retains the resulting audit. The previous pilot
+approval and omission ledgers document the earlier route. See
+[the Brightpath cleaning audit](uvek-cleaning-integration.md) for current
+qualification and missing mappings.
 
-CLIC is the standard inventory provider. The target range starts at ecoinvent **3.7**;
-3.5 and 3.6 background builds are rejected before downloading inventories.
+CLIC is the standard inventory provider. Ecoinvent 3.8 through 3.12
+backgrounds use CLIC for cut-off, consequential and EN15804 builds.
+Brightpath migrates across cut-off releases, then Premise applies
+consequential supplier rules and validates links against the actual destination.
 Older native inventory sources remain supported for migration into newer
-backgrounds. CLIC does not fall back to public workbook replacements.
+backgrounds. Commercial license screening is available for ecoinvent
+cut-off and EN15804 builds. UVEK 2026 uses the separately reviewed target below.
 
 Mapping entries may declare an `inventory_resource` pointing to packaged,
 already-reviewed inventory data in the exact destination background. The common
@@ -60,7 +62,8 @@ reviewed retained workbooks may still be part of the CLIC dependency plan.
 
 Pragmatic migration accepts inferred reverse routes, their aggregation/proxy
 losses, overlapping packaged rules using the engine's deterministic last-rule
-precedence, and documented UVEK proxies. Source and target validation, complete
+precedence for ecoinvent. The reviewed UVEK route requires an unambiguous
+supplier correspondence for each owner. Source and target validation, complete
 link coverage and valid unit conversions remain mandatory. All accepted issues
 appear in conversion audits and provenance. Use `migration_policy="strict"` to
 restore the previous gate; `allow_documented_proxies` can be set explicitly in
@@ -165,6 +168,10 @@ lockfiles record their hashes under `user_inventories`. Replaying a lockfile
 requires the same files as `additional_inventories`.
 
 ## UVEK destination integration
+
+The implementation history below records the earlier pilot and its evidence.
+[The Brightpath cleaning audit](uvek-cleaning-integration.md) describes the
+active integration and supersedes the historical qualification results.
 
 The explicit inventory target resolver separates background family, release and
 biosphere. The UVEK destination under development is **UVEK 2026 technosphere

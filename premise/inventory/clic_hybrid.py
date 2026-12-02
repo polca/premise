@@ -99,10 +99,13 @@ def plan_hybrid_inventories(
         resolve_inventory_target(version, family=family, system_model=system_model)
         # The reviewed role ledger describes ecoinvent templates. Its selection
         # baseline is independent of the destination's two background axes.
-        version = source_version or "3.12"
-        if version != "3.12":
+        from ..core.utils import load_constants
+
+        baseline = load_constants()["UVEK_BACKGROUND"]["inventory_source_version"]
+        version = source_version or baseline
+        if version != baseline:
             raise ClicInventoryError(
-                "UVEK workbook selection requires the reviewed ecoinvent 3.12 source-role baseline."
+                f"UVEK workbook selection requires the reviewed ecoinvent {baseline} source-role baseline."
             )
         source_context = {
             "family": "ecoinvent",
@@ -126,6 +129,7 @@ def plan_hybrid_inventories(
         )
     )
     pending = list(extra_nodes)
+
     scenarios = list(scenarios) or [{}]
     for sector in sectors:
         for filename in specification["sector_mappings"].get(sector, ()):
@@ -347,6 +351,12 @@ def import_retained_inventories(
     """Reuse only preparation certified for the same source graph and CLIC inputs."""
     from .clic_download import _write_json
     from .clic_harmonize import _gzip_write
+    from .inventory_imports import (
+        BIOSPHERE_MIGRATION_CACHE_VERSION,
+        FILEPATH_CLASSIFICATIONS,
+        FILEPATH_CONSEQUENTIAL_BLACKLIST,
+    )
+    from .profiles import PROFILE_PATH
 
     target = resolve_inventory_target(version, family=family, system_model=system_model)
     family = target.technosphere.family
@@ -398,12 +408,26 @@ def import_retained_inventories(
     fingerprint = content_hash(
         {
             "schema": 1,
+            "biosphere_preparation_version": BIOSPHERE_MIGRATION_CACHE_VERSION,
+            "classifications": hashlib.sha256(
+                FILEPATH_CLASSIFICATIONS.read_bytes()
+            ).hexdigest(),
+            "profiles": hashlib.sha256(PROFILE_PATH.read_bytes()).hexdigest(),
             "plan": plan.fingerprint,
             "workbooks": hashes,
             "version": version,
             "system_model": system_model,
             "family": family,
             "biosphere_name": biosphere_name,
+            **(
+                {
+                    "consequential_blacklist": hashlib.sha256(
+                        FILEPATH_CONSEQUENTIAL_BLACKLIST.read_bytes()
+                    ).hexdigest(),
+                }
+                if system_model == "consequential"
+                else {}
+            ),
             "uncertainty": keep_uncertainty,
             "signature": cache_signature,
         }
@@ -848,12 +872,19 @@ def _prepare_family_records(
                 raise ClicInventoryError("Duplicate owned workbook record identity.")
             originals[code] = copy.deepcopy(provenance)
             native_biosphere[code] = activity.pop(NATIVE_BIOSPHERE, [])
-            if activity.get("database") and activity.get("code"):
-                qualified[(activity["database"], activity["code"])] = code
+            source_code = activity.get("code")
+            if activity.get("database") and source_code:
+                qualified[(activity["database"], source_code)] = code
             activity.update(database="__clic__", code=code)
             by_identity[_key(activity_identity(activity))].append(code)
             records.append(activity)
-            rows.append({"activity_code": code, "background": background})
+            rows.append(
+                {
+                    "activity_code": code,
+                    "source_activity_code": source_code,
+                    "background": background,
+                }
+            )
     destination = {}
     for activity in database:
         if not activity.get("database") or not activity.get("code"):

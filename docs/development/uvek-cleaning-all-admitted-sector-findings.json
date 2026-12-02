@@ -1,0 +1,2236 @@
+{
+  "scenario": {
+    "model": "remind",
+    "pathway": "SSP2-NPi",
+    "year": 2050,
+    "sectors": [
+      "biomass",
+      "electricity",
+      "heat",
+      "cement",
+      "steel",
+      "mining",
+      "renewable",
+      "cdr",
+      "fuels",
+      "ships",
+      "buses",
+      "two_wheelers",
+      "trains",
+      "cars",
+      "trucks",
+      "final energy",
+      "battery"
+    ]
+  },
+  "target": {
+    "technosphere": {
+      "family": "uvek",
+      "version": "2026",
+      "system_model": "cutoff"
+    },
+    "biosphere": {
+      "family": "ecoinvent",
+      "version": "3.10"
+    }
+  },
+  "brightpath": {
+    "branch": "cleaning",
+    "snapshot_head": "14eb5e59dfaa8bbdf411e224c963a10b7c702224",
+    "includes_uncommitted_mapping_edits": true,
+    "migration_manifest_sha256": "826d90d7b72fad3b6046843e985e18f4ac65342d0bf810f3cac941ec66ad6817"
+  },
+  "clic_archive": {
+    "zenodo_record": "24278693",
+    "archive_sha256": "c25dd435fbfe8f1a34d7489ec9b23622663b9a7620aa8f0956d9656833f195a6"
+  },
+  "roots": [
+    "battery-cell-production-li-ion-lto",
+    "battery-central-control-and-protection-unit-production",
+    "battery-monitoring-and-central-control-system-production-lithium-ion-nmc955",
+    "biodiesel-production-via-transesterification-from-palm-oil-energy-allocation",
+    "biodiesel-production-via-transesterification-from-rapeseed-oil-energy-allocation",
+    "biomethane-gaseous-5-bar-from-sewage-sludge-fermentation-at-fuelling-station",
+    "biomethane-production-from-biogas-upgrading-using-amine-scrubbing",
+    "carbon-dioxide-captured-and-stored-at-wood-burning-power-plant-pipeline-200km-storage-1000m",
+    "carbon-dioxide-captured-and-stored-from-a-hydrogen-production-plant-using-steam-methane-reforming-of-biomethane",
+    "carbon-dioxide-captured-and-stored-with-a-solvent-based-direct-air-capture-system-1mtco2",
+    "carbon-dioxide-captured-and-stored-with-a-solvent-based-direct-air-capture-system-1mtco2-with-hydrogen-heat-and-grid-electricity",
+    "carbon-dioxide-captured-and-stored-with-a-solvent-based-direct-air-capture-system-1mtco2-with-industrial-steam-heat-and-grid-electricity",
+    "carbon-dioxide-captured-and-stored-with-a-sorbent-based-direct-air-capture-system-100ktco2-with-heat-pump-heat-and-grid-electricity",
+    "carbon-dioxide-captured-at-cement-production-plant-using-direct-separation",
+    "carbon-dioxide-captured-at-cement-production-plant-using-monoethanolamine",
+    "carbon-dioxide-captured-at-cement-production-plant-using-oxyfuel",
+    "carbon-dioxide-captured-at-pig-iron-production-plant-using-monoethanolamine",
+    "carbon-dioxide-captured-at-steel-production-plant-using-direct-reduction-iron-using-vacuum-pressure-swing-adsorption",
+    "carbon-dioxide-captured-at-steel-production-plant-using-vacuum-pressure-swing-adsorption",
+    "carbon-disulfide-production",
+    "charger-production-road-vehicle-onboard",
+    "charging-station-3kw",
+    "converter-production-heavy-duty-vehicle-auxiliary-dc-800-v-to-24-v",
+    "converter-production-road-vehicle-auxiliary-dc",
+    "diesel-production-from-methanol-hydrogen-from-coal-gasification-energy-allocation",
+    "diesel-production-from-methanol-hydrogen-from-coal-gasification-with-ccs-energy-allocation",
+    "diesel-production-from-methanol-hydrogen-from-electrolysis-co2-from-dac-energy-allocation",
+    "diesel-production-from-methanol-market-average-hydrogen-co2-from-dac-energy-allocation",
+    "diesel-production-synthetic-fischer-tropsch-process-from-natural-gas-energy-allocation",
+    "diesel-production-synthetic-fischer-tropsch-process-hydrogen-from-coal-gasification-energy-allocation",
+    "diesel-production-synthetic-fischer-tropsch-process-hydrogen-from-coal-gasification-with-ccs-energy-allocation",
+    "diesel-production-synthetic-fischer-tropsch-process-hydrogen-from-electrolysis-energy-allocation",
+    "diesel-production-synthetic-fischer-tropsch-process-hydrogen-from-wood-gasification-energy-allocation",
+    "diesel-production-synthetic-fischer-tropsch-process-hydrogen-from-wood-gasification-with-ccs-energy-allocation",
+    "diesel-production-synthetic-from-fischer-tropsch-process-market-average-hydrogen-energy-allocation-at-fuelling-station",
+    "electric-motor-production-asynchronous-traction",
+    "electric-powertrain-production-two-wheeler-motor-and-controller-without-charger",
+    "electricity-production-at-110-mw-concentrating-solar-power-plant-with-thermal-energy-storage",
+    "electricity-production-at-biomass-fired-igcc-power-plant",
+    "electricity-production-at-biomass-fired-igcc-power-plant-post-pipeline-200km-storage-1000m",
+    "electricity-production-at-hard-coal-fired-igcc-power-plant",
+    "electricity-production-at-hard-coal-fired-igcc-power-plant-pre-pipeline-200km-storage-1000m",
+    "electricity-production-at-lignite-fired-igcc-power-plant",
+    "electricity-production-at-lignite-fired-igcc-power-plant-pre-pipeline-200km-storage-1000m",
+    "electricity-production-at-natural-gas-fired-combined-cycle-power-plant-post-pipeline-200km-storage-1000m",
+    "electricity-production-from-hydrogen-fired-one-gigawatt-gas-turbine-for-grid-balancing",
+    "ethanol-production-via-fermentation-from-sugarbeet-energy-allocation",
+    "ethanol-production-via-fermentation-from-sugarcane-energy-allocation",
+    "ev-charger-level-3-plugin-200-kw",
+    "exhaust-system-for-lorry",
+    "fuel-cell-balance-of-plant-production-road-vehicle",
+    "fuel-cell-stack-production-1-kwe-proton-exchange-membrane-pem",
+    "fuel-cell-system-assembly-1-kwe-proton-exchange-membrane-pem",
+    "fuel-supply-for-gasoline-vehicles",
+    "fuel-tank-assembly-compressed-natural-gas-200-bar",
+    "fuel-tank-compressed-hydrogen-gas-700bar-with-hdpe-liner",
+    "fuel-tank-for-diesel-vehicle",
+    "fuel-tank-for-diesel-vehicle-adapted-to-locomotives",
+    "gasoline-production-from-methanol-hydrogen-from-coal-gasification-energy-allocation",
+    "gasoline-production-from-methanol-hydrogen-from-coal-gasification-with-ccs-energy-allocation",
+    "gasoline-production-from-methanol-hydrogen-from-electrolysis-co2-from-dac-energy-allocation",
+    "gasoline-production-from-methanol-market-average-hydrogen-co2-from-dac-energy-allocation",
+    "gearbox-for-lorry",
+    "heat-production-from-hydrogen-fired-one-gigawatt-gas-turbine",
+    "heat-residential-by-combustion-of-biomethane-using-boiler-distributed-by-pipeline",
+    "heat-residential-by-combustion-of-liquefied-petroleum-gas-using-boiler-distributed-by-pipeline",
+    "heat-residential-by-combustion-of-methanol-using-boiler-distributed-by-truck-produced-by-electrolysis-pem-using-electricity-from-grid-and-carbon-sourced-from-da",
+    "heat-residential-by-combustion-of-methanol-using-boiler-distributed-by-truck-produced-with-biomass",
+    "heat-residential-by-combustion-of-methanol-using-boiler-distributed-by-truck-produced-with-coal",
+    "hydrogen-fuel-tank-control-system-production-truck-350-bar",
+    "hydrogen-fuel-tank-production-truck-cylinder-350-bar",
+    "hydrogen-fuel-tank-system-production-13-m-single-deck-urban-bus",
+    "hydrogen-production-coal-gasification-with-ccs",
+    "hydrogen-production-gaseous-25-bar-from-gasification-of-woody-biomass-in-entrained-flow-gasifier-at-gasification-plant",
+    "hydrogen-production-gaseous-25-bar-from-gasification-of-woody-biomass-in-entrained-flow-gasifier-with-ccs-at-gasification-plant",
+    "hydrogen-production-gaseous-30-bar-from-pem-electrolysis-from-grid-electricity",
+    "hydrogen-production-steam-methane-reforming",
+    "hydrogen-production-steam-methane-reforming-with-ccs",
+    "hydrogen-supply-distributed-by-pipeline",
+    "internal-combustion-engine-for-lorry",
+    "internal-combustion-engine-for-lorry-adapted-to-locomotives",
+    "kerosene-production-synthetic-fischer-tropsch-process-market-average-hydrogen-energy-allocation",
+    "kerosene-production-via-fischer-tropsch-from-forest-product-non-residual-energy-allocation",
+    "lead-acid-battery-for-lorry",
+    "market-for-battery-capacity-all-solid-state-battery-oxidic",
+    "market-for-battery-capacity-all-solid-state-battery-polymer",
+    "market-for-battery-capacity-all-solid-state-battery-sulfidic",
+    "market-for-battery-capacity-lead-acid-rechargeable-stationary",
+    "market-for-battery-capacity-li-ion-lfp",
+    "market-for-battery-capacity-li-ion-lfp-stationary",
+    "market-for-battery-capacity-li-ion-li-o2",
+    "market-for-battery-capacity-li-ion-limn2o4",
+    "market-for-battery-capacity-li-ion-lto",
+    "market-for-battery-capacity-li-ion-nca",
+    "market-for-battery-capacity-li-ion-nmc111",
+    "market-for-battery-capacity-li-ion-nmc111-stationary",
+    "market-for-battery-capacity-li-ion-nmc532",
+    "market-for-battery-capacity-li-ion-nmc532-stationary",
+    "market-for-battery-capacity-li-ion-nmc622",
+    "market-for-battery-capacity-li-ion-nmc622-stationary",
+    "market-for-battery-capacity-li-ion-nmc811",
+    "market-for-battery-capacity-li-ion-nmc811-stationary",
+    "market-for-battery-capacity-li-ion-nmc955",
+    "market-for-battery-capacity-li-ion-nmc955-stationary",
+    "market-for-battery-capacity-li-sulfur-li-s",
+    "market-for-battery-capacity-redox-flow-vanadium-stationary",
+    "market-for-battery-capacity-sodium-ion-sib",
+    "market-for-battery-capacity-sodium-ion-sib-stationary",
+    "mechanical-powertrain-production-motorcycle-gasoline",
+    "methane-from-electrochemical-methanation-with-carbon-from-atmosphere",
+    "methane-from-electrochemical-methanation-with-carbon-from-atmosphere-using-heat-pump-heat",
+    "methane-from-electrochemical-methanation-with-carbon-from-atmosphere-using-waste-heat",
+    "methane-from-electrochemical-methanation-with-carbon-from-cement-plant",
+    "methane-from-electrochemical-methanation-with-carbon-from-municipal-waste-incineration-plant",
+    "methane-synthetic-gaseous-5-bar-from-coal-based-hydrogen-at-fuelling-station",
+    "power-distribution-unit-production-bus-high-voltage",
+    "preheating-of-hydrogen",
+    "preheating-of-iron-ore-pellets",
+    "retarder-for-lorry",
+    "traction-converter-production-rail-medium-voltage",
+    "traction-generator-production-synchronous-rail",
+    "traction-powertrain-production-permanent-magnet-motor",
+    "transmission-for-lorry",
+    "transport-freight-lorry-battery-electric-18-metric-ton",
+    "transport-freight-lorry-battery-electric-26-metric-ton",
+    "transport-freight-lorry-battery-electric-35-metric-ton",
+    "transport-freight-lorry-battery-electric-40-metric-ton",
+    "transport-freight-lorry-battery-electric-75-metric-ton",
+    "transport-freight-lorry-compressed-gas-18-metric-ton",
+    "transport-freight-lorry-compressed-gas-26-metric-ton",
+    "transport-freight-lorry-compressed-gas-35-metric-ton",
+    "transport-freight-lorry-compressed-gas-40-metric-ton",
+    "transport-freight-lorry-compressed-gas-75-metric-ton",
+    "transport-freight-lorry-diesel-18-metric-ton",
+    "transport-freight-lorry-diesel-26-metric-ton",
+    "transport-freight-lorry-diesel-35-metric-ton",
+    "transport-freight-lorry-diesel-40-metric-ton",
+    "transport-freight-lorry-diesel-75-metric-ton",
+    "transport-freight-lorry-fuel-cell-electric-18-metric-ton",
+    "transport-freight-lorry-fuel-cell-electric-26-metric-ton",
+    "transport-freight-lorry-fuel-cell-electric-35-metric-ton",
+    "transport-freight-lorry-fuel-cell-electric-40-metric-ton",
+    "transport-freight-lorry-fuel-cell-electric-75-metric-ton",
+    "transport-freight-sea-container-ship-powered-with-biodiesel",
+    "transport-freight-sea-container-ship-powered-with-liquid-ammonia",
+    "transport-freight-train-diesel-electric",
+    "transport-freight-train-electric",
+    "transport-freight-train-fuel-cell-hydrogen",
+    "transport-freight-train-fuel-cell-hydrogen-2",
+    "transport-freight-train-fuel-cell-hydrogen-3",
+    "transport-freight-train-fuel-cell-hydrogen-4",
+    "transport-freight-train-fuel-cell-hydrogen-5",
+    "transport-freight-train-fuel-cell-hydrogen-6",
+    "transport-motorbike-battery-electric-11-35kw",
+    "transport-motorbike-gasoline-11-35kw-euro-5",
+    "transport-passenger-bus-battery-electric-overnight-charging-13m-single-deck-urban-bus",
+    "transport-passenger-bus-compressed-gas-13m-single-deck-urban-bus-euro-vi",
+    "transport-passenger-bus-diesel-13m-single-deck-urban-bus-euro-vi",
+    "transport-passenger-bus-fuel-cell-electric-13m-single-deck-urban-bus",
+    "transport-passenger-car-battery-electric-medium",
+    "transport-passenger-car-battery-electric-van",
+    "transport-passenger-car-compressed-gas-medium-euro-6",
+    "transport-passenger-car-compressed-gas-mini-euro-6",
+    "transport-passenger-car-compressed-gas-van-euro-6",
+    "transport-passenger-car-diesel-medium-euro-6",
+    "transport-passenger-car-fuel-cell-electric-medium",
+    "transport-passenger-car-fuel-cell-electric-mini",
+    "transport-passenger-car-fuel-cell-electric-van",
+    "transport-passenger-car-gasoline-medium-euro-6",
+    "transport-passenger-car-gasoline-mini-euro-6",
+    "transport-passenger-car-gasoline-van-euro-6",
+    "transport-passenger-car-plugin-gasoline-hybrid-mini-euro-6",
+    "transport-passenger-car-plugin-gasoline-hybrid-van-euro-6",
+    "treatment-of-sulfidic-tailings-flocculation-flotation-process",
+    "treatment-of-sulfidic-tailings-generic-backfilling",
+    "treatment-of-sulfidic-tailings-roasting-and-leaching",
+    "xanthate-production"
+  ],
+  "cohorts": [
+    {
+      "profile": {
+        "biosphere": {
+          "family": "ecoinvent",
+          "version": "3.9"
+        },
+        "technosphere": {
+          "family": "ecoinvent",
+          "system_model": "cutoff",
+          "version": "3.9"
+        }
+      },
+      "activities": 204,
+      "findings": [
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for wastewater, average (Europe without Switzerland). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for wastewater, average",
+            "wastewater, average",
+            "Europe without Switzerland",
+            "cubic meter"
+          ],
+          "rule": "bp-abc1d07ff55a5bbe",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "12-dichloro-11-difluoroethane-r-132b-production",
+            "binder-production-pvdf-for-sib-battery",
+            "hard-carbon-from-pitch-for-sib-battery",
+            "nickel-carbonate-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for pitch (Europe without Switzerland). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for pitch",
+            "pitch",
+            "Europe without Switzerland",
+            "kilogram"
+          ],
+          "rule": "bp-d700fe3d29d48083",
+          "disposition": "unresolved",
+          "owners": [
+            "hard-carbon-from-pitch-for-sib-battery"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for holmium oxide (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for holmium oxide",
+            "holmium oxide",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-607f324065d6487f",
+          "disposition": "unresolved",
+          "owners": [
+            "holmium-production-calcium-reduction"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for battery separator (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for battery separator",
+            "battery separator",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-487660780788dc2f",
+          "disposition": "unresolved",
+          "owners": [
+            "battery-cell-production-sib-with-nmmt-cathode-and-fossil-hc-anode"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market group for municipal solid waste (Europe without Switzerland). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market group for municipal solid waste",
+            "municipal solid waste",
+            "Europe without Switzerland",
+            "kilogram"
+          ],
+          "rule": "bp-168324086066bce9",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "module-packaging-for-li-o2-battery",
+            "terminals-production-for-li-o2-battery"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "water production, deionised (Europe without Switzerland). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "water production, deionised",
+            "water, deionised",
+            "Europe without Switzerland",
+            "kilogram"
+          ],
+          "rule": "bp-89b0ace02c127879",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "nickel-carbonate-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for nickel sulfate (GLO). Over 91% of the market is nickel sulfate allocated from cobalt production. The legacy recipe represents that entire branch as a multiple of a native cobalt-metal inventory whose documentation excludes further-treatment emissions and tailings. The old allocation ratio does not establish that those omitted stages are covered. The other branch expands an older sulfate process across hundreds of dependencies.",
+          "source": [
+            "market for nickel sulfate",
+            "nickel sulfate",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-c18af03acca016b9",
+          "disposition": "reject",
+          "owners": [
+            "nickel-carbonate-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for manganese dioxide (GLO). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for manganese dioxide",
+            "manganese dioxide",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-12872d805d95ab97",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "nmmt-active-material-production-for-sib-battery"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for casting, aluminium, lost-wax (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for casting, aluminium, lost-wax",
+            "casting, aluminium, lost-wax",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-9dba49829fbe9454",
+          "disposition": "unresolved",
+          "owners": [
+            "pack-packaging-for-li-o2-battery"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for dolomite (RoW). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for dolomite",
+            "dolomite",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-5943576bea71c0de",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "pre-reduced-vanadium-pentoxide-bearing-magnetite-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for hard coal (ZA). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for hard coal",
+            "hard coal",
+            "ZA",
+            "kilogram"
+          ],
+          "rule": "bp-2860f66bf905dca7",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "pre-reduced-vanadium-pentoxide-bearing-magnetite-production",
+            "vanadium-pentoxide-bearing-cast-iron-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste steel (RoW). The ecoinvent waste-steel market includes collection and delivery to landfill and municipal incineration. The mapped UVEK building-waste dataset adds deconstruction and models different disposal steps. The native bulk-iron sorting service includes collection and sorting for recycling. The SOEC stack foreground records a signed steel waste handoff and gives no separate sorting or recycling scenario. Gerloff lists the scrap-steel market and bulk-iron sorting as distinct services. A landfill-only or incineration-only link would also remove part of the market treatment service.",
+          "source": [
+            "market for waste steel",
+            "waste steel",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-18181f17b4327024",
+          "disposition": "reject",
+          "owners": [
+            "pre-reduced-vanadium-pentoxide-bearing-magnetite-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for solvent, organic (GLO). The source solvent market draws predominantly on explicitly weighted hydrocarbon suppliers and includes allocated co-product stock. The native model equally weights fifteen different solvents. The generic functional label masks a different material supply.",
+          "source": [
+            "market for solvent, organic",
+            "solvent, organic",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-2d9efe8f54fd84e5",
+          "disposition": "reject",
+          "owners": [
+            "pre-reduced-vanadium-pentoxide-bearing-magnetite-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for spent solvent mixture (CH). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for spent solvent mixture",
+            "spent solvent mixture",
+            "CH",
+            "kilogram"
+          ],
+          "rule": "bp-bce58f1fed0f56b1",
+          "disposition": "unresolved",
+          "owners": [
+            "pre-reduced-vanadium-pentoxide-bearing-magnetite-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for spent solvent mixture (Europe without Switzerland). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for spent solvent mixture",
+            "spent solvent mixture",
+            "Europe without Switzerland",
+            "kilogram"
+          ],
+          "rule": "bp-6e3f61d03dd09ea6",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "pre-reduced-vanadium-pentoxide-bearing-magnetite-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste mineral oil (CH). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for waste mineral oil",
+            "waste mineral oil",
+            "CH",
+            "kilogram"
+          ],
+          "rule": "bp-ef0d29b6fa71b9c8",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "pre-reduced-vanadium-pentoxide-bearing-magnetite-production",
+            "treatment-of-concentrating-solar-power-plant-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste mineral oil (Europe without Switzerland). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for waste mineral oil",
+            "waste mineral oil",
+            "Europe without Switzerland",
+            "kilogram"
+          ],
+          "rule": "bp-2149df101fadeeb2",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "pre-reduced-vanadium-pentoxide-bearing-magnetite-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "sodium fluoride production (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "sodium fluoride production",
+            "sodium fluoride",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-1ab902a3504c50ab",
+          "disposition": "unresolved",
+          "owners": [
+            "sodium-hexafluorophosphate-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for sodium fluoride (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for sodium fluoride",
+            "sodium fluoride",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-34ea0996de218042",
+          "disposition": "unresolved",
+          "owners": [
+            "sodium-hexafluorophosphate-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for terbium oxide (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for terbium oxide",
+            "terbium oxide",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-082cc2361b7e427d",
+          "disposition": "unresolved",
+          "owners": [
+            "terbium-production-calcium-reduction"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste reinforcement steel (CH). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for waste reinforcement steel",
+            "waste reinforcement steel",
+            "CH",
+            "kilogram"
+          ],
+          "rule": "bp-6ac3c055dea65676",
+          "disposition": "unresolved",
+          "owners": [
+            "treatment-of-concentrating-solar-power-plant-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for inert waste (RER). The ecoinvent activity includes an explicit freight or waste-treatment service with inventory burdens. The UVEK entry is documented as a placeholder with only a reference exchange. Using it would erase those burdens.",
+          "source": [
+            "market for inert waste",
+            "inert waste",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-9b61f70d244c42eb",
+          "disposition": "reject",
+          "owners": [
+            "treatment-of-concentrating-solar-power-plant-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for used nitrate salts, for solar power application (GLO). The source reference identifies a used solar-thermal nitrate salt stream. The selected UVEK target represents colour toner for printing. The supplied functions differ.",
+          "source": [
+            "market for used nitrate salts, for solar power application",
+            "used nitrate salts, for solar power application",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-eaef795b21447963",
+          "disposition": "reject",
+          "owners": [
+            "treatment-of-concentrating-solar-power-plant-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste concrete, not reinforced (CH). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for waste concrete, not reinforced",
+            "waste concrete, not reinforced",
+            "CH",
+            "kilogram"
+          ],
+          "rule": "bp-4335e9c5e2d93a7f",
+          "disposition": "unresolved",
+          "owners": [
+            "treatment-of-concentrating-solar-power-plant-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste glass (CH). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for waste glass",
+            "waste glass",
+            "CH",
+            "kilogram"
+          ],
+          "rule": "bp-954bd1c433edd37a",
+          "disposition": "unresolved",
+          "owners": [
+            "treatment-of-concentrating-solar-power-plant-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste steel (CH). The ecoinvent waste-steel market collects waste already generated, includes delivery, and sends it to a treatment mix. The UVEK building-waste dataset charges deconstruction and models different disposal steps. Substituting it would introduce a building-stage burden and remove the original delivery and treatment mix.",
+          "source": [
+            "market for waste steel",
+            "waste steel",
+            "CH",
+            "kilogram"
+          ],
+          "rule": "bp-e13cda86901e7d49",
+          "disposition": "reject",
+          "owners": [
+            "treatment-of-concentrating-solar-power-plant-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste copper (CH). The UVEK activity models building waste and adds an explicit deconstruction service. The source starts with waste already generated and models either a treatment operation or delivery to the treatment facilities. Substitution would add building demolition to the treatment of existing waste.",
+          "source": [
+            "market for waste copper",
+            "waste copper",
+            "CH",
+            "kilogram"
+          ],
+          "rule": "bp-bbe2018871b46ec4",
+          "disposition": "reject",
+          "owners": [
+            "treatment-of-concentrating-solar-power-plant-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste plastic, mixture (DE). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for waste plastic, mixture",
+            "waste plastic, mixture",
+            "DE",
+            "kilogram"
+          ],
+          "rule": "bp-e172491d6da0b115",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "treatment-of-electrolyzer-balance-of-plant-1mwe-pem"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for copper scrap, sorted, pressed (GLO). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for copper scrap, sorted, pressed",
+            "copper scrap, sorted, pressed",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-cd8dc6a127ecae94",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "treatment-of-periphericals-for-vrfb-system",
+            "treatment-of-stack-for-vrfb-system"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for methylsulfonic acid (GLO). The source reference is methylsulfonic acid. The UVEK inventory supplies Formic acid from methyl formate, at plant. Their documented chemical identities differ, so matching the mass unit does not preserve the supplied substance.",
+          "source": [
+            "market for methylsulfonic acid",
+            "methylsulfonic acid",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-bd607c2b482c81a5",
+          "disposition": "reject",
+          "owners": [
+            "trifluoromethanesulphonyl-fluoride-cf3so2f-production-for-lis-battery"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for methyl chloride (RoW). The source is ethyl methyl carbonate or methyl chloride. The target supplies a distinct iodinated compound.",
+          "source": [
+            "market for methyl chloride",
+            "methyl chloride",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-6fd5919e0822eac8",
+          "disposition": "reject",
+          "owners": [
+            "trimethylchlorosilane-production-for-lis-battery"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for methyl chloride (RER). The source is ethyl methyl carbonate or methyl chloride. The target supplies a distinct iodinated compound.",
+          "source": [
+            "market for methyl chloride",
+            "methyl chloride",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-98149d0b09d8c1c4",
+          "disposition": "reject",
+          "owners": [
+            "trimethylchlorosilane-production-for-lis-battery"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for conveyor belt (GLO). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for conveyor belt",
+            "conveyor belt",
+            "GLO",
+            "meter"
+          ],
+          "rule": "bp-1cec8621edcd6a08",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "vanadium-bearing-magnetite-production-2"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for industrial machine, heavy, unspecified (RoW). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for industrial machine, heavy, unspecified",
+            "industrial machine, heavy, unspecified",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-158077bc2cebae56",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "vanadium-bearing-magnetite-production-2"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for mine infrastructure, open cast, ilmenite from hard-rock ore (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for mine infrastructure, open cast, ilmenite from hard-rock ore",
+            "mine infrastructure, open cast, ilmenite from hard-rock ore",
+            "GLO",
+            "unit"
+          ],
+          "rule": "bp-ef2d0f2c82b1e1b1",
+          "disposition": "unresolved",
+          "owners": [
+            "vanadium-bearing-magnetite-production-2"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for petrol, unleaded (RoW). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for petrol, unleaded",
+            "petrol, unleaded",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-a3c515458cd0a130",
+          "disposition": "unresolved",
+          "owners": [
+            "vanadium-bearing-magnetite-production-2"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for recultivation, ilmenite mine (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for recultivation, ilmenite mine",
+            "recultivation, ilmenite mine",
+            "GLO",
+            "square meter"
+          ],
+          "rule": "bp-1db267d42c18e2bd",
+          "disposition": "unresolved",
+          "owners": [
+            "vanadium-bearing-magnetite-production-2"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for electric arc furnace dust (Europe without Switzerland). One nested landfill recipe uses electricity and water suppliers whose original bindings have changed. These include the Australian grid link and several regional tap-water links. The complete regional utility substitutions need fresh evidence before retaining the helper.",
+          "source": [
+            "market for electric arc furnace dust",
+            "electric arc furnace dust",
+            "Europe without Switzerland",
+            "kilogram"
+          ],
+          "rule": "bp-434f170fb4106a3a",
+          "disposition": "pending",
+          "owners": [
+            "vanadium-pentoxide-bearing-cast-iron-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for electric arc furnace dust (RoW). One nested landfill recipe uses electricity and water suppliers whose original bindings have changed. These include the Australian grid link and several regional tap-water links. The complete regional utility substitutions need fresh evidence before retaining the helper.",
+          "source": [
+            "market for electric arc furnace dust",
+            "electric arc furnace dust",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-48a25254b225ab37",
+          "disposition": "pending",
+          "owners": [
+            "vanadium-pentoxide-bearing-cast-iron-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for electric arc furnace slag (Europe without Switzerland). The recovery handoff ends at an empty cut-off stock with no inventory burden. The market helper still uses a rejected landfill treatment for part of the waste (bp-4ee8715e8818e111). That dependency changes the delivered grid stage and prevents approval of the full market.",
+          "source": [
+            "market for electric arc furnace slag",
+            "electric arc furnace slag",
+            "Europe without Switzerland",
+            "kilogram"
+          ],
+          "rule": "bp-1d476bd3d46cb4e7",
+          "disposition": "reject",
+          "owners": [
+            "vanadium-pentoxide-bearing-cast-iron-production",
+            "vanadium-slag-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for electric arc furnace slag (RoW). The stored market helper drops a nonzero share routed to recovery. That share connects to a cut-off stock, and the active review already rejects deleting the nonzero handoff to that stock. Keeping the other landfill and freight links does not preserve the recovery routing.",
+          "source": [
+            "market for electric arc furnace slag",
+            "electric arc furnace slag",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-fa554a8b5b5e0804",
+          "disposition": "reject",
+          "owners": [
+            "vanadium-pentoxide-bearing-cast-iron-production",
+            "vanadium-slag-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for iron scrap, sorted, pressed (RoW). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for iron scrap, sorted, pressed",
+            "iron scrap, sorted, pressed",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-e4d29736d626d202",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "vanadium-pentoxide-bearing-cast-iron-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for sodium sulfate, anhydrite (RER). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for sodium sulfate, anhydrite",
+            "sodium sulfate, anhydrite",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-501714855d082f7e",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "vanadium-pentoxide-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for iron scrap, unsorted (GLO). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for iron scrap, unsorted",
+            "iron scrap, unsorted",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-c4d523bcaba06d16",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "vanadium-pentoxide-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for ammonium sulfate (RoW). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for ammonium sulfate",
+            "ammonium sulfate",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-b415c79ef3395000",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "vanadium-pentoxide-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for electric arc furnace secondary metallurgy slag (RoW). The stored market helper drops a nonzero share routed to recovery. That share connects to a cut-off stock, and the active review already rejects deleting the nonzero handoff to that stock. Keeping the other landfill and freight links does not preserve the recovery routing.",
+          "source": [
+            "market for electric arc furnace secondary metallurgy slag",
+            "electric arc furnace secondary metallurgy slag",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-90d430e673cde906",
+          "disposition": "reject",
+          "owners": [
+            "vanadium-slag-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for ferromanganese, high-coal, 74.5% Mn (GLO). Both represent the same high-coal alloy grade and named production basis. The source carries manganese concentrate in its input market and its alloy market explicitly has no delivery. The native regional inventory has a substantial sea freight leg with no commodity named in the exchange comment. Verify the legacy freight and slag boundaries before approving a direct substitute.",
+          "source": [
+            "market for ferromanganese, high-coal, 74.5% Mn",
+            "ferromanganese, high-coal, 74.5% Mn",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-2016f06332c370d1",
+          "disposition": "pending",
+          "owners": [
+            "vanadium-slag-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for hard coal (RoW). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for hard coal",
+            "hard coal",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-5ede2be860ad337d",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "vanadium-slag-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for hard coal (JP). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for hard coal",
+            "hard coal",
+            "JP",
+            "kilogram"
+          ],
+          "rule": "bp-ef1c280e44de25d7",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "vanadium-slag-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for hard coal (KR). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for hard coal",
+            "hard coal",
+            "KR",
+            "kilogram"
+          ],
+          "rule": "bp-29164e65cd34871f",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "vanadium-slag-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for propane, burned in building machine (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for propane, burned in building machine",
+            "propane, burned in building machine",
+            "GLO",
+            "megajoule"
+          ],
+          "rule": "bp-92df809e4d10f3a5",
+          "disposition": "unresolved",
+          "owners": [
+            "vanadium-slag-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for acetoacetic acid (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for acetoacetic acid",
+            "acetoacetic acid",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-19970a05738136f6",
+          "disposition": "unresolved",
+          "owners": [
+            "binder-production-pvdf-for-sib-battery"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for butene, mixed (RER w/o RU). The source market delivers a product and contains a separate positive tonne-kilometre freight link. The UVEK candidate supplies its output at the named production site with no corresponding delivery exchange or documented finished-product distribution. The substitution would drop a delivery stage.",
+          "source": [
+            "market for butene, mixed",
+            "butene, mixed",
+            "RER w/o RU",
+            "kilogram"
+          ],
+          "rule": "bp-59ed7868746e906d",
+          "disposition": "reject",
+          "owners": [
+            "binder-production-pvdf-for-sib-battery"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for butene, mixed (RU). The source market delivers a product and contains a separate positive tonne-kilometre freight link. The UVEK candidate supplies its output at the named production site with no corresponding delivery exchange or documented finished-product distribution. The substitution would drop a delivery stage.",
+          "source": [
+            "market for butene, mixed",
+            "butene, mixed",
+            "RU",
+            "kilogram"
+          ],
+          "rule": "bp-3d0b38b71aa2dee8",
+          "disposition": "reject",
+          "owners": [
+            "binder-production-pvdf-for-sib-battery"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for hydrogen, gaseous, medium pressure, merchant (RER). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for hydrogen, gaseous, medium pressure, merchant",
+            "hydrogen, gaseous, medium pressure, merchant",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-8dd9eafe3bba7d6f",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "binder-production-pvdf-for-sib-battery",
+            "carbon-monoxide-from-rwgs-for-fischer-tropsch-process-market-average-hydrogen",
+            "syngas-rwgs-production-for-fischer-tropsch-process-market-average-hydrogen"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for sodium tetrahydridoborate (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for sodium tetrahydridoborate",
+            "sodium tetrahydridoborate",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-12a50a02dac97d63",
+          "disposition": "unresolved",
+          "owners": [
+            "binder-production-pvdf-for-sib-battery"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for laminated timber element, transversally prestressed, for outdoor use (RER). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for laminated timber element, transversally prestressed, for outdoor use",
+            "laminated timber element, transversally prestressed, for outdoor use",
+            "RER",
+            "cubic meter"
+          ],
+          "rule": "bp-93ee78d8de9d24cd",
+          "disposition": "unresolved",
+          "owners": [
+            "bipolar-plate-production-for-vrfb-system"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for core board (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for core board",
+            "core board",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-6405b8335e873e4f",
+          "disposition": "unresolved",
+          "owners": [
+            "bipolar-plate-production-for-vrfb-system"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for EUR-flat pallet (RER). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for EUR-flat pallet",
+            "EUR-flat pallet",
+            "RER",
+            "unit"
+          ],
+          "rule": "bp-a565c3865fb33f66",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "bipolar-plate-production-for-vrfb-system"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for solid bleached and unbleached board carton (RER). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for solid bleached and unbleached board carton",
+            "solid bleached and unbleached board carton",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-dc31a9f499822217",
+          "disposition": "unresolved",
+          "owners": [
+            "bipolar-plate-production-for-vrfb-system"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for synthetic graphite, battery grade (RoW). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for synthetic graphite, battery grade",
+            "synthetic graphite, battery grade",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-6738809955ecd4d5",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "bipolar-plate-production-for-vrfb-system"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for lubricating oil (RER). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for lubricating oil",
+            "lubricating oil",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-4f69327dbf9d3e42",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "bipolar-plate-production-for-vrfb-system"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for zeolite, powder (GLO). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for zeolite, powder",
+            "zeolite, powder",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-8bbb01130472bd02",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "carbon-dioxide-captured-at-steel-production-plant-using-direct-reduction-iron-using-vacuum-pressure-swing-adsorption"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for waste zeolite (RoW). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for waste zeolite",
+            "waste zeolite",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-6e92a90be37a3d27",
+          "disposition": "unresolved",
+          "owners": [
+            "carbon-dioxide-captured-at-steel-production-plant-using-direct-reduction-iron-using-vacuum-pressure-swing-adsorption"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for sulfidic tailings, from copper mine operation (ZM). The source market passes the whole waste quantity through to one verified tailings impoundment. Replacing that treatment with the generic UVEK off-site entry would change the groundwater release profile. At least two relevant metals in corresponding groundwater compartments differ by a factor of ten or more per kilogram of waste.",
+          "source": [
+            "market for sulfidic tailings, from copper mine operation",
+            "sulfidic tailings, from copper mine operation",
+            "ZM",
+            "kilogram"
+          ],
+          "rule": "bp-d79552cf92e20874",
+          "disposition": "reject",
+          "owners": [
+            "cobalt-hydroxide-via-hydrometallurigcal-ore-procesing-economic-allocation"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for ceramic tile (GLO). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for ceramic tile",
+            "ceramic tile",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-688374518770ccba",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "concentrating-solar-power-plant-construction-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for flat glass, coated (RER). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for flat glass, coated",
+            "flat glass, coated",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-49570b4c4014afaf",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "concentrating-solar-power-plant-construction-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for nitrate salts, for solar power application (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for nitrate salts, for solar power application",
+            "nitrate salts, for solar power application",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-cfcab3636e7a220d",
+          "disposition": "unresolved",
+          "owners": [
+            "concentrating-solar-power-plant-construction-110-mw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for magnetite (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for magnetite",
+            "magnetite",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-a756bfb30d94e11d",
+          "disposition": "unresolved",
+          "owners": [
+            "ammonia-synthesis-catalyst-production"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "treatment of inert waste, sanitary landfill (RER). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "treatment of inert waste, sanitary landfill",
+            "inert waste",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-77c42f7980b13c0c",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "electricity-production-at-biomass-fired-igcc-power-plant",
+            "electricity-production-at-biomass-fired-igcc-power-plant-post-pipeline-200km-storage-1000m"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for dimethyl carbonate (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for dimethyl carbonate",
+            "dimethyl carbonate",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-30a490e8e65d619a",
+          "disposition": "unresolved",
+          "owners": [
+            "electrolyte-production-sib"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for titanium (GLO). The exact supplier needs one unambiguous reviewed rule.",
+          "source": [
+            "market for titanium",
+            "titanium",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": null,
+          "disposition": "unresolved",
+          "owners": [
+            "electrolyzer-production-1mwe-pem-stack"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": {
+        "biosphere": {
+          "family": "ecoinvent",
+          "version": "3.8"
+        },
+        "technosphere": {
+          "family": "ecoinvent",
+          "system_model": "cutoff",
+          "version": "3.8"
+        }
+      },
+      "activities": 178,
+      "findings": [
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for spent solvent mixture (Europe without Switzerland). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for spent solvent mixture",
+            "spent solvent mixture",
+            "Europe without Switzerland",
+            "kilogram"
+          ],
+          "rule": "bp-6e3f61d03dd09ea6",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "aluminium-collector-foil-for-li-ion-battery",
+            "copper-collector-foil-for-li-ion-battery"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for spent solvent mixture (CH). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for spent solvent mixture",
+            "spent solvent mixture",
+            "CH",
+            "kilogram"
+          ],
+          "rule": "bp-bce58f1fed0f56b1",
+          "disposition": "unresolved",
+          "owners": [
+            "aluminium-collector-foil-for-li-ion-battery",
+            "copper-collector-foil-for-li-ion-battery"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for spent solvent mixture (RoW). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for spent solvent mixture",
+            "spent solvent mixture",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-58981d0406fe685b",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "aluminium-collector-foil-for-li-ion-battery",
+            "copper-collector-foil-for-li-ion-battery"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for nickel sulfate (GLO). Over 91% of the market is nickel sulfate allocated from cobalt production. The legacy recipe represents that entire branch as a multiple of a native cobalt-metal inventory whose documentation excludes further-treatment emissions and tailings. The old allocation ratio does not establish that those omitted stages are covered. The other branch expands an older sulfate process across hundreds of dependencies.",
+          "source": [
+            "market for nickel sulfate",
+            "nickel sulfate",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-c18af03acca016b9",
+          "disposition": "reject",
+          "owners": [
+            "nmc111-hydroxide",
+            "nmc811-hydroxide"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for manganese sulfate (GLO). About 14% of the source supply is allocated manganese sulfate from manganese dioxide manufacture. Both branches of the legacy helper expand the same dedicated sulfate model, which uses concentrate and sulfur dioxide. It replaces the distinct manganese-oxide and sulfuric-acid coproduct route with a second copy of a large older production model.",
+          "source": [
+            "market for manganese sulfate",
+            "manganese sulfate",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-8fa6bb43a07f3b4e",
+          "disposition": "reject",
+          "owners": [
+            "nmc111-hydroxide",
+            "nmc811-hydroxide"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for sodium hydroxide, without water, in 50% solution state (RoW). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for sodium hydroxide, without water, in 50% solution state",
+            "sodium hydroxide, without water, in 50% solution state",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-d7d358d48a007a28",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "refining-of-vegetable-oil-from-oil-palm"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for sodium hydroxide, without water, in 50% solution state (US). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for sodium hydroxide, without water, in 50% solution state",
+            "sodium hydroxide, without water, in 50% solution state",
+            "US",
+            "kilogram"
+          ],
+          "rule": "bp-c7663e128351eb8f",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "refining-of-vegetable-oil-from-oil-palm"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for polyacrylamide (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for polyacrylamide",
+            "polyacrylamide",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-656e502f8a1766b9",
+          "disposition": "unresolved",
+          "owners": [
+            "treatment-of-sulfidic-tailings-flocculation-flotation-process"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "treatment of wastewater, average, wastewater treatment (Europe without Switzerland). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "treatment of wastewater, average, wastewater treatment",
+            "wastewater, average",
+            "Europe without Switzerland",
+            "cubic meter"
+          ],
+          "rule": "bp-14c85826881a6371",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "treatment-of-sulfidic-tailings-flocculation-flotation-process"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for diesel (Europe without Switzerland). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for diesel",
+            "diesel",
+            "Europe without Switzerland",
+            "kilogram"
+          ],
+          "rule": "bp-385650baf6c0e83b",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "treatment-of-sulfidic-tailings-generic-backfilling"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for fibre, polyester (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for fibre, polyester",
+            "fibre, polyester",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-15948a5ae97a4177",
+          "disposition": "unresolved",
+          "owners": [
+            "treatment-of-sulfidic-tailings-generic-backfilling"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for nylon 6 (RER). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for nylon 6",
+            "nylon 6",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-1d02d57e06e24b45",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "treatment-of-sulfidic-tailings-generic-backfilling"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for cement, Portland (Europe without Switzerland). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for cement, Portland",
+            "cement, Portland",
+            "Europe without Switzerland",
+            "kilogram"
+          ],
+          "rule": "bp-2636fda034da7300",
+          "disposition": "unresolved",
+          "owners": [
+            "treatment-of-sulfidic-tailings-generic-backfilling"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "cement production, type S (US). The ecoinvent cement uses about 0.142 kg of clinker per kilogram. The UVEK cement uses about 0.904 kg. The candidate changes the binder formulation and kiln burden for this grade.",
+          "source": [
+            "cement production, type S",
+            "cement, type S",
+            "US",
+            "kilogram"
+          ],
+          "rule": "bp-17a0829ff4fde55d",
+          "disposition": "reject",
+          "owners": [
+            "treatment-of-sulfidic-tailings-generic-backfilling"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for vinyl carbonate (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for vinyl carbonate",
+            "vinyl carbonate",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-fc047c72b6020ab2",
+          "disposition": "unresolved",
+          "owners": [
+            "vinyl-carbonate"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for dimethyl carbonate (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for dimethyl carbonate",
+            "dimethyl carbonate",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-30a490e8e65d619a",
+          "disposition": "unresolved",
+          "owners": [
+            "electrolyte-for-li-ion-battery"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for compost (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "market for compost",
+            "compost",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-ae632332ea38e930",
+          "disposition": "unresolved",
+          "owners": [
+            "farming-and-supply-of-fresh-fruit-bunches-ffbs-for-palm-oil"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for inorganic nitrogen fertiliser, as N (ID). Both references use the same nutrient mass basis. Their linked fertiliser carriers differ. At least a third of the normalized nutrient share would move between formulations, changing the production and delivery mix serving this market.",
+          "source": [
+            "market for inorganic nitrogen fertiliser, as N",
+            "inorganic nitrogen fertiliser, as N",
+            "ID",
+            "kilogram"
+          ],
+          "rule": "bp-ab4e383b592be518",
+          "disposition": "reject",
+          "owners": [
+            "farming-and-supply-of-fresh-fruit-bunches-ffbs-for-palm-oil"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for pesticide, unspecified (GLO). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for pesticide, unspecified",
+            "pesticide, unspecified",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-1e5665194f1a7a40",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "farming-and-supply-of-fresh-fruit-bunches-ffbs-for-palm-oil"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for inorganic phosphorus fertiliser, as P2O5 (ID). The source provides one kilogram of agricultural phosphorus fertiliser on a P2O5 basis. The native target purchases 1.223 kilograms of likewise labelled P2O5 inputs for its one-kilogram reference. There is no documented correction for the extra amount, so a factor of one is insufficient evidence to approve the candidate.",
+          "source": [
+            "market for inorganic phosphorus fertiliser, as P2O5",
+            "inorganic phosphorus fertiliser, as P2O5",
+            "ID",
+            "kilogram"
+          ],
+          "rule": "bp-342b0acc67aa560e",
+          "disposition": "reject",
+          "owners": [
+            "farming-and-supply-of-fresh-fruit-bunches-ffbs-for-palm-oil"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for inorganic potassium fertiliser, as K2O (ID). Both references deliver mineral potassium on the same K2O basis. The UVEK inventory uses a European chloride and sulfate mix. The suitability of this proxy for the source\u2019s regional fertiliser mix and storehouse supply still needs evidence. The source assigns a material share to other carriers such as nitrate or NPK fertiliser.",
+          "source": [
+            "market for inorganic potassium fertiliser, as K2O",
+            "inorganic potassium fertiliser, as K2O",
+            "ID",
+            "kilogram"
+          ],
+          "rule": "bp-498d9c2e6fa6b060",
+          "disposition": "pending",
+          "owners": [
+            "farming-and-supply-of-fresh-fruit-bunches-ffbs-for-palm-oil"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for irrigation (RoW). The ecoinvent market supplies a mix of irrigation methods with a positive surface or drip share. The native inventory supplies sprinkler irrigation only. The replacement changes the technology mix and its pumping and irrigation efficiency.",
+          "source": [
+            "market for irrigation",
+            "irrigation",
+            "RoW",
+            "cubic meter"
+          ],
+          "rule": "bp-afd07e4d1223d368",
+          "disposition": "reject",
+          "owners": [
+            "farming-and-supply-of-fresh-fruit-bunches-ffbs-for-palm-oil"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for packaging, for fertilisers (GLO). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for packaging, for fertilisers",
+            "packaging, for fertilisers",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-cf2ed054ced71820",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "farming-and-supply-of-fresh-fruit-bunches-ffbs-for-palm-oil"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for packaging, for pesticides (GLO). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for packaging, for pesticides",
+            "packaging, for pesticides",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-6073dd107b7b9ea8",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "farming-and-supply-of-fresh-fruit-bunches-ffbs-for-palm-oil"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "treatment of wastewater, average, wastewater treatment (RoW). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "treatment of wastewater, average, wastewater treatment",
+            "wastewater, average",
+            "RoW",
+            "cubic meter"
+          ],
+          "rule": "bp-35c7a09fc71ff9db",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "hydrogen-production-coal-gasification-with-ccs"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": {
+        "biosphere": {
+          "family": "ecoinvent",
+          "version": "3.12"
+        },
+        "technosphere": {
+          "family": "ecoinvent",
+          "system_model": "cutoff",
+          "version": "3.12"
+        }
+      },
+      "activities": 136,
+      "findings": [
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "battery cell production, Li-ion, NMC532 (CN). The inspected ecoinvent reference is battery cell, Li-ion, NMC532. The UVEK reference is Battery cell, NMC-622. The mapping changes the stated electrode chemistry or metal composition. Equal mass does not preserve this battery material or hardware specification.",
+          "source": [
+            "battery cell production, Li-ion, NMC532",
+            "battery cell, Li-ion, NMC532",
+            "CN",
+            "kilogram"
+          ],
+          "rule": "bp-8b019b267d41ab62",
+          "disposition": "reject",
+          "owners": [
+            "battery-cell-production-li-ion-nmc532"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for container ship (GLO). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for container ship",
+            "container ship",
+            "GLO",
+            "unit"
+          ],
+          "rule": "bp-b70ddddeca802ef5",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "transport-freight-sea-container-ship-powered-with-biodiesel",
+            "transport-freight-sea-container-ship-powered-with-liquid-ammonia"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "electrolyte production, for Li-ion battery (GLO). The source liquid electrolyte contains both dimethyl and ethylene carbonate plus a vinyl carbonate additive. The native liquid electrolyte replaces the solvent blend with ethylene carbonate alone. The salt alone does not define the electrolyte formulation.",
+          "source": [
+            "electrolyte production, for Li-ion battery",
+            "electrolyte, for Li-ion battery",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-6d218293ccf08998",
+          "disposition": "reject",
+          "owners": [
+            "battery-cell-production-li-ion-nmc955"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for methyldiethanolamine (RER). The helper matches the major reactant quantities and finished-product freight. It derives the process from a native proxy with different water accounting and direct releases. Verify the wastewater boundary and the source methyldiethanolamine release that the proxy does not separately carry.",
+          "source": [
+            "market for methyldiethanolamine",
+            "methyldiethanolamine",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-05e536a8f677ffd7",
+          "disposition": "pending",
+          "owners": [
+            "carbon-dioxide-captured-and-stored-from-a-hydrogen-production-plant-using-steam-methane-reforming-of-biomethane"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "treatment of wastewater, average, wastewater treatment (Europe without Switzerland). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "treatment of wastewater, average, wastewater treatment",
+            "wastewater, average",
+            "Europe without Switzerland",
+            "cubic meter"
+          ],
+          "rule": "bp-14c85826881a6371",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "carbon-dioxide-captured-and-stored-from-a-hydrogen-production-plant-using-steam-methane-reforming-of-biomethane"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for polyvinylidene fluoride (GLO). The source supplies polyvinylidene fluoride polymer. The selected UVEK target supplies hydrogen fluoride. Their material grades or functions are different.",
+          "source": [
+            "market for polyvinylidene fluoride",
+            "polyvinylidene fluoride",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-3e11dbba3332ecb2",
+          "disposition": "reject",
+          "owners": [
+            "cathode-nmc955-for-li-ion-battery"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for barium carbonate (GLO). The source supplies barium carbonate, strontium carbonate or a different carbonate compound. The target supplies lithium carbonate. The shared carbonate name does not preserve the chemical species or its use.",
+          "source": [
+            "market for barium carbonate",
+            "barium carbonate",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-effadcf67d6cad91",
+          "disposition": "reject",
+          "owners": [
+            "barium-titanate-production-for-capacitors"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for wastewater, average (RoW). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for wastewater, average",
+            "wastewater, average",
+            "RoW",
+            "cubic meter"
+          ],
+          "rule": "bp-3c10f9aaee8ffe42",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "gasket-production-fkm-for-vrfb-system"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for chemical, organic, basic precursors and materials (GLO). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for chemical, organic, basic precursors and materials",
+            "chemical, organic, basic precursors and materials",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-cc620f28c2eab956",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "gasket-production-fkm-for-vrfb-system"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for hydrated lime, loose (RoW). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for hydrated lime, loose",
+            "hydrated lime, loose",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-bf11d565cb47b1ca",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "gasket-production-fkm-for-vrfb-system"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for magnesium oxide (GLO). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for magnesium oxide",
+            "magnesium oxide",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-bfe333cadde4fa6d",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "gasket-production-fkm-for-vrfb-system"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for vinylidene fluoride (GLO). The source supplies vinylidene fluoride. The target supplies vinyl fluoride, a distinct monomer.",
+          "source": [
+            "market for vinylidene fluoride",
+            "vinylidene fluoride",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-73b5b823540eb127",
+          "disposition": "reject",
+          "owners": [
+            "gasket-production-fkm-for-vrfb-system"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for tetrafluoroethylene (GLO). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for tetrafluoroethylene",
+            "tetrafluoroethylene",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-18d0fd79bfe6791b",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "gasket-production-fkm-for-vrfb-system"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for battery, Li-ion, NMC532, rechargeable (GLO). The helper preserves the complete pack boundary and final freight, but replaces all NMC532 cells with NMC111 cells. The substitution changes the specified active materials and their metal demand per kilogram. The inventory provides no basis for treating those chemistries as interchangeable.",
+          "source": [
+            "market for battery, Li-ion, NMC532, rechargeable",
+            "battery, Li-ion, NMC532, rechargeable",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-3f2bdc14588c01de",
+          "disposition": "reject",
+          "owners": [
+            "battery-capacity-supply-li-ion-mix-static-ecoinvent-312"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for battery, Li-ion, NMC811, rechargeable (GLO). The helper preserves the complete pack boundary and final freight, but replaces all NMC811 cells with NMC111 cells. The substitution changes the specified active materials and their metal demand per kilogram. The inventory provides no basis for treating those chemistries as interchangeable.",
+          "source": [
+            "market for battery, Li-ion, NMC811, rechargeable",
+            "battery, Li-ion, NMC811, rechargeable",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-47a1834bbd65636b",
+          "disposition": "reject",
+          "owners": [
+            "battery-capacity-supply-li-ion-mix-static-ecoinvent-312"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for battery, Li-ion, NCA, rechargeable (GLO). The helper preserves the complete pack boundary and final freight, but replaces all NCA cells with NMC111 cells. The substitution changes the specified active materials and their metal demand per kilogram. The inventory provides no basis for treating those chemistries as interchangeable.",
+          "source": [
+            "market for battery, Li-ion, NCA, rechargeable",
+            "battery, Li-ion, NCA, rechargeable",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-d77c499a4733bd9a",
+          "disposition": "reject",
+          "owners": [
+            "battery-capacity-supply-li-ion-mix-static-ecoinvent-312"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for NMC811 oxide (RoW). The inspected ecoinvent reference is NMC811 oxide. The UVEK reference is Positive active material, NMC-622. The mapping changes the stated electrode chemistry or metal composition. Equal mass does not preserve this battery material or hardware specification.",
+          "source": [
+            "market for NMC811 oxide",
+            "NMC811 oxide",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-422f8890cdad1255",
+          "disposition": "reject",
+          "owners": [
+            "battery-cell-production-all-solid-state-battery-oxidic",
+            "battery-cell-production-all-solid-state-battery-sulfidic"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for nickel sulfate (GLO). Over 91% of the market is nickel sulfate allocated from cobalt production. The legacy recipe represents that entire branch as a multiple of a native cobalt-metal inventory whose documentation excludes further-treatment emissions and tailings. The old allocation ratio does not establish that those omitted stages are covered. The other branch expands an older sulfate process across hundreds of dependencies.",
+          "source": [
+            "market for nickel sulfate",
+            "nickel sulfate",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-c18af03acca016b9",
+          "disposition": "reject",
+          "owners": [
+            "nmc955-hydroxide"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for manganese sulfate (GLO). About 14% of the source supply is allocated manganese sulfate from manganese dioxide manufacture. Both branches of the legacy helper expand the same dedicated sulfate model, which uses concentrate and sulfur dioxide. It replaces the distinct manganese-oxide and sulfuric-acid coproduct route with a second copy of a large older production model.",
+          "source": [
+            "market for manganese sulfate",
+            "manganese sulfate",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-8fa6bb43a07f3b4e",
+          "disposition": "reject",
+          "owners": [
+            "nmc955-hydroxide"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "cobalt sulfate production (CN). The ecoinvent battery-grade sulfate is produced from cobalt hydroxide and carries its process and waste-treatment inputs. The UVEK inventory links elemental cobalt and applies negative inputs for other services. The substitution would change the feedstock and the basis for the production burdens.",
+          "source": [
+            "cobalt sulfate production",
+            "cobalt sulfate",
+            "CN",
+            "kilogram"
+          ],
+          "rule": "bp-4535df8ba0d2a220",
+          "disposition": "reject",
+          "owners": [
+            "nmc955-hydroxide"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for lithium iron phosphate (RoW). The source mixes hydrothermal and solid-state production and adds finished cathode-material transport. The native model supplies only hydrothermal material at the plant.",
+          "source": [
+            "market for lithium iron phosphate",
+            "lithium iron phosphate",
+            "RoW",
+            "kilogram"
+          ],
+          "rule": "bp-b4864c53040ba884",
+          "disposition": "reject",
+          "owners": [
+            "battery-cell-production-all-solid-state-battery-polymer"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": {
+        "biosphere": {
+          "family": "ecoinvent",
+          "version": "3.10"
+        },
+        "technosphere": {
+          "family": "ecoinvent",
+          "system_model": "cutoff",
+          "version": "3.10"
+        }
+      },
+      "activities": 35,
+      "findings": [
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for battery, lead acid, rechargeable, stationary (GLO). The source supplies a stationary valve-regulated lead-acid battery. The UVEK entry models a lorry starter battery with a different duty and construction. The two hardware uses cannot be recovered from a kilogram conversion.",
+          "source": [
+            "market for battery, lead acid, rechargeable, stationary",
+            "battery, lead acid, rechargeable, stationary",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-2aa95f1013b806b9",
+          "disposition": "reject",
+          "owners": [
+            "market-for-battery-capacity-lead-acid-rechargeable-stationary"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "sodium production, sodium chloride electrolysis, molten salt cell (RER). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "sodium production, sodium chloride electrolysis, molten salt cell",
+            "sodium",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-2a1ae0fa7f1d5caa",
+          "disposition": "unresolved",
+          "owners": [
+            "polymer-electrolyte-membrane-nafion-production"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": {
+        "biosphere": {
+          "family": "ecoinvent",
+          "version": "3.6"
+        },
+        "technosphere": {
+          "family": "ecoinvent",
+          "system_model": "cutoff",
+          "version": "3.6"
+        }
+      },
+      "activities": 31,
+      "findings": [
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "treatment of aluminium scrap, new, at refiner (RER). The source supplies a co-product of aluminium scrap treatment. The native inventory uses bauxite and includes primary alumina production. This changes the feedstock and the cut-off boundary.",
+          "source": [
+            "treatment of aluminium scrap, new, at refiner",
+            "aluminium oxide, non-metallurgical",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-2d7bd6f9508a4c17",
+          "disposition": "reject",
+          "owners": [
+            "construction-bigcc-power-plant-450mw",
+            "construction-hard-coal-igcc-power-plant-450mw",
+            "electricity-production-at-hard-coal-fired-igcc-power-plant",
+            "electricity-production-at-hard-coal-fired-igcc-power-plant-pre-pipeline-200km-storage-1000m"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for SOx retained, in hard coal flue gas desulfurisation (RER). This supplier approval is limited to its reviewed foregrounds.",
+          "source": [
+            "market for SOx retained, in hard coal flue gas desulfurisation",
+            "SOx retained, in hard coal flue gas desulfurisation",
+            "RER",
+            "kilogram"
+          ],
+          "rule": "bp-8ec82825a525039d",
+          "disposition": "outside_foreground_scope",
+          "owners": [
+            "electricity-production-at-hard-coal-fired-igcc-power-plant"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": {
+        "biosphere": {
+          "family": "ecoinvent",
+          "version": "3.7"
+        },
+        "technosphere": {
+          "family": "ecoinvent",
+          "system_model": "cutoff",
+          "version": "3.7"
+        }
+      },
+      "activities": 37,
+      "findings": [
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for glider, for electric scooter (GLO). Both manufacture the same electric-scooter body and include its end-of-life treatment. The source end-of-life branch sends most of the glider plastic fraction to landfill or dump treatment, while the UVEK branch incinerates the entire fraction. The source market still includes that end-of-life treatment.",
+          "source": [
+            "market for glider, for electric scooter",
+            "glider, for electric scooter",
+            "GLO",
+            "kilogram"
+          ],
+          "rule": "bp-10799085709611fb",
+          "disposition": "reject",
+          "owners": [
+            "motorbike-battery-electric-11-35kw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "manual dismantling of used electric scooter (GLO). No reference-flow sign decision for the exact source profile {'family': 'ecoinvent', 'version': '3.12', 'system_model': 'cutoff'}; no profile fallback is permitted.",
+          "source": [
+            "manual dismantling of used electric scooter",
+            "manual dismantling of electric scooter",
+            "GLO",
+            "unit"
+          ],
+          "rule": "bp-de7bbb22092c2263",
+          "disposition": "unresolved",
+          "owners": [
+            "motorbike-battery-electric-11-35kw"
+          ]
+        },
+        {
+          "code": "migration.uvek_supplier_quality_blocked",
+          "message": "market for maintenance, electric scooter, without battery (GLO). Both cover lifetime replacement of parts other than the battery on the same scooter. Replacement materials match, but the route taken by half the replaced rubber in UVEK needs confirmation.",
+          "source": [
+            "market for maintenance, electric scooter, without battery",
+            "maintenance, electric scooter, without battery",
+            "GLO",
+            "unit"
+          ],
+          "rule": "bp-e235ec08e7729377",
+          "disposition": "pending",
+          "owners": [
+            "transport-motorbike-battery-electric-11-35kw"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": {
+        "biosphere": {
+          "family": "ecoinvent",
+          "version": "3.11"
+        },
+        "technosphere": {
+          "family": "ecoinvent",
+          "system_model": "cutoff",
+          "version": "3.11"
+        }
+      },
+      "activities": 7,
+      "findings": []
+    }
+  ]
+}

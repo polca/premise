@@ -35,6 +35,7 @@ def one(importer, name):
             {
                 "chemical-proxy-lci-batteries-ASSB",
                 "chemical-proxy-lci-iridium-economic-proxy",
+                "pv-lean-concrete-38",
             },
         ),
         ("3.11", "cutoff", set()),
@@ -69,6 +70,31 @@ def one(importer, name):
 )
 def test_profile_version_and_system_model_boundaries(version, model, expected):
     assert {p["id"] for p in profiles(version, model)} == expected
+
+
+def test_pv_38_profile_preserves_the_reviewed_concrete_proxy():
+    edge = {
+        "name": "lean concrete production, for building construction, with cement ZN/D, with 100% RC-M aggregates",
+        "reference product": "lean concrete",
+        "location": "CH",
+        "unit": "cubic meter",
+        "type": "technosphere",
+        "amount": 2.5,
+        "input": ("old database", "old supplier"),
+    }
+    importer = SimpleNamespace(data=[{"exchanges": [edge]}])
+
+    apply_inventory_profiles(
+        importer, "lci-PV-2026.xlsx", "3.8", "consequential", [], phase="migrated"
+    )
+
+    assert edge["name"] == "market for lean concrete"
+    assert (edge["location"], edge["unit"], edge["amount"]) == (
+        "CH",
+        "cubic meter",
+        2.5,
+    )
+    assert "input" not in edge
 
 
 @pytest.mark.parametrize("model", ["cutoff", "EN15804"])
@@ -283,6 +309,59 @@ def test_profile_data_changes_invalidate_imports_without_invalidating_source(
         builder._database_cache_path("profile-cache", inventories=True) != imported_path
     )
     assert builder._database_cache_path("profile-cache") == source_path
+
+
+@pytest.mark.parametrize("use_clic", [True, False])
+def test_biosphere_preparation_version_invalidates_only_import_cache(
+    monkeypatch, use_clic
+):
+    import premise.database.new_database as module
+
+    builder = object.__new__(module.NewDatabase)
+    builder.version, builder.system_model = "3.12", "cutoff"
+    builder.keep_imports_uncertainty = builder.keep_source_db_uncertainty = False
+    if use_clic:
+        builder.inventory_source = "clic"
+        builder._clic_provider = SimpleNamespace()
+    builder._clic_semantic_fingerprint = "unchanged-clic-inputs"
+    source_path = builder._database_cache_path("biosphere-fill-test")
+    imports_path = builder._database_cache_path("biosphere-fill-test", inventories=True)
+    monkeypatch.setattr(
+        module,
+        "BIOSPHERE_MIGRATION_CACHE_VERSION",
+        module.BIOSPHERE_MIGRATION_CACHE_VERSION + 1,
+    )
+    assert builder._database_cache_path("biosphere-fill-test") == source_path
+    assert (
+        builder._database_cache_path("biosphere-fill-test", inventories=True)
+        != imports_path
+    )
+
+
+@pytest.mark.parametrize("use_clic", [True, False])
+def test_classification_data_invalidates_imports_but_preserves_source_cache(
+    monkeypatch, tmp_path, use_clic
+):
+    import premise.database.new_database as module
+
+    path = tmp_path / "classifications.csv"
+    path.write_bytes(module.FILEPATH_CLASSIFICATIONS.read_bytes())
+    monkeypatch.setattr(module, "FILEPATH_CLASSIFICATIONS", path)
+    builder = object.__new__(module.NewDatabase)
+    builder.version, builder.system_model = "3.12", "cutoff"
+    builder.keep_imports_uncertainty = builder.keep_source_db_uncertainty = False
+    if use_clic:
+        builder.inventory_source = "clic"
+        builder._clic_provider = SimpleNamespace()
+    builder._clic_semantic_fingerprint = "unchanged-clic-inputs"
+    source = builder._database_cache_path("classification-test")
+    imports = builder._database_cache_path("classification-test", inventories=True)
+    with path.open("ab") as stream:
+        stream.write(b"\n")
+    assert builder._database_cache_path("classification-test") == source
+    assert (
+        builder._database_cache_path("classification-test", inventories=True) != imports
+    )
 
 
 def companion_sources():

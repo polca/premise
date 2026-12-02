@@ -1,8 +1,7 @@
 numpy>=1.26,<3
 bottleneck
-# The PyPI alpha14 lacks the reviewed UVEK migration APIs and mappings.
-# Pin the qualified GitHub revision until these changes have a released version.
-brightpath @ git+https://github.com/romainsacchi/brightpath.git@02326bb7b334a36b6bab1d3cbeef2d0a4f157e19
+# Use the published cleaning revision with Brightpath’s supplier-quality gate.
+brightpath @ git+https://github.com/romainsacchi/brightpath.git@72a1368020fc569a240254fbfcf373fefd88fae9
 bw2data
 bw2io
 ecoinvent_interface

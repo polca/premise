@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -24,6 +25,38 @@ def _definitions(scenarios):
             if not isinstance(scenario, dict):
                 identity = scenario.identity
             yield position, identity, definition
+
+
+def _substitution_rows(manifest):
+    """Activity replacements and link-level proxies share one readable report."""
+    rows = [
+        {**row, "kind": "activity"}
+        for row in manifest.get("commercial_replacements", {}).get("substitutions", ())
+    ]
+    by_code = {row["activity_code"]: row for row in manifest.get("datasets", ())}
+    for change in manifest.get("commercial_background_substitutions", ()):
+        consumer = by_code.get(change["activity_code"], {})
+        rows.append(
+            {
+                "kind": "background supplier",
+                "slug": consumer.get("slug", change["activity_code"]),
+                "version_id": consumer.get("version_id"),
+                "original_license": consumer.get("license"),
+                "original_identity": change["source"],
+                "rule": change["rule"],
+                "supplier": change["supplier"],
+                "amount": 1,
+                "accounting": {"exchange_index": change["exchange_index"]},
+                "conversion": change["conversion"],
+                "limitations": change["limitations"],
+                "evidence": change["evidence"],
+                "confidence": change["confidence"],
+                "geography_proxy": change["source"][2] != change["supplier"][2],
+                "inventory_license": "ecoinvent",
+                "review_status": change["review_status"],
+            }
+        )
+    return rows
 
 
 def write_inventory_sidecars(workbook_path, scenarios):
@@ -71,6 +104,46 @@ def write_inventory_sidecars(workbook_path, scenarios):
                 "recipe_file": recipe_path.name if recipe_path else None,
             }
         )
+        policy = manifest.get("license_policy")
+        if policy is not None:
+            license_path = path.with_name(
+                f"{path.stem}.inventory-licenses-{position}.csv"
+            )
+            columns = (
+                list(policy["datasets"][0])
+                if policy["datasets"]
+                else ["slug", "license"]
+            )
+            with license_path.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=columns)
+                writer.writeheader()
+                writer.writerows(policy["datasets"])
+            manifests[-1]["license_report_file"] = license_path.name
+        replacements = _substitution_rows(manifest)
+        if replacements:
+            replacement_path = path.with_name(
+                f"{path.stem}.inventory-substitutions-{position}.csv"
+            )
+            with replacement_path.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.DictWriter(
+                    stream,
+                    fieldnames=list(
+                        dict.fromkeys(key for row in replacements for key in row)
+                    ),
+                )
+                writer.writeheader()
+                writer.writerows(
+                    {
+                        key: (
+                            json.dumps(value, ensure_ascii=False)
+                            if isinstance(value, (list, dict))
+                            else value
+                        )
+                        for key, value in row.items()
+                    }
+                    for row in replacements
+                )
+            manifests[-1]["substitution_report_file"] = replacement_path.name
     if not manifests:
         return None, ()
     manifest_path = path.with_suffix(".inventory-manifest.json")
@@ -102,6 +175,13 @@ def write_inventory_sheet(workbook, scenarios, *, workbook_path=None):
         "Recipe file",
         "Dataset URL",
     ]
+    commercial = any(
+        "license_policy" in definition["clic inventories"]
+        for _, _, definition in selected
+    )
+    if commercial:
+        columns[5] = "Published license (original)"
+        columns.extend(["Used inventory license", "Replacement rule"])
     sheet.append(columns)
 
     def background(value):
@@ -139,6 +219,16 @@ def write_inventory_sheet(workbook, scenarios, *, workbook_path=None):
                     manifest["resolution_fingerprint"],
                     recipe_name,
                     row.get("public_url"),
+                    *(
+                        [
+                            row.get("replacement", {}).get(
+                                "inventory_license", row.get("license")
+                            ),
+                            row.get("replacement", {}).get("rule"),
+                        ]
+                        if commercial
+                        else []
+                    ),
                 ]
             )
         for code in manifest.get("generated_helpers", ()):
@@ -198,3 +288,96 @@ def write_inventory_sheet(workbook, scenarios, *, workbook_path=None):
         [38, 64, 12, 12, 18, 20, 30, 24, 30, 24, 15, 32, 38, 38, 48, 64], 1
     ):
         sheet.column_dimensions[sheet.cell(1, position).column_letter].width = width
+
+    policies = [
+        (identity, definition["clic inventories"]["license_policy"])
+        for _, identity, definition in selected
+        if "license_policy" in definition["clic inventories"]
+    ]
+    if policies:
+        sheet = workbook.create_sheet("CLIC Licenses")
+        sheet.append(
+            [
+                "Scenario",
+                "Dataset slug",
+                "Version ID",
+                "License",
+                "License URL",
+                "Source license note",
+                "Citation",
+                "DOI",
+                "Attribution required",
+                "ShareAlike",
+                "Policy scope",
+            ]
+        )
+        for identity, policy in policies:
+            for row in policy["datasets"]:
+                sheet.append(
+                    [
+                        " | ".join(str(item) for item in identity),
+                        row["slug"],
+                        row["version_id"],
+                        row["license"],
+                        row["license_url"],
+                        row["source_license"],
+                        row["citation"],
+                        row["doi"],
+                        row["attribution_required"],
+                        row["share_alike"],
+                        policy["scope"],
+                    ]
+                )
+        sheet.freeze_panes = "A2"
+        sheet.auto_filter.ref = sheet.dimensions
+        for cell in sheet[1]:
+            cell.font = Font(bold=True)
+        for column in sheet.columns:
+            sheet.column_dimensions[column[0].column_letter].width = 35
+
+    replacements = [
+        (identity, row)
+        for _, identity, definition in selected
+        for row in _substitution_rows(definition["clic inventories"])
+    ]
+    if replacements:
+        sheet = workbook.create_sheet("CLIC Replacements")
+        sheet.append(
+            [
+                "Scenario",
+                "Dataset slug",
+                "Original license",
+                "Rule",
+                "Native supplier",
+                "Amount",
+                "Conversion",
+                "Limitations",
+                "Evidence",
+                "Confidence",
+                "Geographic proxy",
+                "Kind",
+            ]
+        )
+        for identity, row in replacements:
+            sheet.append(
+                [
+                    " | ".join(str(item) for item in identity),
+                    row["slug"],
+                    row["original_license"],
+                    row["rule"],
+                    " | ".join(row["supplier"]),
+                    row["amount"],
+                    row["conversion"],
+                    row["limitations"],
+                    "\n".join(row["evidence"]),
+                    row["confidence"],
+                    row["geography_proxy"],
+                    row["kind"],
+                ]
+            )
+        sheet.freeze_panes = "A2"
+        sheet.auto_filter.ref = sheet.dimensions
+        for cell in sheet[1]:
+            cell.font = Font(bold=True)
+        for column in sheet.columns:
+            sheet.column_dimensions[column[0].column_letter].width = 40

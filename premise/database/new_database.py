@@ -73,6 +73,8 @@ from ..energy.final_energy import _update_final_energy
 from ..fuels.base import _update_fuels
 from ..energy.heat import _update_heat
 from ..inventory.inventory_imports import (
+    BIOSPHERE_MIGRATION_CACHE_VERSION,
+    FILEPATH_CLASSIFICATIONS,
     AdditionalInventory,
     BaseInventoryImport,
     DefaultInventory,
@@ -732,7 +734,7 @@ class NewDatabase:
             for more than 24 hours at startup, only when no other NewDatabase
             instance is alive. Unmarked legacy caches are never expired.
         :param inventory_recipe: Optional JSON/YAML CLIC version recipe or lockfile.
-        :param clic_options: CLIC archive, cache, freshness, and migration options.
+        :param clic_options: CLIC archive, cache, freshness, migration, and license policy options.
         :param source_family: Background publisher. UVEK requires release 2026,
             cut-off, CLIC inventories and the ecoinvent 3.10 biosphere.
         """
@@ -768,6 +770,9 @@ class NewDatabase:
                 )
         self.source_type = source_type
         self.system_model = check_system_model(system_model)
+        self._clic_provider.check_target(
+            self.version, self.system_model, family=self.source_family
+        )
         self.system_model_args = system_args
         self.use_absolute_efficiency = use_absolute_efficiency
         self.keep_imports_uncertainty = keep_imports_uncertainty
@@ -952,7 +957,15 @@ class NewDatabase:
             else self.keep_source_db_uncertainty
         )
         uncertainty_label = "w_uncertainty" if uncertainty else "wo_uncertainty"
-        inventory_label = "_inventories" if inventories else ""
+        inventory_label = ""
+        if inventories:
+            classifications = hashlib.sha256(
+                FILEPATH_CLASSIFICATIONS.read_bytes()
+            ).hexdigest()[:16]
+            inventory_label = (
+                f"_inventories_biosphere_v{BIOSPHERE_MIGRATION_CACHE_VERSION}"
+                f"_classifications_{classifications}"
+            )
         if getattr(self, "source_family", "ecoinvent") == "uvek" and not inventories:
             context = self.background.to_dict()
             context["cache_representation"] = "complete-linked-native-full-labels-v2"
@@ -974,7 +987,7 @@ class NewDatabase:
             )
             return DIR_CACHED_DB / (
                 f"cached_{''.join(map(str, __version__))}_v{CACHE_SCHEMA_VERSION}_"
-                f"{self._cache_database_name(db_name)}_{uncertainty_label}_inventories_clic_{fingerprint}.pickle"
+                f"{self._cache_database_name(db_name)}_{uncertainty_label}{inventory_label}_clic_{fingerprint}.pickle"
             )
         if inventories:
             # Vehicle specifications, wrappers and battery inventories must
@@ -1298,7 +1311,7 @@ class NewDatabase:
         # These are source-template roles. The reviewed electricity pilot uses
         # the 3.12 source ledger, independently of its UVEK destination context.
         source_version = (
-            "3.12"
+            load_constants()["UVEK_BACKGROUND"]["inventory_source_version"]
             if getattr(self, "source_family", "ecoinvent") == "uvek"
             else self.version
         )
@@ -1490,7 +1503,7 @@ class NewDatabase:
             from .background import validate_uvek_scope
 
             sectors = validate_uvek_scope(sectors)
-        from ..inventory.clic_archive import content_hash
+        from ..inventory.clic_archive import ClicInventoryError, content_hash
         from ..inventory.clic_requirements import registry
         from ..inventory.clic_hybrid import (
             plan_hybrid_inventories,
@@ -1567,7 +1580,7 @@ class NewDatabase:
             system_model=self.system_model,
             explicit_roots=provider.recipe.roots,
             extra_nodes=self._clic_user_inputs.required_nodes,
-            **({"family": family, "source_version": "3.12"} if target_kwargs else {}),
+            **target_kwargs,
         )
         from ..inventory.prepared_resources import (
             inventory_resource_paths,
@@ -1577,16 +1590,21 @@ class NewDatabase:
 
         resources = inventory_resource_paths(wanted, self.scenarios, family)
         roots = set(plan.clic_roots) | user_roots | inventory_resource_roots(resources)
-        records = provider.prepare(
-            sorted(roots),
-            base,
-            version=self.version,
-            system_model=self.system_model,
-            biosphere_name=self.biosphere_name,
-            keep_uncertainty=self.keep_imports_uncertainty,
-            use_cache=self._clic_use_cache,
-            **target_kwargs,
-        )
+        try:
+            records = provider.prepare(
+                sorted(roots),
+                base,
+                version=self.version,
+                system_model=self.system_model,
+                biosphere_name=self.biosphere_name,
+                keep_uncertainty=self.keep_imports_uncertainty,
+                use_cache=self._clic_use_cache,
+                **target_kwargs,
+            )
+        except ClicInventoryError as error:
+            if provider.options.license_policy == "commercial":
+                error.add_note(f"Requested sectors: {', '.join(sorted(wanted))}.")
+            raise
         from ..inventory.clic_requirements import bind_activity_roles
 
         bindings = bind_activity_roles(records, sources, **target_kwargs)
@@ -1599,6 +1617,11 @@ class NewDatabase:
                 .get("role_binding_limitations", {})
                 .items()
             }
+        policy_signature = {
+            key: provider.manifest[key]
+            for key in ("license_policy", "commercial_replacements")
+            if key in provider.manifest
+        }
         retained, workbooks, diagnostics = import_retained_inventories(
             plan,
             [*base, *records],
@@ -1616,6 +1639,7 @@ class NewDatabase:
                 "policy": provider.manifest["policy"],
                 "engine": provider.manifest["brightpath_version"],
                 "resources": provider.manifest["migration_resource_fingerprint"],
+                **policy_signature,
             },
             **migration_kwargs,
         )
@@ -1738,6 +1762,7 @@ class NewDatabase:
             ),
             "retained_workbooks": workbooks,
             "user_inventories": user_sources,
+            **policy_signature,
         }
         self._clic_semantic_fingerprint = content_hash(semantic)
         self._clic_manifest = provider.manifest
@@ -2920,33 +2945,6 @@ class NewDatabase:
                 "args": (self.version, self.system_model, self.gains_scenario),
             },
         }
-        if getattr(self, "source_family", "ecoinvent") == "uvek":
-            for sector in (
-                "biomass",
-                "electricity",
-                "heat",
-                "cement",
-                "steel",
-                "fuels",
-                "emissions",
-                "mining",
-                "metals",
-                "renewable",
-                "cdr",
-                "cars",
-                "two_wheelers",
-                "trucks",
-                "ships",
-                "buses",
-                "trains",
-                "final energy",
-                "battery",
-            ):
-                self.sector_update_methods[sector]["args"] += (
-                    self.source_family,
-                    self.biosphere_version,
-                )
-
         if isinstance(sectors, str):
             description = f"Processing scenarios for sector '{sectors}'"
             sectors = [
@@ -3007,6 +3005,8 @@ class NewDatabase:
                     # Prepare the function and arguments
                     update_func = self.sector_update_methods[sector]["func"]
                     fixed_args = self.sector_update_methods[sector]["args"]
+                    if getattr(self, "source_family", "ecoinvent") == "uvek":
+                        fixed_args += (self.source_family, self.biosphere_version)
                     if sector == "emissions" and "_inventory_store" not in scenario:
                         database = scenario.pop("_inventory_working_copy")
                         # These indexes are neither serialized nor used by

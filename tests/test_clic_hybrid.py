@@ -59,6 +59,30 @@ def test_prepared_cache_restores_owned_hashable_brightway_references(
         ("background", "supplier"),
         ("biosphere3", "flow"),
     }
+    from premise.inventory import inventory_imports
+
+    monkeypatch.setattr(
+        inventory_imports,
+        "BIOSPHERE_MIGRATION_CACHE_VERSION",
+        inventory_imports.BIOSPHERE_MIGRATION_CACHE_VERSION + 1,
+    )
+    rebuilt, _, _ = module.import_retained_inventories(plan, [], [], **kwargs)
+    assert prepare.call_count == 2
+    assert rebuilt == [record]
+
+    # Classification-only changes must also rebuild retained workbook metadata.
+    classification_path = tmp_path / "classifications.csv"
+    classification_path.write_bytes(
+        inventory_imports.FILEPATH_CLASSIFICATIONS.read_bytes()
+    )
+    monkeypatch.setattr(
+        inventory_imports, "FILEPATH_CLASSIFICATIONS", classification_path
+    )
+    module.import_retained_inventories(plan, [], [], **kwargs)
+    assert prepare.call_count == 2
+    classification_path.write_text("name,product,ISIC rev.4 ecoinvent,CPC\n")
+    module.import_retained_inventories(plan, [], [], **kwargs)
+    assert prepare.call_count == 3
 
 
 def test_dependency_walk_stops_at_public_replacement_and_retains_licensed_suppliers(
@@ -134,6 +158,60 @@ def test_dependency_walk_stops_at_public_replacement_and_retains_licensed_suppli
     assert plan.clic_roots == ("public",)
     assert plan.selected_nodes == frozenset({0, 2})
     assert [path.name for path, _ in plan.sources] == ["licensed.xlsx"]
+
+
+def test_consequential_plan_resolves_published_roots_through_clic(monkeypatch):
+    nodes = [
+        {
+            "id": 0,
+            "file": "lci-test.xlsx",
+            "identity": ["public PV", "PV", "GLO", "unit"],
+            "clic_slug": "public-pv",
+            "science_hash": "0",
+            "inputs": [{"clic_slug": "pv-helper"}],
+        },
+        {
+            "id": 1,
+            "file": "lci-test.xlsx",
+            "identity": ["PV helper", "helper", "GLO", "kilogram"],
+            "clic_slug": "pv-helper",
+            "science_hash": "1",
+            "inputs": [],
+        },
+    ]
+    data = {
+        "sector_mappings": {},
+        "hybrid_sources": {
+            "nodes": nodes,
+            "files": {"lci-test.xlsx": {"sha256": "fixture"}},
+            "roles": {},
+        },
+    }
+    monkeypatch.setattr(module, "registry", lambda: data)
+    monkeypatch.setattr(
+        module, "required_roots", lambda *args, **kwargs: ("public-pv",)
+    )
+    import premise.inventory.profiles as profiles
+
+    monkeypatch.setattr(profiles, "profiles", lambda *args, **kwargs: [])
+    sources = [(Path("lci-test.xlsx"), "3.12")]
+
+    cutoff = module.plan_hybrid_inventories(
+        ["electricity"], [], sources, version="3.12", system_model="cutoff"
+    )
+    assert cutoff.clic_roots == ("public-pv",)
+    assert cutoff.selected_nodes == frozenset()
+
+    consequential = module.plan_hybrid_inventories(
+        ["electricity"],
+        [],
+        sources,
+        version="3.12",
+        system_model="consequential",
+    )
+    assert consequential.clic_roots == cutoff.clic_roots
+    assert consequential.selected_nodes == cutoff.selected_nodes
+    assert consequential.sources == cutoff.sources
 
 
 def test_generated_helper_without_slug_cannot_replace_a_retained_activity(
