@@ -2068,6 +2068,31 @@ rules:
       - '34210: Hydrogen, nitrogen, oxygen, carbon dioxide and rare gases; inorganic oxygen compounds of non-metals
         n.e.c.'
 background_proxies:
+- id: uvek-2026-high-pressure-gas-european-mix
+  target_family: uvek
+  target_versions:
+  - '2026'
+  review_status: reviewed
+  confidence: medium
+  identities:
+  - - Natural gas, high pressure, at consumer
+    - Natural gas, high pressure, at consumer
+    - Europe without Switzerland
+    - megajoule
+  suppliers:
+  - name: Natural gas, high pressure, at consumer
+    product: Natural gas, high pressure, at consumer
+    unit: megajoule
+    locations:
+    - RER
+  conversion: Use one megajoule of delivered high-pressure gas per original megajoule.
+    Preserve the separate foreground combustion.
+  limitations: The available RER mix adds Switzerland to the same European high-pressure
+    distribution model. It uses the same net calorific value and 2023 trade assumptions.
+    Apply only when the installed UVEK 2026 source lacks the European mix without Switzerland.
+  evidence:
+  - https://esu-services.ch/fileadmin/download/bussa-2025-FOEN-LCI-gas%20distribution.pdf
+  - Exact UVEK 2025 and 2026 natural-gas metadata for both European mixes and the installed UVEK 2026 source.
 - id: background-nmc622-pack
   target_versions: &id001
   - '3.8'

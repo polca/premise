@@ -180,3 +180,29 @@ def test_temporary_alias_cannot_bypass_final_target_catalog_validation(
             biosphere_codes={},
             classifications={},
         )
+
+
+def test_uvek_gas_alias_requires_the_exact_supplier_to_be_absent():
+    name = "Natural gas, high pressure, at consumer"
+    gas = {
+        "name": name,
+        "reference product": name,
+        "location": "RER",
+        "unit": "megajoule",
+    }
+    requested = {
+        **gas,
+        "location": "Europe without Switzerland",
+        "type": "technosphere",
+        "amount": 3.25,
+    }
+
+    (alias,) = clic_replacements.uvek_background_aliases([gas], "2026")
+    assert alias["confidence"] == "medium"
+    records = [{"code": "foreground", "exchanges": [requested.copy()]}]
+    (change,) = clic_replacements.apply_background_aliases(records, [alias])
+    assert change["rule"] == "uvek-2026-high-pressure-gas-european-mix"
+    assert records[0]["exchanges"][0]["amount"] == 3.25
+    assert records[0]["exchanges"][0]["location"] == "RER"
+    assert not clic_replacements.uvek_background_aliases([gas, requested], "2026")
+    assert not clic_replacements.uvek_background_aliases([gas], "2025")

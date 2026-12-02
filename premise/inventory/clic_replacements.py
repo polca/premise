@@ -266,11 +266,30 @@ def _independent_recipe(row, rule, index):
     return activity, {"inputs": inputs}
 
 
-def _background_aliases(registry, index, version):
+def _supplier_index(database):
+    index = defaultdict(lambda: defaultdict(list))
+    for native in database:
+        name, product, location, unit = activity_identity(native)
+        index[(name.casefold(), product.casefold(), unit)][location].append(native)
+    return index
+
+
+def uvek_background_aliases(database, version):
+    """Find reviewed aliases for missing native suppliers in the installed UVEK release."""
+    return _background_aliases(
+        replacement_registry(), _supplier_index(database), version, family="uvek"
+    )
+
+
+def _background_aliases(registry, index, version, *, family="ecoinvent"):
     """Reviewed external link contracts, only for identities absent in the target."""
     result = []
     for rule in registry.get("background_proxies", ()):
-        if version not in rule["target_versions"]:
+        if (
+            rule.get("target_family", "ecoinvent") != family
+            or version not in rule["target_versions"]
+            or (family == "uvek" and rule["confidence"] not in ("medium", "high"))
+        ):
             continue
         for source in rule["identities"]:
             name, product, location, unit = source
@@ -365,10 +384,7 @@ def replace_commercial_inventories(
             continue
         for name in rule["match"]["names"]:
             rules[(name.casefold(), rule["match"]["unit"])].append(rule)
-    index = defaultdict(lambda: defaultdict(list))
-    for native in database:
-        name, product, location, unit = activity_identity(native)
-        index[(name.casefold(), product.casefold(), unit)][location].append(native)
+    index = _supplier_index(database)
     activities = {a["code"]: a for a in resolved.activities}
     rows = {row["activity_code"]: row for row in resolved.versions}
     parents = defaultdict(set)

@@ -232,6 +232,11 @@ def prepare_clic_for_premise(
         records = _adapt_consequential(records, version, diagnostics)
         if background_aliases:
             diagnostics.extend(apply_background_aliases(records, background_aliases))
+    elif target.technosphere.family == "uvek":
+        from .clic_replacements import apply_background_aliases, uvek_background_aliases
+
+        aliases = uvek_background_aliases(database, version)
+        diagnostics.extend(apply_background_aliases(records, aliases))
 
     original_identities = {
         activity["code"]: activity_identity(activity) for activity in records
