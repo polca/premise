@@ -51,6 +51,75 @@ def test_supplier_pruning_renormalizes_retained_providers():
     assert sum(share for _, share in retained) == pytest.approx(1.0)
 
 
+def test_uvek_wood_power_efficiency_counts_reviewed_dry_wood_helper():
+    helper = {
+        "name": (
+            "Wood chips, German and Swedish forest mix, measured as dry mass, "
+            "at forest road [BrightPath UVEK conversion 98f04340]"
+        ),
+        "reference product": "forest wood chips, measured as dry mass",
+        "location": "Europe without Switzerland",
+        "unit": "kilogram",
+        "clic provenance": {"role": "generated helper"},
+    }
+    mapping, _, reverse = electricity_module.create_fuel_map(
+        [helper], version="2026", model="image", family="uvek"
+    )
+    suppliers = mapping.generate_powerplant_fuels_map()["Biomass ST"]
+    assert suppliers == [helper]
+    efficiency = electricity_module.find_fuel_efficiency(
+        dataset={
+            "name": "wood power",
+            "location": "World",
+            "exchanges": [
+                {
+                    "name": helper["name"],
+                    "type": "technosphere",
+                    "unit": "kilogram",
+                    "amount": 1,
+                }
+            ],
+        },
+        energy_out=3.6,
+        fuel_specs={"wood chips": {"lhv": {"value": 16.2}}},
+        fuel_map_reverse=reverse,
+        fuel_filters=[supplier["name"] for supplier in suppliers],
+    )
+    assert efficiency == pytest.approx(3.6 / 16.2)
+
+
+@pytest.mark.parametrize(
+    ("technology", "name"),
+    [
+        ("Nuclear", "Electricity, nuclear, at power plant boiling water reactor"),
+        ("Oil CHP", "Electricity, at cogen 1MWth, diesel, allocation exergy"),
+    ],
+)
+def test_uvek_fixed_native_efficiency_keeps_fuel_validation_for_other_providers(
+    technology, name
+):
+    dataset = {"name": name, "location": "CH"}
+    efficiencies = xr.DataArray([1.0], coords={"variables": [technology]})
+    electricity = Electricity.__new__(Electricity)
+    electricity.family = "uvek"
+    electricity.iam_data = SimpleNamespace(
+        electricity_technology_efficiencies=efficiencies,
+        electricity_mix=efficiencies,
+    )
+    electricity.powerplant_map = {technology: [dataset]}
+    electricity.powerplant_fuels_map = {technology: []}
+    electricity.is_in_index = lambda dataset: True
+    electricity.fuels_specs = {}
+    electricity.fuel_map_reverse = {}
+
+    electricity.update_electricity_efficiency()
+    assert dataset == {"name": name, "location": "CH"}
+
+    dataset["clic provenance"] = {"role": "published"}
+    with pytest.raises(ValueError, match="No fuel filters configured"):
+        electricity.update_electricity_efficiency()
+
+
 def test_consequential_msw_map_uses_electricity_conversion_provider():
     valid = {
         "name": (

@@ -247,14 +247,17 @@ Biomass MSW:
 Biomass ST:
   uvek_aliases: {}
   uvek_fuel_aliases:
-    exact: true
+    allow_generated_helpers: true
+    exact: false
     fltr:
       name:
       - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
       - market for lignocellulosic biomass, used as fuel
+      - Wood chips, German and Swedish forest mix, measured as dry mass, at forest road
       reference product:
       - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
       - lignocellulosic biomass
+      - forest wood chips, measured as dry mass
       unit: kilogram
   ecoinvent_aliases:
     fltr:
@@ -1138,7 +1141,16 @@ Gas GT:
       plant
     reference product: electricity, high voltage
 Gas OC:
-  uvek_aliases: {}
+  uvek_aliases:
+    efficiency_requires_fuel_input: true
+    exact: true
+    fltr:
+      name: xx Electricity, natural gas, at turbine, 10MW
+      reference product: xx Electricity, natural gas, at turbine, 10MW
+      unit: kilowatt hour
+    native_reference_amount: 1
+    native_limitations:
+    - The native 10 MWe open-cycle turbine supplies one kilowatt-hour and includes combustion, gas supply and infrastructure through its own gas-turbine combustion input. Its global reference represents a small historical turbine, so size, efficiency and gas sourcing can differ from the IAM fleet.
   uvek_fuel_aliases:
     allow_generated_helpers: true
     exact: false
@@ -1149,12 +1161,14 @@ Gas OC:
       - Natural gas, low pressure, at consumer
       - Natural gas, burned in power plant or heat plant
       - Natural gas, burned in combined cycle plant, best technology
+      - Natural gas, burned in gas turbine
       reference product:
       - natural gas, high pressure
       - Natural gas, high pressure, at consumer
       - Natural gas, low pressure, at consumer
       - Natural gas, burned in power plant or heat plant
       - Natural gas, burned in combined cycle plant, best technology
+      - Natural gas, burned in gas turbine
       unit:
       - megajoule
       - cubic meter
@@ -1339,6 +1353,7 @@ Hydro, run-of-river:
     tiam-ucl: Secondary Energy|Electricity|ROR hydro
 Nuclear:
   uvek_aliases:
+    retain_native_efficiency: true
     exact: true
     fltr:
       name:
@@ -1348,6 +1363,9 @@ Nuclear:
       - Electricity, nuclear, at power plant boiling water reactor
       - Electricity, nuclear, at power plant pressure water reactor
       unit: kilowatt hour
+    native_reference_amount: 1
+    native_limitations:
+    - Native reactor inventories retain their documented fuel burnup, fuel mix and waste treatment. The IAM mix changes their electricity shares. No reviewed conversion from the native mixed fuel elements to reactor heat is configured for an efficiency adjustment.
   uvek_fuel_aliases: {}
   ecoinvent_aliases:
     fltr:
@@ -1472,7 +1490,16 @@ Oil CC CCS:
     image: Secondary Energy|Electricity|Oil|w/ CCS|1
 
 Oil CHP:
-  uvek_aliases: {}
+  uvek_aliases:
+    retain_native_efficiency: true
+    exact: true
+    fltr:
+      name: Electricity, at cogen 1MWth, diesel, allocation exergy
+      reference product: Electricity, at cogen 1MWth, diesel, allocation exergy
+      unit: kilowatt hour
+    native_reference_amount: 1
+    native_limitations:
+    - The native Swiss 1 MWth diesel cogeneration inventory supplies one kilowatt-hour with exergy allocation. It represents oil-fired CHP with a distillate fuel, a specific scale and a Swiss supply chain. Its allocated combustion input is excluded from physical efficiency recalculation and no separate heat credit is added.
   uvek_fuel_aliases:
     exact: true
     fltr:

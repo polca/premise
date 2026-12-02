@@ -23,6 +23,7 @@ from ..export.export_payload import (
     mark_prepared_export_inventory,
     prepare_fast_exchange_payload,
 )
+from ..iam.electricity_mix import is_residential_solar
 from ..iam.geomap import Geomap
 from ..core.logger import create_logger
 from ..inventory.inventory_imports import (
@@ -3186,10 +3187,17 @@ class ElectricityValidation(BaseDatasetValidator):
     def check_electricity_mix(self):
         # check that the electricity mix in the market datasets
         # corresponds to the IAM scenario projection
+        technology_map = getattr(self, "technology_map", {})
         hydro_suppliers = {
             provider["name"]
-            for technology, providers in getattr(self, "technology_map", {}).items()
+            for technology, providers in technology_map.items()
             if technology.lower().startswith("hydro")
+            for provider in providers
+        }
+        residential_pv_suppliers = {
+            (provider["name"], provider["reference product"], provider["location"])
+            for technology, providers in technology_map.items()
+            if is_residential_solar(technology)
             for provider in providers
         }
         vars = [
@@ -3268,6 +3276,12 @@ class ElectricityValidation(BaseDatasetValidator):
                         x["amount"]
                         for x in ds["exchanges"]
                         if x["name"].startswith("electricity production, photovoltaic")
+                        or (
+                            x.get("type") == "technosphere"
+                            and x.get("unit") == "kilowatt hour"
+                            and (x["name"], x.get("product"), x.get("location"))
+                            in residential_pv_suppliers
+                        )
                     ]
                 )
                 mv_sum = sum(

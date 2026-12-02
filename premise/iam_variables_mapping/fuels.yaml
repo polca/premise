@@ -148,14 +148,17 @@ wood pellet:
       - factory
 wood chips:
   uvek_aliases:
-    exact: true
+    allow_generated_helpers: true
+    exact: false
     fltr:
       name:
       - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
       - market for lignocellulosic biomass, used as fuel
+      - Wood chips, German and Swedish forest mix, measured as dry mass, at forest road
       reference product:
       - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
       - lignocellulosic biomass
+      - forest wood chips, measured as dry mass
       unit: kilogram
   lhv:
     unit: megajoule

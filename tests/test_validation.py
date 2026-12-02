@@ -129,7 +129,8 @@ def test_transport_energy_filters_require_technosphere_exchanges():
         pytest.param(0.89, False, id="one-percent-shortfall"),
     ],
 )
-def test_low_voltage_electricity_mix_lower_bound(medium_voltage_share, valid):
+@pytest.mark.parametrize("native", [False, True], ids=["ecoinvent", "uvek"])
+def test_low_voltage_electricity_mix_lower_bound(medium_voltage_share, valid, native):
     validator = object.__new__(ElectricityValidation)
     validator.model = "image"
     validator.scenario = "SSP2-VLHO"
@@ -146,6 +147,24 @@ def test_low_voltage_electricity_mix_lower_bound(medium_voltage_share, valid):
             },
         )
     )
+    solar = {
+        "name": "electricity production, photovoltaic, residential",
+        "amount": 0.1,
+    }
+    if native:
+        name = "Electricity, PV, at 3kWp flat roof installation, multi-Si"
+        solar.update(
+            name=name,
+            product=name,
+            location="CH",
+            unit="kilowatt hour",
+            type="technosphere",
+        )
+        validator.technology_map = {
+            "Solar PV Residential": [
+                {"name": name, "reference product": name, "location": "CH"}
+            ]
+        }
     validator.database = [
         {
             "name": "market group for electricity, low voltage",
@@ -153,10 +172,7 @@ def test_low_voltage_electricity_mix_lower_bound(medium_voltage_share, valid):
             "location": "WEU",
             "unit": "kilowatt hour",
             "exchanges": [
-                {
-                    "name": "electricity production, photovoltaic, residential",
-                    "amount": 0.1,
-                },
+                solar,
                 {
                     "name": "market group for electricity, medium voltage",
                     "amount": medium_voltage_share,

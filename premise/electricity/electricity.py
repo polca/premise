@@ -408,6 +408,11 @@ def create_fuel_map(
     for key, value in fuel_map.items():
         for v in list(value):
             fuel_map_reverse[v["reference product"]] = key
+    # Fuel-efficiency calculations match the exchange supplier's activity name.
+    for key, activities in fuel_map.items():
+        for activity in activities:
+            if activity.get("clic provenance", {}).get("role") == "generated helper":
+                fuel_map_reverse.setdefault(activity["name"], key)
 
     return mapping, fuel_map, fuel_map_reverse
 
@@ -1974,14 +1979,20 @@ class Electricity(BaseTransformation):
         for technology in technologies_map:
             dict_technology = technologies_map[technology]
             fuel_filter_index = prepare_fuel_filters(dict_technology["fuel filters"])
+            aliases = definitions.get(technology, {}).get(
+                f"{getattr(self, 'family', 'ecoinvent')}_aliases", {}
+            )
 
             for dataset in self.powerplant_map[technology]:
                 if not self.is_in_index(dataset):
                     continue
-                if definitions.get(technology, {}).get(
-                    f"{getattr(self, 'family', 'ecoinvent')}_aliases", {}
-                ).get(
-                    "efficiency_requires_fuel_input", False
+                if aliases.get("retain_native_efficiency") and not (
+                    dataset.get("clic provenance")
+                    or dataset.get("inventory provenance")
+                ):
+                    continue
+                if aliases.get(
+                    "efficiency_requires_fuel_input"
                 ) and not _has_combustion_fuel(
                     dataset,
                     fuel_filter_index,
