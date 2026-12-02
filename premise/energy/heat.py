@@ -1398,28 +1398,6 @@ class Heat(BaseTransformation):
         settings = utilization_config(self.model, "solid_heat")
         if not settings:
             return
-        if self.version != settings["version"]:
-            reason = (
-                "reference equipment basis is configured for ecoinvent "
-                f"{settings['version']}"
-            )
-            for technology in settings["routes"]:
-                for dataset in self.heat_techs.get(technology, ()):
-                    if (
-                        dataset.get("unit") == "megajoule"
-                        and str(dataset.get("reference product", "")).startswith(
-                            settings["reference_product_prefix"]
-                        )
-                    ):
-                        dataset.setdefault("log parameters", {})[
-                            "solid fuel heat infrastructure"
-                        ] = {
-                            "scenario": self.scenario,
-                            "year": self.year,
-                            "technology": technology,
-                            "skipped": reason,
-                        }
-            return
 
         electricity_mapping = load_electricity_variables()
         for technology, route in settings["routes"].items():
@@ -1442,8 +1420,6 @@ class Heat(BaseTransformation):
                 variables[route["capacity_variable"]] = "GW"
                 output_variable = route.get("output_variable") or route["total_heat_variable"]
                 variables[output_variable] = "EJ/yr"
-                if exclusion := route.get("excluded_capacity"):
-                    variables[exclusion["variable"]] = exclusion["unit"]
 
             reference = settings["references"][route["reference"]]
             for dataset in self.heat_techs.get(technology, ()):
@@ -1484,9 +1460,6 @@ class Heat(BaseTransformation):
 
                 generation, capacity = heat, chp_capacity
                 if direct:
-                    if (exclusion := route.get("excluded_capacity")) and values[exclusion["variable"]] != 0:
-                        audit["skipped"] = "no separate direct heat capacity away from the co-producing route"
-                        continue
                     capacity = values[route["capacity_variable"]] - chp_capacity
                     generation = values[output_variable]
                     if "total_heat_variable" in route:

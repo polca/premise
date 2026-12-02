@@ -16,23 +16,102 @@ from premise.inventory_imports import DefaultInventory
 from premise.inventory.infrastructure import utilization_config
 
 
-def test_solid_fuel_infrastructure_audits_unsupported_ecoinvent_version():
-    dataset = {
-        "unit": "megajoule",
-        "reference product": "heat, district or industrial",
+@pytest.mark.parametrize(
+    "version", ["3.8", "3.9", "3.9.1", "3.10", "3.10.1", "3.11", "3.12"]
+)
+def test_solid_fuel_infrastructure_scales_across_supported_ecoinvent_versions(
+    version, monkeypatch
+):
+    technology = "heat, secondary, from biomass residual"
+    product = "heat, district or industrial"
+    furnace_amount = 1 / (1_000 * 3.6 * 40_000)
+    furnace = {
+        "type": "technosphere",
+        "unit": "unit",
+        "amount": furnace_amount,
+        "name": "market for furnace, wood chips, with silo, 1000kW",
+        "product": "furnace, wood chips, with silo, 1000kW",
     }
+    dataset = {
+        "name": "heat production, solid fuel test",
+        "location": "EUR",
+        "unit": "megajoule",
+        "reference product": product,
+        "exchanges": [
+            {
+                "type": "production",
+                "unit": "megajoule",
+                "product": product,
+                "amount": 1.0,
+            },
+            furnace,
+        ],
+    }
+    variables = {
+        "heat_chp": (0.1, "EJ/yr"),
+        "electricity_biomass": (0.1, "EJ/yr"),
+        "capacity_biomass": (1.0, "GW"),
+        "Tech|Heat|Biomass|Lifetime": (30.0, "years"),
+        "Cap|Heat|+|Biomass": (2.0, "GW"),
+        "SE|Heat|Biomass|+|Heat": (0.01, "EJ/yr"),
+        # Biochar is active, but its separate heat route must not block this one.
+        "Cap|Biochar": (0.2, "Mt Biochar/yr"),
+    }
+    iam_data = xr.DataArray(
+        [[[value] for value, _ in variables.values()]],
+        dims=("region", "variables", "year"),
+        coords={
+            "region": ["EUR"],
+            "variables": list(variables),
+            "year": [2050],
+        },
+        attrs={"unit": {name: unit for name, (_, unit) in variables.items()}},
+    )
+    electricity_mapping = {
+        "Biomass CHP": {
+            "iam_aliases": {"remind": "electricity_biomass"},
+            "capacity_aliases": {"remind": "capacity_biomass"},
+            "lifetime_aliases": {"remind": "Tech|Electricity|Biomass|Lifetime"},
+        },
+        "Coal CHP": {
+            "iam_aliases": {"remind": "electricity_coal"},
+            "capacity_aliases": {"remind": "capacity_coal"},
+            "lifetime_aliases": {"remind": "Tech|Electricity|Coal|Lifetime"},
+        },
+    }
+    monkeypatch.setattr(
+        "premise.energy.heat.load_electricity_variables",
+        lambda: electricity_mapping,
+    )
+
     heat = object.__new__(Heat)
     heat.model = "remind"
-    heat.version = "3.10"
+    heat.version = version
     heat.year = 2050
     heat.scenario = "SSP2-PkBudg1000"
-    heat.heat_techs = {"heat, secondary, from biomass residual": [dataset]}
+    heat.regions = ["EUR"]
+    heat.ecoinvent_to_iam_loc = {}
+    heat.iam_data = SimpleNamespace(data=iam_data)
+    heat.database = [dataset]
+    heat.heat_metadata = {
+        "heat, secondary, from biomass CHP": {
+            "iam_aliases": {"remind": "heat_chp"}
+        },
+        "heat, secondary, from coal CHP": {
+            "iam_aliases": {"remind": "heat_coal_chp"}
+        },
+    }
+    heat.heat_techs = {technology: [dataset]}
 
     heat.update_solid_fuel_infrastructure()
 
     audit = dataset["log parameters"]["solid fuel heat infrastructure"]
-    assert audit["skipped"] == "reference equipment basis is configured for ecoinvent 3.12"
-    assert audit["year"] == 2050
+    assert "skipped" not in audit
+    expected_load_factor = 0.01 / 0.031536
+    assert audit["load factor"] == pytest.approx(expected_load_factor)
+    assert furnace["amount"] == pytest.approx(
+        furnace_amount * 40_000 / (8760 * expected_load_factor * 30)
+    )
 
 
 @pytest.mark.parametrize("year", [2020, 2025])
