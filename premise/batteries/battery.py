@@ -21,13 +21,26 @@ from ..inventory.clic_archive import activity_identity
 logger = create_logger("battery")
 
 
+UVEK_LI_ION_DISPOSAL = "Disposal, Li-ions batteries, mixed technology"
+
+
+def is_battery_waste(exchange):
+    """Recognize the exact waste products used by the pack-capacity contracts."""
+    product = str(exchange.get("product", exchange.get("reference product", "")))
+    return exchange.get("unit") == "kilogram" and (
+        product.lower()
+        in {"used li-ion battery", "used sodium–nickel chloride battery"}
+        or (exchange.get("name") == product == UVEK_LI_ION_DISPOSAL)
+    )
+
+
 def battery_waste_reference_signs(database):
-    """Read generated treatment suppliers in their actual reference coordinates."""
+    """Read reviewed treatment suppliers in their actual reference coordinates."""
     signs = {}
     for supplier in database:
-        if (
-            str(supplier.get("reference product", "")).lower() != "used li-ion battery"
-            or supplier.get("brightpath_conversion", {}).get("origin") != "generated"
+        if not is_battery_waste(supplier) or (
+            supplier.get("name") != UVEK_LI_ION_DISPOSAL
+            and supplier.get("brightpath_conversion", {}).get("origin") != "generated"
         ):
             continue
         production = list(ws.production(supplier))
@@ -399,8 +412,7 @@ class Battery(BaseTransformation):
                     for e in ws.technosphere(ds)
                     if e.get("unit") == "kilogram"
                     and e["amount"] > 0
-                    and str(e.get("product", e.get("reference product", ""))).lower()
-                    != "used li-ion battery"
+                    and not is_battery_waste(e)
                 ]
                 if not mass_inputs:
                     raise ValueError(

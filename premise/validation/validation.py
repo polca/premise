@@ -1769,13 +1769,15 @@ class BatteryValidation(BaseDatasetValidator):
 
     def _check_pack_capacity(self, dataset, exchanges, energy_density):
         """Validate public CLIC converters with pack kg, waste kg and controls/unit."""
+        from ..batteries.battery import is_battery_waste
+
         roles = {"pack": [], "waste": [], "controls": []}
         unexpected = []
         for exchange in exchanges:
             product = self._battery_product(exchange)
             if product.startswith(("battery pack,", "battery,")):
                 role, unit, positive = "pack", "kilogram", True
-            elif product == "used li-ion battery":
+            elif is_battery_waste(exchange):
                 role, unit = "waste", "kilogram"
                 positive = self._used_battery_sign(exchange) > 0
             elif product.startswith(
@@ -1828,13 +1830,11 @@ class BatteryValidation(BaseDatasetValidator):
     def _check_legacy_capacity(self, dataset, exchanges):
         # Retain the older manufactured-pack / equal-mass waste contract.
         # Only kg belong in this mass balance; operation energy is not mass.
+        from ..batteries.battery import is_battery_waste
+
         masses = [exc for exc in exchanges if exc.get("unit") == "kilogram"]
-        waste = [
-            exc for exc in masses if self._battery_product(exc) == "used li-ion battery"
-        ]
-        masses = [
-            exc for exc in masses if self._battery_product(exc) != "used li-ion battery"
-        ]
+        waste = [exc for exc in masses if is_battery_waste(exc)]
+        masses = [exc for exc in masses if not is_battery_waste(exc)]
         manufactured = sum(exc["amount"] for exc in masses if exc["amount"] > 0)
         discarded = -sum(exc["amount"] for exc in masses if exc["amount"] < 0)
         discarded += sum(exc["amount"] * self._used_battery_sign(exc) for exc in waste)
