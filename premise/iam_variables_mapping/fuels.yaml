@@ -225,6 +225,7 @@ natural gas:
     - Original network, pressure, allocation and vintage differ from the reviewed high-pressure proxy, with unquantified score effects; no unused regional duplicate is created.
   - preserve_supply_network: true
     preserve_world: false
+    use_if_market_supplier_missing: true
     requires_iam_array: natural_gas_blend
     source:
       name: Natural gas, high pressure, at consumer

@@ -48,7 +48,9 @@ class FuelMarketsMixin:
             filtered[technology] = non_recursive or suppliers
         return filtered
 
-    def process_and_add_fuel_markets(self, reference_fuel, **kwargs):
+    def process_and_add_fuel_markets(
+        self, reference_fuel, *, supplier_units=None, **kwargs
+    ):
         """Convert IAM energy shares to supplier quantities per reference MJ.
 
         Normalize eligible energy shares before converting quantities. Keep
@@ -78,6 +80,8 @@ class FuelMarketsMixin:
                 "lhv reference unit",
                 "cubic meter" if technology == "natural gas" else "kilogram",
             )
+            if supplier_units:
+                basis = supplier_units.get(technology, basis)
             factors[technology] = reference / energy_per_unit(
                 technology, basis, specifications
             )
@@ -221,7 +225,7 @@ class FuelMarketsMixin:
         definitions = get_mapping(
             FUELS_TECHS, var=f"{getattr(self, 'family', 'ecoinvent')}_market_handovers"
         )
-        for entries in definitions.values():
+        for fuel, entries in definitions.items():
             for entry in entries:
                 if not entry.get("preserve_supply_network", False):
                     continue
@@ -266,6 +270,10 @@ class FuelMarketsMixin:
                     for e in ws.technosphere(a)
                     if activity_key(e) in pool
                 ]
+                if entry.get(
+                    "use_if_market_supplier_missing"
+                ) and not self.fuel_map.get(fuel):
+                    pending.extend(pool)
                 needed = set()
                 while pending:
                     key = pending.pop()

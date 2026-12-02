@@ -47,18 +47,16 @@ class BiogasMixin:
             if k in self.fuel_map and v
         }
 
-        if not methane_map:
+        natural_gas_blend = getattr(self.iam_data, "natural_gas_blend", None)
+        if methane_map:
+            self.process_and_add_activities(
+                mapping=methane_map, production_volumes=self.iam_data.production_volumes
+            )
+            self.fuel_map = self.mapping.generate_fuel_map(for_markets=True)
+        elif getattr(self, "family", "ecoinvent") != "uvek":
             return
 
-        self.process_and_add_activities(
-            mapping=methane_map, production_volumes=self.iam_data.production_volumes
-        )
-
-        self.fuel_map = self.mapping.generate_fuel_map(for_markets=True)
-
-        # create markets for natural gas and biogas
-        # check that IAM data has "natural_gas_blend" attribute
-        natural_gas_blend = getattr(self.iam_data, "natural_gas_blend", None)
+        # Create markets for natural gas and biogas.
         if natural_gas_blend is not None:
             blend_variables = set(natural_gas_blend.coords["variables"].values)
             mapping = {
@@ -68,6 +66,31 @@ class BiogasMixin:
                 and k in blend_variables
                 and natural_gas_blend.sel(variables=k).sum() > 0
             }
+            supplier_units = {}
+            if "natural gas" in mapping and not mapping["natural gas"]:
+                handovers = get_mapping(
+                    FUELS_TECHS,
+                    var=f"{getattr(self, 'family', 'ecoinvent')}_market_handovers",
+                )
+                source = next(
+                    (
+                        entry["source"]
+                        for entry in handovers.get("natural gas", ())
+                        if entry.get("use_if_market_supplier_missing")
+                    ),
+                    None,
+                )
+                if source:
+                    suppliers = [
+                        ds
+                        for ds in self.database
+                        if ds.get("premise preserved fuel supply", {}).get("source")
+                        == {**source, "location": ds["location"]}
+                    ]
+                    if suppliers:
+                        mapping["natural gas"] = suppliers
+                        self.fuel_map["natural gas"] = suppliers
+                        supplier_units["natural gas"] = source["unit"]
             if mapping:
                 for market_name in [
                     "market for natural gas, high pressure",
@@ -76,6 +99,7 @@ class BiogasMixin:
                 ]:
                     self.process_and_add_fuel_markets(
                         reference_fuel="natural gas",
+                        supplier_units=supplier_units,
                         name=market_name,
                         reference_product=market_name.replace(
                             "market for ", ""

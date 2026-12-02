@@ -258,6 +258,40 @@ def test_missing_iam_array_does_not_preserve_or_regionalize_native_gas(monkeypat
     assert fuels.database == before
 
 
+def test_native_gas_market_reuses_preserved_energy_suppliers(monkeypatch):
+    from xarray import DataArray
+
+    from premise.fuels import biogas
+
+    fuels, original, _, _, entry, _ = fixture(monkeypatch)
+    original.pop("emptied")
+    entry.update(preserve_supply_network=True, use_if_market_supplier_missing=True)
+    declarations = {"natural gas": [entry]}
+    monkeypatch.setattr(markets, "get_mapping", lambda *args, **kwargs: declarations)
+    monkeypatch.setattr(biogas, "get_mapping", lambda *args, **kwargs: declarations)
+    monkeypatch.setattr(biogas, "fetch_mapping", lambda *args: {})
+    fuels.fuel_map = {"natural gas": []}
+    fuels.iam_data.natural_gas_blend = DataArray(
+        [1.0], coords={"variables": ["natural gas"]}, dims=["variables"]
+    )
+    fuels.iam_data.production_volumes = None
+    fuels._preserve_fuel_supply_networks()
+
+    generated = []
+    fuels.process_and_add_fuel_markets = lambda **kwargs: generated.append(kwargs)
+    fuels.regionalize_vehicle_grade_gas = lambda: None
+    fuels.update_carbon_dioxide_emissions = lambda: None
+    fuels.generate_biogas_activities()
+
+    assert len(generated) == 3
+    for market in generated:
+        assert market["unit"] == "cubic meter"
+        assert market["supplier_units"] == {"natural gas": "megajoule"}
+        (supplier,) = market["mapping"]["natural gas"]
+        assert supplier["premise preserved fuel supply"]["source"]["location"] == "CH"
+        assert supplier["unit"] == "megajoule"
+
+
 def test_delivery_template_retains_kg_water_and_signed_waste_auxiliaries(monkeypatch):
     fuels, _, _, _, _, _ = fixture(monkeypatch)
     stock = node("illustrative delivered liquid", "CH", "kilogram")

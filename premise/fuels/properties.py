@@ -251,6 +251,8 @@ def annotate_cng_properties(database, *, carrier_specs=()):
 
 def energy_per_unit(technology, unit, specifications):
     """Return MJ per supplier unit, rejecting an implicit kg/m3 conversion."""
+    if technology == "natural gas" and unit == "megajoule":
+        return 1.0
     try:
         spec = specifications[technology]
         value = float(spec["lhv"]["value"])
