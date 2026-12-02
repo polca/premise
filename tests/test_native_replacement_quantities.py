@@ -33,6 +33,52 @@ def activity(name, unit="kilogram", location="RER"):
     }
 
 
+def test_reviewed_cofiring_refining_links_preserve_mass_and_require_workbook_pin():
+    review = module.load_yaml_cached(module.REVIEW_PATH)["supplier_links"][0]
+    source = review["source"]
+    target = review["target"]
+    donors = [
+        activity(destination[0]) for _, destination in review["negative_purchases"]
+    ]
+    records = []
+    for name, product, location, unit in review["activities"]:
+        record = activity(name, unit, location)
+        record["reference product"] = product
+        record["inventory provenance"] = {
+            "file": review["file"],
+            "sha256": review["sha256"],
+        }
+        record["exchanges"].extend(
+            {
+                "type": "technosphere",
+                "name": name,
+                "product": product,
+                "location": location,
+                "unit": unit,
+                "amount": -mass,
+            }
+            for mass, ((name, product, location, unit), _) in enumerate(
+                review["negative_purchases"], start=2
+            )
+        )
+        records.append(record)
+
+    changed = copy.deepcopy(records)
+    changed[1]["inventory provenance"]["sha256"] = "different workbook"
+    expected = copy.deepcopy(changed)
+    with pytest.raises(ClicInventoryError, match="pinned workbook"):
+        module.prepare_replacement_quantities(changed, donors, source, target)
+    assert changed == expected
+
+    notes = module.prepare_replacement_quantities(records, donors, source, target)
+    assert len(notes) == 4
+    for record in records:
+        assert [edge["amount"] for edge in record["exchanges"]] == [1, 2, 3]
+        assert [edge["input"][1] for edge in record["exchanges"][1:]] == [
+            donor["code"] for donor in donors
+        ]
+
+
 @pytest.fixture
 def fixture(tmp_path, monkeypatch):
     donor = activity("native donor")

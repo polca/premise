@@ -1,6 +1,8 @@
 from .carbon import is_vehicle_fuel_consumer, reclassify_fuel_co2
 from collections import defaultdict
+from uuid import uuid4
 
+from ..core.filesystem_constants import VARIABLES_DIR
 from ..core.transformation import ws
 from .config import (
     LIQUID_FUEL_SOURCES,
@@ -12,6 +14,128 @@ from .utils import fetch_mapping, get_crops_properties
 
 
 class SyntheticFuelsMixin:
+    def _add_uvek_grass_methanol(self):
+        if getattr(self, "family", "ecoinvent") != "uvek":
+            return
+        role = "methanol, from grass"
+        blend = getattr(self.iam_data, "petrol_blend", None)
+        if (
+            blend is None
+            or role not in blend.variables.values
+            or self.fuel_map.get(role)
+        ):
+            return
+        if not bool((blend.sel(variables=role).interp(year=self.year) > 0).any()):
+            return
+
+        recipe = fetch_mapping(VARIABLES_DIR / "fuels.yaml")[role][
+            "uvek_switchgrass_recipe"
+        ]
+        grass = 1 / recipe["dry_feedstock_yield"]
+        water = grass * recipe["evaporation_per_dry_kg"]
+        freight = (
+            grass
+            * recipe["haul_km"]
+            / (1000 * (1 - recipe["delivered_moisture_fraction"]))
+        )
+        vented_co2 = grass * recipe["feedstock_co2_per_dry_kg"] - 44.01 / 32.04
+        grid_region = self.geo.ecoinvent_to_iam_location("CH")
+        inputs = (
+            ("Grass from meadow intensive IP, at field", "kilogram", "CH", grass),
+            ("Tap water, at user", "kilogram", "CH", water),
+            (
+                "market group for electricity, medium voltage",
+                "kilowatt hour",
+                grid_region,
+                recipe["electricity_kwh"],
+            ),
+            (
+                "Limestone, milled, loose, at plant",
+                "kilogram",
+                "CH",
+                recipe["milled_limestone_kg"],
+            ),
+            (
+                "Transport, freight, lorry, 16t-32t gross weight, fleet average",
+                "ton kilometer",
+                "CH",
+                freight,
+            ),
+        )
+        exchanges = []
+        for name, unit, location, amount in inputs:
+            product = (
+                "electricity, medium voltage"
+                if location == grid_region and unit == "kilowatt hour"
+                else name
+            )
+            suppliers = list(
+                ws.get_many(
+                    self.database,
+                    ws.equals("name", name),
+                    ws.equals("reference product", product),
+                    ws.equals("location", location),
+                    ws.equals("unit", unit),
+                )
+            )
+            if len(suppliers) != 1:
+                raise ValueError(
+                    f"Expected one UVEK grass methanol input {name!r} in {location} ({unit}), found {len(suppliers)}."
+                )
+            supplier = suppliers[0]
+            exchanges.append(
+                {
+                    "type": "technosphere",
+                    "name": name,
+                    "product": product,
+                    "unit": unit,
+                    "amount": amount,
+                    "location": location,
+                    "input": (supplier["database"], supplier["code"]),
+                }
+            )
+        co2 = "Carbon dioxide, non-fossil"
+        categories = ("air", "unspecified")
+        exchanges.append(
+            {
+                "type": "biosphere",
+                "name": co2,
+                "unit": "kilogram",
+                "amount": vented_co2,
+                "categories": categories,
+                "input": (
+                    "biosphere3",
+                    self.biosphere_flows[(co2, *categories, "kilogram")],
+                ),
+            }
+        )
+        name = "Methanol production, from field-cured grass"
+        exchanges.append(
+            {
+                "type": "production",
+                "name": name,
+                "product": role,
+                "unit": "kilogram",
+                "location": "CH",
+                "amount": 1,
+            }
+        )
+        plant = {
+            "name": name,
+            "reference product": role,
+            "location": "CH",
+            "unit": "kilogram",
+            "database": "",
+            "code": uuid4().hex,
+            "exchanges": exchanges,
+            "comment": recipe["limitations"]
+            + " Sources: "
+            + ", ".join(recipe["evidence"]),
+        }
+        self.database.append(plant)
+        self.add_to_index(plant)
+        self.fuel_map[role] = [plant]
+
     def _filter_biodiesel_feedstocks(self) -> None:
         if "biodiesel, from oil crops" not in self.fuel_map:
             return
@@ -189,6 +313,7 @@ class SyntheticFuelsMixin:
         """
         Generate region-specific synthetic fuel datasets.
         """
+        self._add_uvek_grass_methanol()
         synfuel_map = {k: v for k, v in self.fuel_map.items() if "synthetic" in k}
 
         if synfuel_map:

@@ -1,4 +1,31 @@
 schema_version: 1
+supplier_links:
+- id: carma-cofiring-aluminium-refining
+  file: lci-co-firing-power-plants.xlsx
+  sha256: 80af935faa719c965a7a4130ddef10a7ec5b1adb0a2d5f4a53a27e76ee7080cc
+  source:
+    technosphere: {family: ecoinvent, version: '3.5', system_model: cutoff}
+    biosphere: {family: ecoinvent, version: '3.5'}
+  target:
+    technosphere: {family: uvek, version: '2026', system_model: cutoff}
+    biosphere: {family: ecoinvent, version: '3.10'}
+  activities:
+  - ['electricity production, at co-firing wood and coal power plant, 50-50', 'electricity, high voltage', RER, kilowatt hour]
+  - ['electricity production, at co-firing wood and coal power plant, 80-20', 'electricity, high voltage', RER, kilowatt hour]
+  basis: >-
+    The paired legacy refining exchanges and separate primary-aluminium purchase
+    scale together with the coal fraction and retain the mass split of the CARMA
+    hard-coal records. The archived hard-coal records identify both refining
+    demands as metallic products. Use the existing positive native refining
+    references for these exact legacy negative purchases. Keep the magnitudes and
+    separate primary aluminium. This assumes one kg reference product per
+    recorded kg of refining demand; actual yields, vintage and allocation may
+    differ. CLIC archive DOI 10.5281/zenodo.24278693, records 42 and 45.
+  negative_purchases:
+  - - ['treatment of aluminium scrap, new, at refiner', aluminium oxide, RER, kilogram]
+    - ['Aluminium, secondary, from new scrap, at plant', 'Aluminium, secondary, from new scrap, at plant', RER, kilogram]
+  - - ['treatment of aluminium scrap, post-consumer, prepared for recycling, at refiner', 'aluminium, cast alloy', RER, kilogram]
+    - ['Aluminium, secondary, from old scrap, at plant', 'Aluminium, secondary, from old scrap, at plant', RER, kilogram]
 recipes:
 - id: uvek-2026-native-pig-iron-ccs-placeholder-fill
   file: lci-steel.xlsx

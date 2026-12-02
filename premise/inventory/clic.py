@@ -176,7 +176,7 @@ class ClicInventoryProvider:
                 )
         return self.archive
 
-    def _resolve_native(self, roots=None, *, use_cache=True):
+    def _resolve_native(self, roots=None, *, use_cache=True, reviewed_market_links=()):
         archive = self.get_archive()
         roots = tuple(
             sorted(
@@ -199,6 +199,11 @@ class ClicInventoryProvider:
                     },
                     "locked_resolution": self.recipe.resolution_fingerprint,
                     "locked_archive": self.recipe.archive,
+                    **(
+                        {"reviewed_market_links": reviewed_market_links}
+                        if reviewed_market_links
+                        else {}
+                    ),
                 }
             )
             directory = self.cache_dir / "resolved"
@@ -223,13 +228,19 @@ class ClicInventoryProvider:
                     except (OSError, ValueError, KeyError, TypeError, EOFError):
                         pass
                 if resolved is None:
-                    resolved = archive.resolve(roots, recipe=self.recipe)
+                    resolved = archive.resolve(
+                        roots,
+                        recipe=self.recipe,
+                        reviewed_market_links=reviewed_market_links,
+                    )
                     digest = _gzip_write(payload_path, asdict(resolved))
                     _write_json(
                         metadata_path, {"signature": signature, "sha256": digest}
                     )
         else:
-            resolved = archive.resolve(roots, recipe=self.recipe)
+            resolved = archive.resolve(
+                roots, recipe=self.recipe, reviewed_market_links=reviewed_market_links
+            )
         return resolved
 
     def _check_resolution(self, resolved, *, replacements=()):
@@ -286,6 +297,13 @@ class ClicInventoryProvider:
             and not commercial
             and Version(version) < Version("3.12")
         )
+        market_links = ()
+        if family == "uvek":
+            from brightpath.background.clic_preparation import (
+                reviewed_clic_market_links,
+            )
+
+            market_links = reviewed_clic_market_links()
         if (
             self.recipe.compatibility_replacements is not None
             and self.recipe.compatibility_replacements["target"]
@@ -297,7 +315,9 @@ class ClicInventoryProvider:
         if commercial or compatibility_only:
             from .clic_replacements import replace_commercial_inventories
 
-            native_resolution = self._resolve_native(roots, use_cache=use_cache)
+            native_resolution = self._resolve_native(
+                roots, use_cache=use_cache, reviewed_market_links=market_links
+            )
             resolved, replacement_report = replace_commercial_inventories(
                 native_resolution,
                 self.get_archive(),
@@ -321,6 +341,11 @@ class ClicInventoryProvider:
             self._check_resolution(
                 resolved, replacements=replacement_report["substitutions"]
             )
+        elif market_links:
+            resolved = self._resolve_native(
+                roots, use_cache=use_cache, reviewed_market_links=market_links
+            )
+            self._check_resolution(resolved)
         else:
             resolved = self.resolve(roots, use_cache=use_cache)
         harmonized = ClicHarmonizer(

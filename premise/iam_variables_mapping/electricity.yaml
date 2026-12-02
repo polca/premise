@@ -5,7 +5,17 @@
 # Combustion suppliers in MJ are explicit: UVEK separates fuel burning from
 # electricity production. Shared IAM aliases and efficiency bounds stay below.
 Biogas CHP:
-  uvek_aliases: {}
+  uvek_aliases:
+    exact: true
+    regionalize: true
+    retain_native_efficiency: true
+    fltr:
+      name: Electricity, at cogen with biogas engine, allocation exergy
+      reference product: Electricity, at cogen with biogas engine, allocation exergy
+      unit: kilowatt hour
+    native_reference_amount: 1
+    native_limitations:
+    - The native biogas engine supplies electricity with exergy allocation. Its Swiss biogas mix and installation represent broader fleets. Retain the native allocated fuel and heat basis.
   uvek_fuel_aliases:
     exact: true
     fltr:
@@ -76,7 +86,18 @@ Biomass CHP:
     witch: Secondary Energy|Electricity|Biomass|w/o CCS
   max_efficiency: 0.3
 Biomass CHP (existing):
-  uvek_aliases: {}
+  uvek_aliases:
+    exact: true
+    regionalize: true
+    retain_native_efficiency: true
+    technology_copy_suffix: " [Premise existing biomass CHP role]"
+    fltr:
+      name: Electricity, at cogen ORC 1400kWth, wood, allocation exergy
+      reference product: Electricity, at cogen ORC 1400kWth, wood, allocation exergy
+      unit: kilowatt hour
+    native_reference_amount: 1
+    native_limitations:
+    - Reuse the documented Swiss wood cogenerator as the existing-capacity proxy. Allocation, fleet efficiency, geography and cycle can differ. Preserve the allocated native reference on an independent copy.
   uvek_fuel_aliases:
     exact: true
     fltr:
@@ -134,15 +155,18 @@ Biomass CHP CCS:
 
 Biomass IGCC:
   uvek_aliases: {}
-  uvek_fuel_aliases:
-    exact: true
+  uvek_fuel_aliases: &dry_wood_uvek_fuels
+    allow_generated_helpers: true
+    exact: false
     fltr:
       name:
       - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
       - market for lignocellulosic biomass, used as fuel
+      - Wood chips, German and Swedish forest mix, measured as dry mass, at forest road
       reference product:
       - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
       - lignocellulosic biomass
+      - forest wood chips, measured as dry mass
       unit: kilogram
   ecoinvent_aliases:
     fltr:
@@ -173,16 +197,7 @@ Biomass IGCC:
 
 Biomass IGCC CCS:
   uvek_aliases: {}
-  uvek_fuel_aliases:
-    exact: true
-    fltr:
-      name:
-      - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
-      - market for lignocellulosic biomass, used as fuel
-      reference product:
-      - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
-      - lignocellulosic biomass
-      unit: kilogram
+  uvek_fuel_aliases: *dry_wood_uvek_fuels
   ecoinvent_aliases:
     fltr:
     - electricity production, at biomass-fired IGCC power plant, post, pipeline 200km,
@@ -246,19 +261,7 @@ Biomass MSW:
   max_efficiency: 0.4
 Biomass ST:
   uvek_aliases: {}
-  uvek_fuel_aliases:
-    allow_generated_helpers: true
-    exact: false
-    fltr:
-      name:
-      - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
-      - market for lignocellulosic biomass, used as fuel
-      - Wood chips, German and Swedish forest mix, measured as dry mass, at forest road
-      reference product:
-      - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
-      - lignocellulosic biomass
-      - forest wood chips, measured as dry mass
-      unit: kilogram
+  uvek_fuel_aliases: *dry_wood_uvek_fuels
   ecoinvent_aliases:
     fltr:
     - electricity production, at wood burning power plant
@@ -283,16 +286,7 @@ Biomass ST:
   max_efficiency: 0.3
 Biomass ST CCS:
   uvek_aliases: {}
-  uvek_fuel_aliases:
-    exact: true
-    fltr:
-      name:
-      - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
-      - market for lignocellulosic biomass, used as fuel
-      reference product:
-      - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
-      - lignocellulosic biomass
-      unit: kilogram
+  uvek_fuel_aliases: *dry_wood_uvek_fuels
   ecoinvent_aliases:
     fltr:
     - electricity production, at wood burning power plant, post, pipeline 200km, storage
@@ -311,22 +305,32 @@ Biomass ST CCS:
     gcam: Secondary Energy|Electricity|Biomass ST CCS
   max_efficiency: 0.25
 Coal CF 50-50:
-  uvek_aliases: {}
-  uvek_fuel_aliases:
+  uvek_aliases:
     exact: true
+    fltr:
+      name: electricity production, at co-firing wood and coal power plant, 50-50
+      reference product: electricity, high voltage
+      unit: kilowatt hour
+  uvek_fuel_aliases: &cofiring_uvek_fuels
+    exact: false
+    allow_generated_helpers: true
     fltr:
       name:
       - Hard coal, at mine
       - Hard coal, at regional storage
       - Hard coal, burned in power plant
+      - Hard coal mix, at regional storage
       - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
       - market for lignocellulosic biomass, used as fuel
+      - Wood chips, German and Swedish forest mix, measured as dry mass, at forest road
       reference product:
       - Hard coal, at mine
       - Hard coal, at regional storage
       - Hard coal, burned in power plant
+      - Hard coal mix, at regional storage
       - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
       - lignocellulosic biomass
+      - forest wood chips, measured as dry mass
       unit:
       - kilogram
       - megajoule
@@ -352,25 +356,13 @@ Coal CF 50-50:
     tiam-ucl: Secondary Energy|Electricity|Co-firing coal:biomass 50:50|w/o CCS
   max_efficiency: 0.5
 Coal CF 80-20:
-  uvek_aliases: {}
-  uvek_fuel_aliases:
+  uvek_aliases:
     exact: true
     fltr:
-      name:
-      - Hard coal, at mine
-      - Hard coal, at regional storage
-      - Hard coal, burned in power plant
-      - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
-      - market for lignocellulosic biomass, used as fuel
-      reference product:
-      - Hard coal, at mine
-      - Hard coal, at regional storage
-      - Hard coal, burned in power plant
-      - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
-      - lignocellulosic biomass
-      unit:
-      - kilogram
-      - megajoule
+      name: electricity production, at co-firing wood and coal power plant, 80-20
+      reference product: electricity, high voltage
+      unit: kilowatt hour
+  uvek_fuel_aliases: *cofiring_uvek_fuels
   ecoinvent_aliases:
     fltr:
     - electricity production, at co-firing wood and coal power plant, 80-20
@@ -736,7 +728,19 @@ Coal PCU:
     new name: electricity production, hard coal, subcritical
     reference product: electricity, high voltage
 Coal SC:
-  uvek_aliases: {}
+  uvek_aliases:
+    exact: true
+    regionalize: true
+    technology_copy_suffix: " [Premise supercritical coal role]"
+    efficiency_requires_fuel_input: true
+    fltr:
+      name: Electricity, hard coal, at power plant
+      reference product: Electricity, hard coal, at power plant
+      location: DE
+      unit: kilowatt hour
+    native_reference_amount: 1
+    native_limitations:
+    - The German native hard-coal generator has a single measured fuel-energy input. Reuse its firing and infrastructure with the supercritical role's IAM efficiency adjustment on an independent copy. The original inventory represents a national fleet and does not specify a supercritical boiler.
   uvek_fuel_aliases:
     exact: true
     fltr:
@@ -767,7 +771,19 @@ Coal SC:
   max_efficiency: 0.5
 
 Coal USC:
-  uvek_aliases: {}
+  uvek_aliases:
+    exact: true
+    regionalize: true
+    technology_copy_suffix: " [Premise ultra-supercritical coal role]"
+    efficiency_requires_fuel_input: true
+    fltr:
+      name: Electricity, hard coal, at power plant
+      reference product: Electricity, hard coal, at power plant
+      location: DE
+      unit: kilowatt hour
+    native_reference_amount: 1
+    native_limitations:
+    - Preserve the fleet technology and emissions boundary of the German coal generator and use the ultra-supercritical role's IAM efficiency adjustment on a separate copy. This represents coal firing, not an inventory of an identified ultra-supercritical boiler.
   uvek_fuel_aliases:
     exact: true
     fltr:
@@ -801,7 +817,16 @@ Coal USC:
     new name: electricity production, hard coal, ultra-supercritical
     reference product: electricity, high voltage
 Coal USC CCS:
-  uvek_aliases: {}
+  uvek_aliases:
+    regionalize: true
+    technology_copy_suffix: " [Premise ultra-supercritical coal with capture role]"
+    efficiency_requires_fuel_input: true
+    clic_slugs:
+    - electricity-production-at-hard-coal-fired-power-plant-oxy-pipeline-200km-storage-1000m
+    clic_unit: kilowatt hour
+    clic_reference_amount: 1
+    clic_limitations:
+    - Reuse the CLIC CARMA hard-coal oxy-combustion inventory with transport and geological storage. Keep this capture chain and apply the ultra-supercritical role's IAM efficiency to a separate copy. The captured fraction, oxy-combustion hardware and storage assumptions come from the CARMA process.
   uvek_fuel_aliases:
     exact: true
     fltr:
@@ -809,10 +834,12 @@ Coal USC CCS:
       - Hard coal, at mine
       - Hard coal, at regional storage
       - Hard coal, burned in power plant
+      - Hard coal mix, at regional storage
       reference product:
       - Hard coal, at mine
       - Hard coal, at regional storage
       - Hard coal, burned in power plant
+      - Hard coal mix, at regional storage
       unit:
       - kilogram
       - megajoule

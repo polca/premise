@@ -206,6 +206,10 @@ ship, fuel cell:
   ecoinvent_aliases:
     fltr:
       - transport, freight, sea, container ship, powered with hydrogen
+  uvek_fuel_aliases:
+    clic_slugs:
+      - hydrogen-liquefaction-market-hydrogen
+    clic_role_key: ship_fuel_activities.yaml:liquid hydrogen
   ecoinvent_fuel_aliases:
     fltr:
       - hydrogen production

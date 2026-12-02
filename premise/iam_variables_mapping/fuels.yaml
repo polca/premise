@@ -28,10 +28,12 @@ hard coal:
       - Hard coal, at mine
       - Hard coal, at regional storage
       - Hard coal, burned in power plant
+      - Hard coal mix, at regional storage
       reference product:
       - Hard coal, at mine
       - Hard coal, at regional storage
       - Hard coal, burned in power plant
+      - Hard coal mix, at regional storage
       unit:
       - kilogram
       - megajoule
@@ -2465,6 +2467,37 @@ methanol, from wood:
       - methanol production, from synthetic gas
       - methanol production, biomass gasification
 methanol, from grass:
+  uvek_aliases:
+    exact: true
+    use_legacy_templates: false
+    fltr:
+      name: Methanol production, from field-cured grass
+      reference product: methanol, from grass
+      unit: kilogram
+  uvek_switchgrass_recipe:
+    dry_feedstock_yield: 0.658
+    evaporation_per_dry_kg: 1.42
+    feedstock_co2_per_dry_kg: 1.66
+    delivered_moisture_fraction: 0.15
+    haul_km: 50
+    electricity_kwh: 1.105555555555555
+    milled_limestone_kg: 0.05527777777777777
+    limitations: >-
+      Screening inventory for grass gasification and methanol synthesis without
+      carbon capture. Use Galán et al. (2023), Table 1, for switchgrass yield and
+      cooling-water makeup. The Swiss grass inventory represents cultivated
+      grass on its dry-matter reference and supplies the modelled carbon uptake.
+      Field curing to 15% moisture and a 50 km truck leg represent delivered
+      grass. The CLIC 4237 stand-alone case supplies proxy power and carbonate
+      quantities, with milled limestone for the carbonate input. Vent the
+      feedstock biogenic carbon remaining after product retention as carbon
+      dioxide. Cultivation geography, feedstock composition, drying losses,
+      power and other operating inputs differ. Capital, mineral ash handling,
+      non-CO2 process releases and storage are outside this screening estimate.
+    evidence:
+    - https://gredos.usal.es/xmlui/handle/10366/159633
+    - https://research-hub.nlr.gov/en/publications/biomass-losses-during-harvest-and-storage-of-switchgrass/
+    - https://zenodo.org/records/24278693
   lhv:
     unit: megajoule
     value: 19.9

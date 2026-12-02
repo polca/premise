@@ -355,6 +355,7 @@ class ClicArchive:
         roots: Iterable[str] | None = None,
         *,
         recipe: ClicRecipe | Mapping | str | Path | None = None,
+        reviewed_market_links=(),
     ) -> ResolvedClicInventory:
         """Resolve only roots and their upstream foreground, allowing graph cycles.
 
@@ -406,6 +407,46 @@ class ClicArchive:
             "biosphere_family",
             "biosphere_version",
         )
+        reviewed = {
+            (
+                link["consumer_id"],
+                link["consumer_publication"],
+                link["exchange_index"],
+            ): link
+            for link in reviewed_market_links
+        }
+
+        def reviewed_supplier(edge, consumer, index):
+            link = reviewed.get((consumer["dataset_id"], consumer["id"], index))
+            if link is None:
+                return None
+            version = selected.get(link["supplier_id"])
+            archived = tuple(link["archived_identity"])
+            target = tuple(link["supplier_identity"])
+            references = (
+                [
+                    item
+                    for item in version["inventory_snapshot"]["exchanges"]
+                    if item["type"] == "production"
+                ]
+                if version
+                else []
+            )
+            if (
+                version is None
+                or version["id"] != link["supplier_publication"]
+                or activity_identity(version) != target
+                or activity_identity(edge) != archived
+                or target[1:] != archived[1:]
+                or edge.get("amount") != link["archived_amount"]
+                or edge["amount"] <= 0
+                or len(references) != 1
+                or references[0]["amount"] != 1
+            ):
+                raise ClicResolutionError(
+                    f"Reviewed CLIC market link no longer matches publication {consumer['id']}, exchange {index}."
+                )
+            return version
 
         def supplier(edge, consumer):
             key = activity_identity(edge)
@@ -485,6 +526,13 @@ class ClicArchive:
                 if edge["type"] != "technosphere":
                     continue
                 child = supplier(edge, version)
+                reviewed_child = reviewed_supplier(edge, version, index)
+                if reviewed_child is not None:
+                    if child is not None and child["id"] != reviewed_child["id"]:
+                        raise ClicResolutionError(
+                            f"Reviewed CLIC market conflicts with supplier of publication {version['id']}, exchange {index}."
+                        )
+                    child = reviewed_child
                 if child is not None:
                     links[(did, index)] = child["dataset_id"]
                     pending.append(child)

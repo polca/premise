@@ -6,6 +6,72 @@ import xarray as xr
 from premise.fuels.base import Fuels
 
 
+def test_grass_methanol_uses_dry_grass_and_balances_biogenic_carbon():
+    role = "methanol, from grass"
+    blend = xr.DataArray(
+        [[0, 0.2]],
+        dims=("variables", "year"),
+        coords={"variables": [role], "year": [2030, 2050]},
+    )
+    fuels = object.__new__(Fuels)
+    fuels.family = "uvek"
+    fuels.iam_data = SimpleNamespace(petrol_blend=blend)
+    fuels.geo = SimpleNamespace(ecoinvent_to_iam_location=lambda _: "WEU")
+    fuels.fuel_map = {}
+    fuels.add_to_index = lambda plant: None
+    fuels.biosphere_flows = {
+        ("Carbon dioxide, non-fossil", "air", "unspecified", "kilogram"): "bio-co2"
+    }
+    fuels.database = [
+        {
+            "name": name,
+            "reference product": name,
+            "location": "CH",
+            "unit": unit,
+            "database": "native",
+            "code": name,
+        }
+        for name, unit in (
+            ("Grass from meadow intensive IP, at field", "kilogram"),
+            ("Tap water, at user", "kilogram"),
+            ("Limestone, milled, loose, at plant", "kilogram"),
+            (
+                "Transport, freight, lorry, 16t-32t gross weight, fleet average",
+                "ton kilometer",
+            ),
+        )
+    ]
+    fuels.database.append(
+        {
+            "name": "market group for electricity, medium voltage",
+            "reference product": "electricity, medium voltage",
+            "location": "WEU",
+            "unit": "kilowatt hour",
+            "database": "native",
+            "code": "grid",
+        }
+    )
+
+    fuels.year = 2030
+    fuels._add_uvek_grass_methanol()
+    assert role not in fuels.fuel_map
+    fuels.year = 2050
+    fuels._add_uvek_grass_methanol()
+    fuels._add_uvek_grass_methanol()
+
+    (plant,) = fuels.fuel_map[role]
+    assert len(fuels.database) == 6
+    grass, *_, carbon, production = plant["exchanges"]
+    assert grass["input"] == ("native", "Grass from meadow intensive IP, at field")
+    assert grass["amount"] == pytest.approx(1 / 0.658)
+    assert carbon["amount"] + 44.01 / 32.04 == pytest.approx(grass["amount"] * 1.66)
+    assert (production["amount"], production["unit"], production["product"]) == (
+        1,
+        "kilogram",
+        role,
+    )
+
+
 def test_petrol_variants_reclassify_consumer_carbon_only_once():
     """A high biofuel share must not append the same combustion CO2 twice."""
     fuel = {

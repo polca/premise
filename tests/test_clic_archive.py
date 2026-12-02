@@ -114,6 +114,43 @@ def test_only_requested_chain_is_loaded_and_source_is_unchanged(archive):
     assert archive.versions == original
 
 
+def test_reviewed_market_link_keeps_the_purchase_amount_and_loads_its_inputs():
+    product = "terbium oxide"
+    market_name = "market for terbium oxide, reviewed supply mix"
+    root = native(1, 1, "root", exchanges=[purchase(product, amount=1.25)])
+    market = native(2, 3, market_name, exchanges=[purchase("oxide producer")])
+    market["reference_product"] = product
+    market["inventory_snapshot"]["reference product"] = product
+    market["inventory_snapshot"]["exchanges"][0]["reference product"] = product
+    source = catalog(root, market, native(3, 4, "oxide producer"))
+    review = {
+        "consumer_id": 1,
+        "consumer_publication": 1,
+        "exchange_index": 1,
+        "archived_identity": (product, product, "GLO", "kilogram"),
+        "archived_amount": 1.25,
+        "supplier_id": 2,
+        "supplier_publication": 3,
+        "supplier_identity": (market_name, product, "GLO", "kilogram"),
+    }
+    resolved = source.resolve("dataset-1", reviewed_market_links=[review])
+    assert [row["version_id"] for row in resolved.versions] == [1, 3, 4]
+    exchange = resolved.activities[0]["exchanges"][1]
+    assert exchange["input"] == ("__clic__", "clic-2-3")
+    assert exchange["amount"] == 1.25
+    assert (
+        source.resolve(
+            recipe=resolved.lockfile(), reviewed_market_links=[review]
+        ).fingerprint
+        == resolved.fingerprint
+    )
+    assert "input" not in source.resolve("dataset-1").activities[0]["exchanges"][1]
+    with pytest.raises(ClicResolutionError, match="no longer matches"):
+        source.resolve(
+            "dataset-1", reviewed_market_links=[{**review, "archived_amount": 1}]
+        )
+
+
 def test_recipe_pins_upstream_without_adding_unrelated_inventory(archive):
     result = archive.resolve(
         ["dataset-1"], recipe={"versions": {"dataset-2": "1.0.0", "dataset-3": "1.0.0"}}

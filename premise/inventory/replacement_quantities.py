@@ -225,6 +225,86 @@ def _prepare_process_templates(records, suppliers, background, target):
     return notes
 
 
+def _prepare_reviewed_links(records, suppliers, background, target, reviews):
+    """Repair explicitly reviewed legacy purchases before validating their source grid."""
+
+    pending = []
+    for review in reviews:
+        if review["source"] != background or review["target"] != target:
+            continue
+        for record in records:
+            provenance = record["inventory provenance"]
+            if (
+                provenance["file"] != review["file"]
+                or list(activity_identity(record)) not in review["activities"]
+            ):
+                continue
+            if provenance.get("sha256") != review["sha256"]:
+                raise ClicInventoryError(
+                    "Reviewed workbook supplier links require the pinned workbook."
+                )
+            for source, destination in review["negative_purchases"]:
+                matches = [
+                    edge
+                    for edge in record["exchanges"]
+                    if edge["type"] == "technosphere"
+                    and activity_identity(edge) == tuple(source)
+                ]
+                candidates = suppliers().get(tuple(destination), ())
+                if (
+                    len(matches) != 1
+                    or len(candidates) != 1
+                    or source[3] != destination[3]
+                ):
+                    raise ClicInventoryError(
+                        "Reviewed workbook supplier link is missing or ambiguous."
+                    )
+                edge, supplier = matches[0], candidates[0]
+                production = [
+                    e["amount"]
+                    for e in supplier["exchanges"]
+                    if e["type"] == "production"
+                ]
+                if (
+                    not math.isfinite(edge["amount"])
+                    or edge["amount"] >= 0
+                    or edge.get("formula")
+                    or edge.get("uncertainty type", 0) not in (None, 0, 1)
+                    or production != [1]
+                    or supplier.get("clic provenance")
+                    or supplier.get("inventory provenance")
+                    or supplier.get("brightpath_conversion")
+                    or not (supplier.get("database") and supplier.get("code"))
+                ):
+                    raise ClicInventoryError(
+                        "Reviewed workbook supplier sign or reference changed."
+                    )
+                pending.append((record, edge, supplier, review))
+
+    notes = []
+    for record, edge, supplier, review in pending:
+        before = activity_identity(edge)
+        name, product, location, unit = activity_identity(supplier)
+        rescale_exchange(edge, -1)
+        edge.update(name=name, product=product, location=location, unit=unit)
+        edge["reference product"] = product
+        edge["input"] = (supplier["database"], supplier["code"])
+        edge[NATIVE_INPUT] = True
+        notes.append(
+            {
+                "code": "clic.reviewed_workbook_supplier_rebound",
+                "severity": "info",
+                "activity": list(activity_identity(record)),
+                "review": review["id"],
+                "from": before,
+                "to": activity_identity(edge),
+                "factor": -1,
+                "basis": review["basis"],
+            }
+        )
+    return notes
+
+
 def prepare_replacement_quantities(records, database, background, target):
     """Fill owned placeholders with explicitly reviewed native donor inputs.
 
@@ -248,6 +328,11 @@ def prepare_replacement_quantities(records, database, background, target):
 
     pending = []
     diagnostics = _prepare_process_templates(records, suppliers, background, target)
+    diagnostics.extend(
+        _prepare_reviewed_links(
+            records, suppliers, background, target, review.get("supplier_links", ())
+        )
+    )
     for record in records:
         placeholders = [
             edge

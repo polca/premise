@@ -2296,6 +2296,8 @@ class Electricity(BaseTransformation):
 
         for tech, variable in definitions.items():
             if not variable.get("exists in database", True):
+                if self.family == "uvek" and self.powerplant_map.get(tech):
+                    continue
                 try:
                     original = list(
                         ws.get_many(
