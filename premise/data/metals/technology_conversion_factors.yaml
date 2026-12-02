@@ -377,15 +377,29 @@ conversions:
     name: photovoltaic laminate, CdTe, First Solar Series 4, at plant
   ecoinvent_unit: square meter
   intensity_unit: kg/MW
-  factor: 0.000115
-  comment: https://www.firstsolar.com/en-Emea/-/media/First-Solar/Technical-Documents/Series-4-Datasheets/Series-4V3-Module-Datasheet.ashx
+  factor: &series_4_mw_per_square_meter 0.0001597222222222222
+  description: Convert the 115 W rated module to megawatts per square metre using its 0.72 m² area.
+  comment: https://www.firstsolar.com/-/media/First-Solar/Technical-Documents/Series-4-Datasheets/Series-4V3-Module-Datasheet.pdf#page=2
 - id: photovoltaic-laminate-cdte-first-solar-series-6-at-plant
   activity:
     name: photovoltaic laminate, CdTe, First Solar Series 6, at plant
   ecoinvent_unit: square meter
   intensity_unit: kg/MW
-  factor: 0.445
-  comment: https://www.firstsolar.com/-/media/First-Solar/Technical-Documents/Series-6-Datasheets/Series-6-Datasheet.ashx?la=en
+  factor: &series_6_mw_per_square_meter 0.00018016194331983805
+  description: Convert the 445 W rated module to megawatts per square metre using its 2.47 m² area.
+  comment: https://www.firstsolar.com/-/media/First-Solar/Technical-Documents/Series-6-Datasheets/Series-6-Datasheet.pdf#page=2
+- id: clic-photovoltaic-laminate-cdte-first-solar-series-4-at-plant
+  activity:
+    name: photovoltaic laminate, CdTe, first solar series 4, at plant
+  ecoinvent_unit: square meter
+  intensity_unit: kg/MW
+  factor: *series_4_mw_per_square_meter
+- id: clic-photovoltaic-laminate-cdte-first-solar-series-6-at-plant
+  activity:
+    name: photovoltaic laminate, CdTe, first solar series 6, at plant
+  ecoinvent_unit: square meter
+  intensity_unit: kg/MW
+  factor: *series_6_mw_per_square_meter
 - id: photovoltaic-panel-perovskite-si-tandem-at-plant
   activity:
     name: photovoltaic panel, perovskite-Si-tandem, at plant

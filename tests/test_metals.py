@@ -1912,6 +1912,26 @@ def test_material_plan_rejects_missing_or_incompatible_conversion_before_updates
     [
         ("photovoltaic cell production, single-Si wafer", "square meter", 0.000224),
         (
+            "photovoltaic laminate, CdTe, First Solar Series 4, at plant",
+            "square meter",
+            115 / (0.72 * 1e6),
+        ),
+        (
+            "photovoltaic laminate, CdTe, first solar series 4, at plant",
+            "square meter",
+            115 / (0.72 * 1e6),
+        ),
+        (
+            "photovoltaic laminate, CdTe, First Solar Series 6, at plant",
+            "square meter",
+            445 / (2.47 * 1e6),
+        ),
+        (
+            "photovoltaic laminate, CdTe, first solar series 6, at plant",
+            "square meter",
+            445 / (2.47 * 1e6),
+        ),
+        (
             "wind turbine construction, small-scale, 6kW, onshore, direct drive",
             "unit",
             0.006,
@@ -1932,9 +1952,9 @@ def test_material_conversion_is_explicit_and_unit_checked(name, unit, expected):
     metals.technology_conversions_by_name = {
         c.activity_name: c for c in load_technology_conversions()
     }
-    assert (
-        metals._technology_conversion_factor({"name": name, "unit": unit}) == expected
-    )
+    assert metals._technology_conversion_factor(
+        {"name": name, "unit": unit}
+    ) == pytest.approx(expected)
 
 
 def test_redox_flow_battery_stacks_do_not_match_sofc_material_rules():
