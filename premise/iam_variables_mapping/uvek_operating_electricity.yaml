@@ -91,6 +91,16 @@ operating_comment:
 # Direct ENTSO-E operating utilities of regional process copies.
 native_operating_grid_consumers:
   low:
+    # Native delivery ancillary electricity covers depot and retail operation.
+    - Light fuel oil, at regional storage
+    - market for diesel
+    - market for diesel, low-sulfur
+    - market for kerosene
+    - market for petrol
+    - market for petrol, low-sulfur
+    - market for petrol, unleaded
+    - market group for diesel
+    - market group for diesel, low-sulfur
     - Transport, passenger car, plugin gasoline hybrid, Compact, 2021, EURO-6d
     - Transport, passenger car, plugin gasoline hybrid, Large, 2021, EURO-6d
     - Transport, passenger car, plugin gasoline hybrid, Large SUV, 2021, EURO-6d
@@ -116,6 +126,7 @@ native_operating_grid_consumers:
     - Diesel, at refinery
     - Kerosene, at refinery
     - Petrol, at refinery
+    - Propane, butane, at refinery
     - Transport, freight, rail, electricity only
     - Saw dust, production mix, wet, measured as dry mass, at sawmill
     - Shavings, hardwood, measured as dry mass, at planing mill
