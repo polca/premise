@@ -459,3 +459,67 @@ def test_losses():
 def test_powerplant_map():
     s = el.powerplant_map["Biomass IGCC CCS"]
     assert isinstance(s, list)
+
+
+@pytest.mark.parametrize(
+    "fuel_amount, target, expected",
+    [
+        (0.2840909090909091, 0.55, 0.735 * (3.6 / (0.2840909090909091 * 26.4)) / 0.55),
+        (None, 0.55, None),  # auxiliary energy cannot replace combustion fuel
+        (1e-7, 0.55, None),  # an implausible estimate must not be clipped and used
+        (0.2840909090909091, 1e-7, None),  # reject implausible absolute targets
+    ],
+)
+def test_igcc_efficiency_requires_a_credible_fuel_basis(fuel_amount, target, expected):
+    coal = "Hard coal mix, at regional storage"
+    dataset = {
+        "name": "electricity production, at hard coal-fired IGCC power plant",
+        "location": "CHA",
+        "unit": "kilowatt hour",
+        "exchanges": [
+            {"type": "production", "name": "IGCC output", "amount": 1.0},
+            {"type": "biosphere", "name": "Carbon dioxide, fossil", "amount": 0.735},
+            {
+                "type": "technosphere",
+                "name": "auxiliary energy",
+                "unit": "megajoule",
+                "amount": 0.000735,
+            },
+        ],
+    }
+    if fuel_amount is not None:
+        dataset["exchanges"].append(
+            {
+                "type": "technosphere",
+                "name": coal,
+                "unit": "kilogram",
+                "amount": fuel_amount,
+            }
+        )
+
+    owner = Electricity.__new__(Electricity)
+    definitions = SimpleNamespace(variables=SimpleNamespace(values=["Coal IGCC"]))
+    owner.iam_data = SimpleNamespace(
+        electricity_technology_efficiencies=definitions, electricity_mix=definitions
+    )
+    owner.powerplant_map = {"Coal IGCC": [dataset]}
+    owner.powerplant_fuels_map = {"Coal IGCC": [coal]}
+    owner.is_in_index = lambda dataset: True
+    owner.geo = SimpleNamespace(ecoinvent_to_iam_location=lambda loc: loc)
+    owner.use_absolute_efficiency = True
+    owner.find_iam_efficiency_change = lambda **kwargs: target
+    owner.fuels_specs = {"hard coal": {"lhv": {"value": 26.4}}}
+    owner.fuel_map_reverse = {coal: "hard coal"}
+    owner.write_log = lambda **kwargs: None
+    owner.update_ecoinvent_efficiency_parameter = lambda *args: None
+
+    if expected is None:
+        with pytest.warns(UserWarning, match="efficiency scaling skipped"):
+            owner.update_electricity_efficiency()
+        assert dataset["exchanges"][1]["amount"] == 0.735
+        assert "new efficiency" not in dataset.get("log parameters", {})
+    else:
+        owner.update_electricity_efficiency()
+        assert dataset["exchanges"][1]["amount"] == pytest.approx(expected)
+        assert dataset["log parameters"]["old efficiency"] == pytest.approx(0.48)
+    assert dataset["exchanges"][0]["amount"] == 1.0
