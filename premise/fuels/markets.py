@@ -366,8 +366,12 @@ class FuelMarketsMixin:
                 continue
             if region not in available:
                 # Preserve the energy basis when this scenario has no IAM gas mix.
-                local = native_locations.intersection(
-                    self.geo.iam_to_ecoinvent_location(region)
+                local = (
+                    {region}
+                    if region in native_locations
+                    else native_locations.intersection(
+                        self.geo.iam_to_ecoinvent_location(region)
+                    )
                 )
                 if len(local) == 1:
                     (location,) = local

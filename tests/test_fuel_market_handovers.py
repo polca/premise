@@ -442,7 +442,13 @@ def test_uvek_pig_iron_links_the_two_original_gas_purchases_separately():
 
 
 @pytest.mark.parametrize(
-    "locations, expected", [(["MX"], "MX"), (["BR"], "RER"), (["MX", "US"], "RER")]
+    "locations, expected",
+    [
+        (["MX"], "MX"),
+        (["BR"], "RER"),
+        (["MX", "US"], "RER"),
+        (["MEX", "MX", "US"], "MEX"),
+    ],
 )
 def test_pig_iron_uses_unambiguous_native_gas_when_iam_supply_is_absent(
     locations, expected
