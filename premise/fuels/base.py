@@ -73,6 +73,8 @@ def _update_fuels(
                 vector_validation.run_consequential_supplier_vector_checks(),
             )
         fuels.clear_validation_provenance()
+        if family == "uvek":
+            fuels.link_uvek_pig_iron_gas()
         fuels.relink_datasets()
         declarations = get_mapping(FUELS_TECHS, var=f"{family}_gas_property_carriers")
         carriers = []

@@ -68,6 +68,26 @@ def _uvek_proxy_priorities():
     }
 
 
+UVEK_PIG_IRON = ("Pig iron, at plant", "Pig iron, at plant", "kilogram")
+UVEK_PIG_IRON_GAS = ("Natural gas, high pressure, at consumer",) * 2 + ("megajoule",)
+UVEK_PIG_IRON_RAIL = ("Transport, freight, rail",) * 2 + ("ton kilometer",)
+
+
+def is_uvek_pig_iron(dataset):
+    return (
+        dataset.get("name"),
+        dataset.get("reference product"),
+        dataset.get("unit"),
+    ) == UVEK_PIG_IRON
+
+
+def _is_pig_iron_market_input(exchange):
+    return (exchange.get("name"), exchange.get("product"), exchange.get("unit")) in (
+        UVEK_PIG_IRON_GAS,
+        UVEK_PIG_IRON_RAIL,
+    )
+
+
 class RelinkingInvariantError(RuntimeError):
     """Raised when relinking does not preserve a product's demanded amount."""
 
@@ -2096,6 +2116,7 @@ class BaseTransformation:
         alt_names = alt_names or []
         excludes_datasets = excludes_datasets or []
 
+        is_uvek = getattr(self, "family", "ecoinvent") == "uvek"
         provider_semantics = self._get_provider_semantic_index()
         for act in ws.get_many(
             self.database, ws.doesnt_contain_any("name", excludes_datasets)
@@ -2115,6 +2136,12 @@ class BaseTransformation:
             if candidates is None:
                 candidates = _iter_generic_relink_candidates(
                     act["exchanges"], provider_semantics
+                )
+            if is_uvek and is_uvek_pig_iron(act):
+                candidates = (
+                    (exc, fields)
+                    for exc, fields in candidates
+                    if not _is_pig_iron_market_input(exc)
                 )
             selected_candidates = list(candidates)
             excs_to_relink = [exchange for exchange, _ in selected_candidates]
@@ -3087,20 +3114,29 @@ class BaseTransformation:
         exchanges = []
         exchange_amounts = []
         technosphere_exchanges = []
-        non_technosphere_exchanges = []
+        unchanged_exchanges = []
         exchanges_before = defaultdict(float)
         old_uncertainty = {}
         missing_exchange_type = object()
+        preserve_market_inputs = getattr(
+            self, "family", "ecoinvent"
+        ) == "uvek" and is_uvek_pig_iron(dataset)
         for exc in dataset.get("exchanges", []):
             exchange_type = exc.get("type", missing_exchange_type)
             if exchange_type == "technosphere":
                 amount = exc.get("amount")
                 if amount in (0, 0.0, None):
                     continue
-                technosphere_exchanges.append(exc)
                 product = exc["product"]
                 exchanges_before[product] += amount
+                if preserve_market_inputs and _is_pig_iron_market_input(exc):
+                    # Dedicated sector markets will relink the original purchase once.
+                    exchanges.append(exc)
+                    exchange_amounts.append(amount)
+                    unchanged_exchanges.append(exc)
+                    continue
 
+                technosphere_exchanges.append(exc)
                 uncertainty_type = exc.get("uncertainty type", 0)
                 if uncertainty_type != 0:
                     uncertainty_key = (
@@ -3122,7 +3158,7 @@ class BaseTransformation:
                     # Preserve the legacy KeyError for malformed exchanges.
                     _ = exc["type"]
                 amount = exc["amount"]
-                non_technosphere_exchanges.append(exc)
+                unchanged_exchanges.append(exc)
             exchanges.append(exc)
             exchange_amounts.append(amount)
 
@@ -3196,7 +3232,7 @@ class BaseTransformation:
                     if maximum is not None:
                         exc["maximum"] = float(maximum)
 
-        dataset["exchanges"] = non_technosphere_exchanges + new_exchanges
+        dataset["exchanges"] = unchanged_exchanges + new_exchanges
 
         sum_after = sum(exc["amount"] for exc in dataset["exchanges"])
 

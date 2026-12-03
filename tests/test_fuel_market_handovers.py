@@ -366,3 +366,75 @@ def test_delivery_template_retains_kg_water_and_signed_waste_auxiliaries(monkeyp
     stock["emptied"] = True
     stock["exchanges"] = stock["exchanges"][:1]
     assert fuels._native_fuel_market_ancillaries("illustrative", template) == actual
+
+
+def test_uvek_pig_iron_links_the_two_original_gas_purchases_separately():
+    import math
+    from types import SimpleNamespace
+
+    from premise.core.transformation import BaseTransformation
+
+    gas = "Natural gas, high pressure, at consumer"
+    rail = "Transport, freight, rail"
+    inventory = {
+        "name": "Pig iron, at plant",
+        "reference product": "Pig iron, at plant",
+        "unit": "kilogram",
+        "location": "EUR",
+        "exchanges": [
+            dict(
+                name=gas,
+                product=gas,
+                location="RER",
+                unit="megajoule",
+                type="technosphere",
+                amount=4.0,
+                loc=math.log(4),
+                scale=0.2,
+                comment="first use",
+                **{"uncertainty type": 2},
+            ),
+            dict(
+                name=gas,
+                product=gas,
+                location="RER",
+                unit="megajoule",
+                type="technosphere",
+                amount=3.0,
+                loc=3.0,
+                comment="second use",
+            ),
+            dict(
+                name=rail,
+                product=rail,
+                location="RER",
+                unit="ton kilometer",
+                type="technosphere",
+                amount=0.25,
+            ),
+        ],
+    }
+    target = "market for natural gas, high pressure", "natural gas, high pressure"
+    owner = SimpleNamespace(
+        database=[inventory],
+        family="uvek",
+        regions=["EUR"],
+        index={target: [{"location": "EUR", "unit": "cubic meter"}]},
+        find_candidates=lambda _dataset, *, technosphere_exchanges, **_kwargs: technosphere_exchanges,
+    )
+    original = list(inventory["exchanges"])
+    BaseTransformation.relink_technosphere_exchanges(owner, inventory)
+    assert inventory["exchanges"] == original
+    markets.FuelMarketsMixin.link_uvek_pig_iron_gas(owner)
+    first, second, transport = inventory["exchanges"]
+    for exchange in (first, second):
+        assert (exchange["name"], exchange["product"]) == target
+        assert (exchange["location"], exchange["unit"]) == ("EUR", "cubic meter")
+    assert first["amount"] == pytest.approx(4 / 36)
+    assert first["loc"] == pytest.approx(math.log(4 / 36))
+    assert first["scale"] == 0.2
+    assert second["amount"] == pytest.approx(3 / 36)
+    assert second["loc"] == second["amount"]
+    assert [first["comment"], second["comment"]] == ["first use", "second use"]
+    assert transport["name"] == rail
+    assert transport["amount"] == 0.25

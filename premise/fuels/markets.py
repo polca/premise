@@ -10,8 +10,14 @@ from .utils import (
     update_dataset,
     calculate_fuel_properties,
 )
-from ..core.transformation import ws, get_shares_from_production_volume
-from ..core.utils import get_fuel_properties
+from ..core.transformation import (
+    ws,
+    get_shares_from_production_volume,
+    is_uvek_pig_iron,
+    UVEK_PIG_IRON_GAS,
+)
+from ..core.utils import get_fuel_properties, rescale_exchange
+from ..reporting.provenance import record_change_event
 from ..inventory.inventory_store import clone_inventory_dataset
 from .properties import (
     PROPERTIES_KEY,
@@ -325,6 +331,68 @@ class FuelMarketsMixin:
                             exchange.pop("input", None)
                 self.database.extend(copies.values())
                 self.add_to_index(list(copies.values()))
+
+    def link_uvek_pig_iron_gas(self):
+        """Link each original UVEK pig-iron gas purchase to the IAM delivery mix."""
+        definitions = get_mapping(FUELS_TECHS, "uvek_market_handovers")["natural gas"]
+        entry = next(
+            entry
+            for entry in definitions
+            if (
+                entry["source"]["name"],
+                entry["source"]["reference product"],
+                entry["source"]["unit"],
+            )
+            == UVEK_PIG_IRON_GAS
+            and entry.get("preserve_supply_network")
+        )
+        target = entry["target"]
+        factor = entry["conversion_factor"]
+        target_key = (target["name"], target["reference product"])
+        available = {
+            provider["location"]
+            for provider in self.index.get(target_key, ())
+            if provider["unit"] == target["unit"]
+        }
+        for dataset in self.database:
+            region = dataset["location"]
+            if (
+                region not in available
+                or region not in self.regions
+                or not is_uvek_pig_iron(dataset)
+            ):
+                continue
+            relinked = 0
+            for exc in ws.technosphere(dataset):
+                name, product, _, unit = activity_key(exc)
+                if (name, product, unit) != UVEK_PIG_IRON_GAS:
+                    continue
+                rescale_exchange(exc, factor, remove_uncertainty=False)
+                if exc.get("uncertainty type", 0) == 0 and "loc" in exc:
+                    exc["loc"] = exc["amount"]
+                if exc.get("formula"):
+                    exc["formula"] = f"({exc['formula']}) * {factor!r}"
+                exc.update(
+                    name=target_key[0],
+                    product=target_key[1],
+                    location=region,
+                    unit=target["unit"],
+                )
+                if "reference product" in exc:
+                    exc["reference product"] = target_key[1]
+                exc.pop("input", None)
+                relinked += 1
+            if relinked:
+                record_change_event(
+                    self,
+                    dataset,
+                    reason_code="fuels.pig_iron_regional_gas",
+                    explanation="Linked native pig-iron gas purchases to the regional high-pressure market using the reviewed 36 MJ per cubic metre basis.",
+                    computed_target_values={
+                        "gas purchases": relinked,
+                        "cubic metres per MJ": factor,
+                    },
+                )
 
     def _handover_fuel_market_aliases(self, market, providers=None):
         """Reuse geographic forwarding for declared source-family identities.
