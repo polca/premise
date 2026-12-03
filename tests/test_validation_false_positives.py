@@ -338,3 +338,51 @@ def test_ccs_upstream_generation_wrappers_preserve_credit_boundary(air, captured
     )
     if warn:
         assert "capture-credit comparison" in validator.validation_issues[0].message
+
+
+@pytest.mark.parametrize("mixed_fuels", [False, True])
+def test_electricity_co2_uses_mj_and_distinguishes_unknown_capture_origin(mixed_fuels):
+    dataset = {
+        "name": "electricity production, at natural gas-fired power plant",
+        "reference product": "electricity, high voltage",
+        "unit": "kilowatt hour",
+        "location": "RER",
+        "exchanges": [
+            {"type": "production", "amount": 1.0, "name": "electricity"},
+            {
+                "type": "technosphere",
+                "amount": 10,
+                "unit": "megajoule",
+                "name": "natural gas",
+            },
+            {
+                "type": "technosphere",
+                "amount": 0.486,
+                "unit": "kilogram",
+                "name": "carbon dioxide, captured",
+            },
+            {
+                "type": "biosphere",
+                "amount": 0.054,
+                "categories": ("air",),
+                "name": "Carbon dioxide, fossil",
+            },
+        ],
+    }
+    if mixed_fuels:
+        dataset["exchanges"].append(
+            {
+                "type": "technosphere",
+                "amount": 0.1,
+                "unit": "kilogram",
+                "name": "wood chips",
+            }
+        )
+    validator = validator_for(ElectricityValidation, [dataset])
+    validator.check_efficiency()
+    if mixed_fuels:
+        (issue,) = validator.validation_issues
+        assert "CO2 balance could not be verified" in issue.message
+        assert "Captured CO2 cannot be assigned" in issue.message
+    else:
+        assert validator.validation_issues == []

@@ -3417,13 +3417,27 @@ class ElectricityValidation(BaseDatasetValidator):
 
         electricity_vars = load_electricity_keys()
         checks = {}
-
         LHV = electricity_vars["LHV"]
         fuel_CO2 = electricity_vars["CO2"]
         exceptions = electricity_vars["exceptions"]
-        units = electricity_vars["fuel units"]
+
+        from ..core.utils import get_fuel_properties
+        from ..fuels.properties import PROPERTIES_KEY, activity_key
+
+        fuel_specs = get_fuel_properties()
+        dry_wood = fuel_specs["wood chips"]
+        synthetic_methane = fuel_specs["methane, synthetic"]
+        recycled_methane = set(synthetic_methane["ecoinvent_aliases"]["fltr"])
+        units = set(electricity_vars["fuel units"])
         electricity_datasets = electricity_vars["electricity datasets"]
         efficiencies = electricity_vars["efficiencies"]
+        biogenic_fuels = {"biomass", "wood chips", "biomethane"}
+        fuel_properties = {
+            activity_key(ds): ds[PROPERTIES_KEY]
+            for ds in self.database
+            if PROPERTIES_KEY in ds
+        }
+        carbon_origins = ("fossil", "non-fossil")
 
         for ds in self.database:
             if (
@@ -3431,64 +3445,125 @@ class ElectricityValidation(BaseDatasetValidator):
                 and any(ds["name"].startswith(x) for x in electricity_datasets)
                 and not any(x in ds["name"].lower() for x in exceptions)
             ):
-                fuel_energy, co2, captured_co2 = 0.0, 0.0, 0.0
-                capture_issues = []
+                fuel_energy = 0.0
+                gross = dict.fromkeys(carbon_origins, 0.0)
+                direct = dict.fromkeys(carbon_origins, 0.0)
+                captured = dict.fromkeys(carbon_origins, 0.0)
+                unclassified_capture = 0.0
+                balance_errors = []
 
                 for e in ds["exchanges"]:
-                    if e["type"] == "technosphere" and e["amount"] > 0:
-                        # check that the name contains a key of LHV
-                        if (
-                            any(x in e["name"].lower() for x in LHV)
-                            and e["unit"] in units
-                            and not any(
-                                y in e["name"]
-                                for y in ["plant", "flue gas", "carbon dioxide"]
-                            )
-                            and e["amount"] > 0
-                        ):
-                            key = [x for x in LHV if x in e["name"].lower()]
-                            # choose the longest item in the list
-                            key = max(key, key=len)
-                            fuel_energy += e["amount"] * LHV[key]
-                            co2 += float(e["amount"] * fuel_CO2[key] * LHV[key])
-
+                    name = e["name"].lower()
+                    amount = float(e["amount"])
                     if (
-                        e["name"].startswith("carbon dioxide, captured")
-                        and e["type"] == "technosphere"
+                        e["type"] == "biosphere"
+                        and (e.get("categories") or (None,))[0] == "air"
                     ):
+                        for origin in carbon_origins:
+                            if name == f"carbon dioxide, {origin}":
+                                direct[origin] += amount
+                        if name == "carbon dioxide" and amount:
+                            balance_errors.append(
+                                "Direct CO2 has no fossil or non-fossil origin."
+                            )
+                        continue
+                    if e["type"] != "technosphere":
+                        continue
+                    if name.startswith("carbon dioxide, captured"):
+                        origin = next(
+                            (
+                                origin
+                                for origin in reversed(carbon_origins)
+                                if f", {origin}" in name
+                            ),
+                            None,
+                        )
                         if (
                             e.get("unit") != "kilogram"
-                            or not math.isfinite(e["amount"])
-                            or e["amount"] < 0
+                            or not math.isfinite(amount)
+                            or amount < 0
                         ):
-                            capture_issues.append(
-                                f"Invalid capture input: {e['amount']} {e.get('unit')}."
+                            balance_errors.append(
+                                f"Invalid capture input: {amount} {e.get('unit')}."
+                            )
+                        elif origin:
+                            captured[origin] += amount
+                        else:
+                            unclassified_capture += amount
+                        continue
+
+                    if not amount:
+                        continue
+                    keys = [key for key in LHV if key in name]
+                    if (
+                        e["unit"] not in units
+                        and e["unit"] != "megajoule"
+                        or any(
+                            word in name
+                            for word in ("plant", "flue gas", "carbon dioxide")
+                        )
+                    ):
+                        continue
+
+                    properties = (
+                        fuel_properties.get(activity_key(e))
+                        if "location" in e
+                        else None
+                    )
+                    if properties:
+                        fuel_energy += amount * (
+                            1.0
+                            if e["unit"] == "megajoule"
+                            else properties["reference energy MJ per unit"]
+                        )
+                        for origin in carbon_origins:
+                            gross[origin] += (
+                                amount * properties[f"{origin} CO2 kg per unit"]
+                            )
+                        if amount < 0 or properties["unresolved CO2 kg per unit"]:
+                            balance_errors.append(
+                                "The supplier's fuel carbon origin or quantity is incomplete."
+                            )
+                    elif keys:
+                        key = max(keys, key=len)
+                        dry_wood_basis = key == "wood chips" and "dry mass" in name
+                        lhv = dry_wood["lhv"]["value"] if dry_wood_basis else LHV[key]
+                        energy = amount * (1.0 if e["unit"] == "megajoule" else lhv)
+                        fuel_energy += energy
+                        origin = "non-fossil" if key in biogenic_fuels else "fossil"
+                        factor = (
+                            dry_wood["co2"] if dry_wood_basis else fuel_CO2.get(key)
+                        )
+                        if name in recycled_methane:
+                            origin = "non-fossil"
+                        if factor is None or not math.isfinite(energy) or energy < 0:
+                            balance_errors.append(
+                                "The fuel carbon factor or quantity is incomplete."
                             )
                         else:
-                            captured_co2 += e["amount"]
+                            gross[origin] += energy * factor
 
-                actual_co2 = sum(
-                    [
-                        x["amount"]
-                        for x in ds["exchanges"]
-                        if x["name"].startswith("Carbon dioxide")
-                        and x["type"] == "biosphere"
-                        and x.get(
-                            "categories",
-                            [
-                                None,
-                            ],
-                        )[0]
-                        == "air"
+                if unclassified_capture:
+                    origins = [
+                        origin for origin in carbon_origins if gross[origin] > 1e-12
                     ]
+                    if len(origins) == 1:
+                        captured[origins[0]] += unclassified_capture
+                    elif origins:
+                        balance_errors.append(
+                            "Captured CO2 cannot be assigned to a single fuel carbon origin."
+                        )
+
+                eff = next(
+                    (
+                        bounds
+                        for fuel, bounds in efficiencies.items()
+                        if fuel in ds["name"].lower()
+                    ),
+                    None,
                 )
-
-                if fuel_energy > 0:
+                if math.isfinite(fuel_energy) and fuel_energy > 0 and eff is not None:
                     efficiency = 3.6 / fuel_energy
-
-                    eff = efficiencies[
-                        [x for x in efficiencies if x in ds["name"].lower()][0]
-                    ]
 
                     # Float32 inventory amounts can put a boundary value
                     # slightly outside the range after conversion to efficiency.
@@ -3516,43 +3591,57 @@ class ElectricityValidation(BaseDatasetValidator):
                         capture_only,
                     )
 
-                # Fuel factors estimate gross combustion carbon. Applying their
-                # tolerance to the residual after capture amplifies small factor
-                # differences at high capture rates. Check air + captured CO2
-                # against fuel carbon. Wrappers buying upstream generation
-                # instead of fuel retain the capture-credit comparison: their
-                # negative air exchanges offset emissions in upstream plants.
-                gross_co2 = actual_co2 + captured_co2
-                if fuel_energy > 0:
-                    balanced = actual_co2 >= 0 and math.isclose(
-                        co2, gross_co2, rel_tol=0.2
-                    )
-                else:
-                    balanced = math.isclose(co2 - captured_co2, actual_co2, rel_tol=0.2)
-
-                if fuel_energy > 0:
-                    message = (
-                        f"Gross CO2 (air + captured): {gross_co2}. "
-                        f"Expected from fuel: {co2}. Air CO2: {actual_co2}. "
-                        f"Captured CO2: {captured_co2}."
-                    )
-                else:
-                    message = (
-                        f"Current CO2 adjustment: {actual_co2}. "
-                        f"Expected: {co2 - captured_co2}. "
-                        "No recognized direct fuel input; retaining the "
-                        "capture-credit comparison."
-                    )
-                if capture_issues:
-                    message += " " + " ".join(capture_issues)
-                observed = gross_co2 if fuel_energy > 0 else actual_co2
-                expected = co2 if fuel_energy > 0 else co2 - captured_co2
-                scale = max(abs(observed), abs(expected))
-                errors = tuple(capture_issues) + (
-                    ("negative direct residual CO2",)
-                    if fuel_energy > 0 and actual_co2 < 0
-                    else ()
+                fuelled = fuel_energy > 0
+                actual_co2 = sum(direct.values())
+                captured_co2 = sum(captured.values()) + (
+                    unclassified_capture if not fuelled else 0
                 )
+                if any(not math.isfinite(value) for value in direct.values()):
+                    balance_errors.append("Invalid direct CO2 amount.")
+                if fuelled:
+                    co2 = sum(gross.values())
+                    gross_co2 = actual_co2 + captured_co2
+                    deviations = []
+                    for origin in carbon_origins:
+                        observed = direct[origin] + captured[origin]
+                        scale = max(abs(observed), abs(gross[origin]))
+                        if scale:
+                            deviations.append(abs(observed - gross[origin]) / scale)
+                    deviation = max(deviations, default=0.0)
+                    if any(amount < 0 for amount in direct.values()):
+                        balance_errors.append("Negative direct residual CO2.")
+                    balanced = deviation <= 0.2
+                    observed, expected = gross_co2, co2
+                    message = (
+                        f"Gross CO2 (air + captured): {gross_co2}. Expected from fuel: {co2}. "
+                        + " ".join(
+                            f"{origin}: direct {direct[origin]:.6g} kg, expected "
+                            f"{gross[origin] - captured[origin]:.6g} kg."
+                            for origin in carbon_origins
+                        )
+                    )
+                else:
+                    # Validate the adjustment of upstream generation separately
+                    # from combustion. Its emissions occur in the linked plant.
+                    observed, expected = actual_co2, -captured_co2
+                    scale = max(abs(observed), abs(expected))
+                    deviation = abs(observed - expected) / scale if scale else 0.0
+                    balanced = math.isclose(observed, expected, rel_tol=0.2)
+                    message = (
+                        f"Current CO2 adjustment: {observed}. Expected: {expected}. "
+                        "No recognized direct fuel input; retaining the capture-credit comparison."
+                    )
+                    if not captured_co2 and actual_co2:
+                        balance_errors.append(
+                            "No direct fuel or capture input was identified."
+                        )
+                if balance_errors:
+                    message = (
+                        "CO2 balance could not be verified. "
+                        + " ".join(balance_errors)
+                        + " "
+                        + message
+                    )
                 self._record_electricity_quality_check(
                     checks,
                     ds,
@@ -3561,7 +3650,7 @@ class ElectricityValidation(BaseDatasetValidator):
                     {
                         "basis": (
                             "gross combustion CO2"
-                            if fuel_energy > 0
+                            if fuelled
                             else "upstream capture-credit adjustment"
                         ),
                         "unit": "kilogram per kilowatt hour",
@@ -3570,9 +3659,9 @@ class ElectricityValidation(BaseDatasetValidator):
                         "air_co2": actual_co2,
                         "captured_co2": captured_co2,
                         "fuel_energy_MJ": fuel_energy,
-                        "deviation": abs(observed - expected) / scale if scale else 0.0,
-                        "quality_errors": errors,
-                        "failed": bool(capture_issues) or not balanced,
+                        "deviation": deviation,
+                        "quality_errors": tuple(balance_errors),
+                        "failed": bool(balance_errors) or not balanced,
                     },
                     capture_only,
                 )
