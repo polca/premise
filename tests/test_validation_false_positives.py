@@ -116,6 +116,7 @@ def test_electricity_efficiency_boundary_roundoff(efficiency, warn):
         "unit": "kilowatt hour",
         "location": "CN-JL",
         "exchanges": [
+            {"type": "production", "amount": 1.0, "name": "electricity"},
             {
                 "name": "market for natural gas, high pressure",
                 "unit": "cubic meter",
@@ -147,4 +148,49 @@ def test_electricity_efficiency_boundary_roundoff(efficiency, warn):
     assert any(
         issue.rule_id == "LEGACY.CO2_EMISSIONS_POSSIBLY_INCORRECT"
         for issue in validator.validation_issues
+    )
+
+
+@pytest.mark.parametrize("mixed_fuels", [False, True])
+def test_electricity_co2_uses_mj_and_distinguishes_unknown_capture_origin(mixed_fuels):
+    dataset = {
+        "name": "electricity production, at natural gas-fired power plant",
+        "reference product": "electricity, high voltage",
+        "unit": "kilowatt hour",
+        "location": "RER",
+        "exchanges": [
+            {"type": "production", "amount": 1.0, "name": "electricity"},
+            {
+                "type": "technosphere",
+                "amount": 10,
+                "unit": "megajoule",
+                "name": "natural gas",
+            },
+            {
+                "type": "technosphere",
+                "amount": 0.486,
+                "unit": "kilogram",
+                "name": "carbon dioxide, captured",
+            },
+            {
+                "type": "biosphere",
+                "amount": 0.054,
+                "categories": ("air",),
+                "name": "Carbon dioxide, fossil",
+            },
+        ],
+    }
+    if mixed_fuels:
+        dataset["exchanges"].append(
+            {
+                "type": "technosphere",
+                "amount": 0.1,
+                "unit": "kilogram",
+                "name": "wood chips",
+            }
+        )
+    validator = validator_for(ElectricityValidation, [dataset])
+    validator.check_efficiency()
+    assert [issue.rule_id for issue in validator.validation_issues] == (
+        ["LEGACY.CO2_BALANCE_COULD_NOT_BE_VERIFIED"] if mixed_fuels else []
     )

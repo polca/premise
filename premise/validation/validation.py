@@ -24,6 +24,7 @@ from ..export.export_payload import (
     prepare_fast_exchange_payload,
 )
 from ..iam.electricity_mix import is_residential_solar
+from ..iam.system_models import reference_output_amount
 from ..iam.geomap import Geomap
 from ..core.logger import create_logger
 from ..inventory.inventory_imports import (
@@ -3315,9 +3316,24 @@ class ElectricityValidation(BaseDatasetValidator):
         LHV = electricity_vars["LHV"]
         fuel_CO2 = electricity_vars["CO2"]
         exceptions = electricity_vars["exceptions"]
-        units = electricity_vars["fuel units"]
+        from ..core.utils import get_fuel_properties
+        from ..fuels.properties import PROPERTIES_KEY, activity_key
+
+        fuel_specs = get_fuel_properties()
+        dry_wood = fuel_specs["wood chips"]
+        recycled_methane = set(
+            fuel_specs["methane, synthetic"]["ecoinvent_aliases"]["fltr"]
+        )
+        units = set(electricity_vars["fuel units"])
         electricity_datasets = electricity_vars["electricity datasets"]
         efficiencies = electricity_vars["efficiencies"]
+        biogenic_fuels = {"biomass", "wood chips", "biomethane"}
+        fuel_properties = {
+            activity_key(ds): ds[PROPERTIES_KEY]
+            for ds in self.database
+            if PROPERTIES_KEY in ds
+        }
+        carbon_origins = ("fossil", "non-fossil")
 
         for ds in self.database:
             if (
@@ -3325,54 +3341,119 @@ class ElectricityValidation(BaseDatasetValidator):
                 and any(ds["name"].startswith(x) for x in electricity_datasets)
                 and not any(x in ds["name"].lower() for x in exceptions)
             ):
-                fuel_energy, co2 = 0.0, 0.0
+                fuel_energy = 0.0
+                gross = dict.fromkeys(carbon_origins, 0.0)
+                direct = dict.fromkeys(carbon_origins, 0.0)
+                captured = dict.fromkeys(carbon_origins, 0.0)
+                unclassified_capture = 0.0
+                unverifiable = False
 
                 for e in ds["exchanges"]:
-                    if e["type"] == "technosphere" and e["amount"] > 0:
-                        # check that the name contains a key of LHV
-                        if (
-                            any(x in e["name"].lower() for x in LHV)
-                            and e["unit"] in units
-                            and not any(
-                                y in e["name"]
-                                for y in ["plant", "flue gas", "carbon dioxide"]
-                            )
-                            and e["amount"] > 0
-                        ):
-                            key = [x for x in LHV if x in e["name"].lower()]
-                            # choose the longest item in the list
-                            key = max(key, key=len)
-                            fuel_energy += e["amount"] * LHV[key]
-                            co2 += float(e["amount"] * fuel_CO2[key] * LHV[key])
-
+                    name = e["name"].lower()
+                    amount = float(e["amount"])
                     if (
-                        e["name"].startswith("carbon dioxide, captured")
-                        and e["type"] == "technosphere"
+                        e["type"] == "biosphere"
+                        and (e.get("categories") or (None,))[0] == "air"
                     ):
-                        co2 -= e["amount"]
+                        for origin in carbon_origins:
+                            if name == f"carbon dioxide, {origin}":
+                                direct[origin] += amount
+                        if (name == "carbon dioxide" and amount) or not math.isfinite(
+                            amount
+                        ):
+                            unverifiable = True
+                        continue
+                    if e["type"] != "technosphere" or not amount:
+                        continue
+                    if name.startswith("carbon dioxide, captured"):
+                        origin = next(
+                            (
+                                origin
+                                for origin in reversed(carbon_origins)
+                                if f", {origin}" in name
+                            ),
+                            None,
+                        )
+                        if (
+                            e.get("unit") != "kilogram"
+                            or not math.isfinite(amount)
+                            or amount < 0
+                        ):
+                            unverifiable = True
+                        elif origin:
+                            captured[origin] += amount
+                        else:
+                            unclassified_capture += amount
+                        continue
 
-                actual_co2 = sum(
-                    [
-                        x["amount"]
-                        for x in ds["exchanges"]
-                        if x["name"].startswith("Carbon dioxide")
-                        and x["type"] == "biosphere"
-                        and x.get(
-                            "categories",
-                            [
-                                None,
-                            ],
-                        )[0]
-                        == "air"
+                    keys = [key for key in LHV if key in name]
+                    if (
+                        e["unit"] not in units
+                        and e["unit"] != "megajoule"
+                        or any(
+                            word in name
+                            for word in ("plant", "flue gas", "carbon dioxide")
+                        )
+                    ):
+                        continue
+
+                    properties = (
+                        fuel_properties.get(activity_key(e))
+                        if "location" in e
+                        else None
+                    )
+                    if properties:
+                        fuel_energy += amount * (
+                            1.0
+                            if e["unit"] == "megajoule"
+                            else properties["reference energy MJ per unit"]
+                        )
+                        for origin in carbon_origins:
+                            gross[origin] += (
+                                amount * properties[f"{origin} CO2 kg per unit"]
+                            )
+                        if amount < 0 or properties["unresolved CO2 kg per unit"]:
+                            unverifiable = True
+                    elif keys:
+                        key = max(keys, key=len)
+                        dry_wood_basis = key == "wood chips" and "dry mass" in name
+                        lhv = dry_wood["lhv"]["value"] if dry_wood_basis else LHV[key]
+                        energy = amount * (1.0 if e["unit"] == "megajoule" else lhv)
+                        fuel_energy += energy
+                        origin = "non-fossil" if key in biogenic_fuels else "fossil"
+                        factor = (
+                            dry_wood["co2"] if dry_wood_basis else fuel_CO2.get(key)
+                        )
+                        if name in recycled_methane:
+                            origin = "non-fossil"
+                        if factor is None or not math.isfinite(energy) or energy < 0:
+                            unverifiable = True
+                        else:
+                            gross[origin] += energy * factor
+
+                if unclassified_capture:
+                    origins = [
+                        origin for origin in carbon_origins if gross[origin] > 1e-12
                     ]
+                    if len(origins) == 1:
+                        captured[origins[0]] += unclassified_capture
+                    else:
+                        unverifiable = True
+
+                eff = next(
+                    (
+                        bounds
+                        for fuel, bounds in efficiencies.items()
+                        if fuel in ds["name"].lower()
+                    ),
+                    None,
                 )
-
-                if fuel_energy > 0:
-                    efficiency = 3.6 / fuel_energy
-
-                    eff = efficiencies[
-                        [x for x in efficiencies if x in ds["name"].lower()][0]
-                    ]
+                try:
+                    production = reference_output_amount(ds)
+                except ValueError:
+                    production = 0.0
+                if fuel_energy > 0 and eff is not None and production > 0:
+                    efficiency = 3.6 * production / fuel_energy
 
                     # Float32 inventory amounts can put a boundary value
                     # slightly outside the range after conversion to efficiency.
@@ -3389,13 +3470,28 @@ class ElectricityValidation(BaseDatasetValidator):
                             message,
                         )
 
-                if not math.isclose(co2, actual_co2, rel_tol=0.2):
-                    message = f"Current CO2: {actual_co2}. Expected: {co2}."
+                if unverifiable or (
+                    fuel_energy <= 0
+                    and (any(direct.values()) or any(captured.values()))
+                ):
                     self.log_issue(
                         ds,
-                        "CO2 emissions possibly incorrect",
-                        message,
+                        "CO2 balance could not be verified",
+                        "The fuel energy, carbon origin or captured CO2 basis is incomplete.",
                     )
+                    continue
+
+                for origin in carbon_origins:
+                    expected = gross[origin] - captured[origin]
+                    # Scale tolerance to gross combustion CO2 so that high capture
+                    # rates do not amplify small differences in emission factors.
+                    if abs(expected - direct[origin]) > max(1e-12, 0.2 * gross[origin]):
+                        self.log_issue(
+                            ds,
+                            "CO2 emissions possibly incorrect",
+                            f"{origin}: direct {direct[origin]:.6g} kg, expected {expected:.6g} kg "
+                            f"({gross[origin]:.6g} kg gross, {captured[origin]:.6g} kg captured).",
+                        )
 
     def run_supplier_vector_checks(self):
         self.check_complete_electricity_supplier_vectors()
