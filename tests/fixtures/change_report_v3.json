@@ -1,6 +1,6 @@
 [
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -35,15 +35,16 @@
     "relative_delta": null,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -78,15 +79,16 @@
     "relative_delta": null,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -121,15 +123,16 @@
     "relative_delta": null,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -164,15 +167,16 @@
     "relative_delta": -0.3333333333333333,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -207,15 +211,16 @@
     "relative_delta": 0.6666666666666666,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -250,15 +255,16 @@
     "relative_delta": 0.5,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -293,15 +299,16 @@
     "relative_delta": null,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -336,15 +343,16 @@
     "relative_delta": 1.0,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -379,15 +387,16 @@
     "relative_delta": null,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -422,15 +431,16 @@
     "relative_delta": 0.6666666666666666,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -465,15 +475,16 @@
     "relative_delta": 0.5,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -508,15 +519,16 @@
     "relative_delta": null,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -551,15 +563,16 @@
     "relative_delta": 0.3333333333333333,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -594,15 +607,16 @@
     "relative_delta": 0.6666666666666666,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -637,15 +651,16 @@
     "relative_delta": 0.5,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -680,15 +695,16 @@
     "relative_delta": null,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -723,15 +739,16 @@
     "relative_delta": null,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -766,15 +783,16 @@
     "relative_delta": null,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -809,15 +827,16 @@
     "relative_delta": null,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -852,15 +871,16 @@
     "relative_delta": 1.0,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -895,15 +915,16 @@
     "relative_delta": 1.0,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -938,15 +959,16 @@
     "relative_delta": 1.0,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -981,15 +1003,16 @@
     "relative_delta": null,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -1024,15 +1047,16 @@
     "relative_delta": 1.0,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -1067,15 +1091,16 @@
     "relative_delta": 0.0,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -1110,15 +1135,16 @@
     "relative_delta": 1.0,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -1153,15 +1179,16 @@
     "relative_delta": 0.5,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -1196,15 +1223,16 @@
     "relative_delta": 1.0,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -1239,15 +1267,16 @@
     "relative_delta": null,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -1282,15 +1311,16 @@
     "relative_delta": 1.0,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -1325,15 +1355,16 @@
     "relative_delta": null,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -1368,15 +1399,16 @@
     "relative_delta": 1.0,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -1411,15 +1443,16 @@
     "relative_delta": null,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -1454,15 +1487,16 @@
     "relative_delta": 1.0,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -1497,15 +1531,16 @@
     "relative_delta": null,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   },
   {
-    "report_schema_version": 2,
+    "report_schema_version": 3,
     "build_id": "golden-build",
     "scenario_order": 0,
     "scenario_identity": "[\"image\",\"path\",2050,[]]",
@@ -1540,11 +1575,12 @@
     "relative_delta": null,
     "unit": "kilogram",
     "reason_code": "unattributed",
-    "explanation": "No transformation provenance or certified scope declaration matched this change.",
+    "explanation": "No specific reason recorded",
     "iam_variable": null,
     "algorithm": null,
     "configuration_reference": null,
     "proxy": null,
-    "fallback_rank": null
+    "fallback_rank": null,
+    "validation_scope": null
   }
 ]

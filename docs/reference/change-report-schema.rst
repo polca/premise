@@ -47,7 +47,8 @@ The workbook summarizes the changes. It contains:
   and a relative link to Parquet.
 * **Scenario Summary** and **Sector Summary** -- unique changed-object counts.
 * **Key Changes** -- the 20 largest numeric changes per scenario, sector,
-  object type, and change type.
+  object type, and change type. **Reason** gives the recorded explanation for the
+  change. **Validation scope** lists the sectors whose checks included the activity.
 * **Market Changes** and **Fallbacks & Proxies** -- supplier shares and
   geographical substitutions.
 * **Validation Findings** and **Validation Coverage** -- unsuppressed findings,
@@ -63,12 +64,12 @@ and the full list of changes are stored in Parquet.
 Parquet schema
 ----------------
 
-Parquet metadata includes ``premise_report_schema_version=2``. Rows are sorted
+Parquet metadata includes ``premise_report_schema_version=3``. Rows are sorted
 by scenario, activity identity and occurrence, exchange identity and
 occurrence, changed field, and change type. Columns cover:
 
 * report, build, scenario, source/final fingerprint, and certificate identity;
-* contributing transformations and sector;
+* recorded contributing transformations and sector, plus a separate validation scope;
 * object and change type;
 * complete activity and exchange identity plus a repeatable occurrence number for duplicate records;
 * old/new provider identity for relinks;
@@ -79,6 +80,6 @@ occurrence, changed field, and change type. Columns cover:
 
 Change types distinguish activity and exchange additions/removals, field and
 uncertainty modifications, amount changes, and supplier relinks. Multiple
-contributing transformations are retained. Differences that cannot be linked to recorded transformations or their
-validated scope are labelled
-``unattributed``.
+contributing transformations are retained. Differences without recorded
+attribution are labelled ``unattributed`` with the explanation
+“No specific reason recorded”.

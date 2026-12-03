@@ -72,8 +72,8 @@ automatic reports were disabled:
 
 ``generate_change_report()`` returns an immutable ``ChangeReportArtifacts``
 object. Filenames contain a UTC timestamp and the build ID and existing report
-files are never overwritten. The report schema version is ``2``. See :doc:`/reference/change-report-schema` for the workbook
-and Parquet schemas.
+files are never overwritten. The report schema version is ``3``.
+See :doc:`/reference/change-report-schema` for the workbook and Parquet schemas.
 
 Scenario-variable summary
 ---------------------------
