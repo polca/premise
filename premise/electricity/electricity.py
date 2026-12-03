@@ -37,6 +37,7 @@ from ..core.transformation import (
     InventorySet,
     List,
     Tuple,
+    UnverifiableFuelEfficiency,
     find_fuel_efficiency,
     get_suppliers_of_a_region,
     np,
@@ -53,6 +54,10 @@ from ..core.utils import (
 from ..validation.validation import ElectricityValidation
 from .photovoltaic import identity as pv_identity, module_area, module_exchange
 from ..validation.validation_framework import record_validation_phase
+
+# Broad plausibility limits, independent of the narrower IAM technology bounds.
+# The upper limit also accommodates allocated electricity from CHP inventories.
+GENERATOR_EFFICIENCY_BOUNDS = (0.01, 1.5)
 
 POWERPLANT_TECHS = VARIABLES_DIR / "electricity.yaml"
 
@@ -2129,6 +2134,35 @@ class Electricity(BaseTransformation):
         self.powerplant_map = self.mapping.generate_powerplant_map()
         self.complete_consequential_powerplant_map()
 
+    def _skip_generator_scaling(self, dataset, reason):
+        explanation = f"Electricity efficiency scaling skipped: {reason}"
+        warnings.warn(
+            f"{dataset['name']!r} ({dataset['location']}): {explanation}",
+            stacklevel=3,
+        )
+        record_change_event(
+            self,
+            dataset,
+            status="preserved",
+            reason_code="electricity.efficiency_scaling_skipped",
+            explanation=explanation,
+        )
+
+    def _generator_efficiency(self, dataset, fuel_filters):
+        try:
+            return find_fuel_efficiency(
+                dataset=dataset,
+                fuel_filters=fuel_filters,
+                energy_out=3.6,
+                fuel_specs=self.fuels_specs,
+                fuel_map_reverse=self.fuel_map_reverse,
+                fuel_only=True,
+                efficiency_bounds=GENERATOR_EFFICIENCY_BOUNDS,
+            )
+        except UnverifiableFuelEfficiency as error:
+            self._skip_generator_scaling(dataset, str(error))
+            return None
+
     def update_electricity_efficiency(self) -> None:
         """
         This method modifies each ecoinvent coal, gas,
@@ -2188,53 +2222,44 @@ class Electricity(BaseTransformation):
                 ):
                     continue
 
-                # Find current efficiency
-                ei_eff = find_fuel_efficiency(
-                    dataset=dataset,
-                    fuel_filters=fuel_filter_index,
-                    energy_out=3.6,
-                    fuel_specs=self.fuels_specs,
-                    fuel_map_reverse=self.fuel_map_reverse,
-                )
-                new_efficiency = 0
+                ei_eff = self._generator_efficiency(dataset, fuel_filter_index)
+                if ei_eff is None:
+                    continue
                 iam_location = self.geo.ecoinvent_to_iam_location(dataset["location"])
+                if (
+                    not self.use_absolute_efficiency
+                    and iam_location
+                    not in self.iam_data.electricity_technology_efficiencies.coords[
+                        "region"
+                    ].values
+                ):
+                    continue
 
-                if not self.use_absolute_efficiency:
-                    if (
-                        iam_location
-                        in self.iam_data.electricity_technology_efficiencies.coords[
-                            "region"
-                        ].values
-                    ):
-                        # Find relative efficiency change indicated by the IAM
-                        scaling_factor = 1 / get_efficiency_change(
-                            technology, iam_location
-                        )
-
-                        new_efficiency = float(
-                            np.clip(
-                                ei_eff * 1 / scaling_factor,
-                                self.powerplant_min_efficiency.get(technology, 0),
-                                self.powerplant_max_efficiency.get(technology, 1.5),
-                            )
-                        )
-
-                        scaling_factor = ei_eff / new_efficiency
-                    else:
-                        scaling_factor = 1
+                change = get_efficiency_change(technology, iam_location)
+                if not np.isfinite(change) or change <= 0:
+                    continue
+                if self.use_absolute_efficiency:
+                    new_efficiency = change
+                    if ei_eff == 1:
+                        continue
                 else:
-                    new_efficiency = get_efficiency_change(technology, iam_location)
-
-                    # if ei_eff is different from 1 and if the new efficiency
-                    # is not NaN or zero, we can rescale the exchanges
-                    if (
-                        ei_eff != 1
-                        and new_efficiency != 0
-                        and not np.isnan(new_efficiency)
-                    ):
-                        scaling_factor = ei_eff / new_efficiency
-                    else:
-                        scaling_factor = 1
+                    new_efficiency = float(
+                        np.clip(
+                            ei_eff * change,
+                            self.powerplant_min_efficiency.get(technology, 0),
+                            self.powerplant_max_efficiency.get(technology, 1.5),
+                        )
+                    )
+                if (
+                    not GENERATOR_EFFICIENCY_BOUNDS[0]
+                    <= new_efficiency
+                    <= GENERATOR_EFFICIENCY_BOUNDS[1]
+                ):
+                    self._skip_generator_scaling(
+                        dataset, f"Implausible target efficiency {new_efficiency:.4g}."
+                    )
+                    continue
+                scaling_factor = ei_eff / new_efficiency
 
                 # ensure that the dataset has not already been adjusted
                 if (
@@ -2312,15 +2337,7 @@ class Electricity(BaseTransformation):
                         )
                         is_chp = "co-generation" in dataset["name"]
 
-                        # Find current efficiency
-                        ei_eff = find_fuel_efficiency(
-                            dataset=dataset,
-                            fuel_filters=fuel_filter_index,
-                            energy_out=3.6,
-                            fuel_specs=self.fuels_specs,
-                            fuel_map_reverse=self.fuel_map_reverse,
-                        )
-
+                        ei_eff = self._generator_efficiency(dataset, fuel_filter_index)
                         new_eff = coal_power_plant_data.value(
                             country=loc,
                             fuel=fuel,
@@ -2328,7 +2345,12 @@ class Electricity(BaseTransformation):
                             variable="efficiency",
                         )
 
-                        if not np.isnan(new_eff):
+                        if (
+                            ei_eff is not None
+                            and GENERATOR_EFFICIENCY_BOUNDS[0]
+                            <= new_eff
+                            <= GENERATOR_EFFICIENCY_BOUNDS[1]
+                        ):
                             # Rescale all the exchanges except for a few biosphere exchanges
                             scaling_factor = ei_eff / new_eff
 
@@ -2529,14 +2551,19 @@ class Electricity(BaseTransformation):
                 # update efficiency
                 if "new efficiency" in variable["proxy"]:
                     new_eff = variable["proxy"]["new efficiency"]
-                    ei_eff = find_fuel_efficiency(
-                        dataset=new_dataset,
-                        fuel_filters=self.powerplant_fuels_map[tech],
-                        energy_out=3.6,
-                        fuel_specs=self.fuels_specs,
-                        fuel_map_reverse=self.fuel_map_reverse,
+                    ei_eff = self._generator_efficiency(
+                        new_dataset, self.powerplant_fuels_map[tech]
                     )
-                    rescale_exchanges(new_dataset, ei_eff / new_eff)
+                    if ei_eff is not None:
+                        if (
+                            not GENERATOR_EFFICIENCY_BOUNDS[0]
+                            <= new_eff
+                            <= GENERATOR_EFFICIENCY_BOUNDS[1]
+                        ):
+                            raise ValueError(
+                                f"Implausible configured proxy efficiency {new_eff!r} for {new_dataset['name']!r}."
+                            )
+                        rescale_exchanges(new_dataset, ei_eff / new_eff)
 
                 self.database.append(new_dataset)
 

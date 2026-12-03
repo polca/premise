@@ -603,12 +603,19 @@ def prepare_fuel_filters(fuel_filters: Sequence[str]) -> FuelFilterIndex:
     return _prepare_fuel_filter_tuple(tuple(fuel_filters))
 
 
+class UnverifiableFuelEfficiency(ValueError):
+    """An inventory does not support a physically credible efficiency estimate."""
+
+
 def find_fuel_efficiency(
     dataset: dict,
     energy_out: float,
     fuel_specs: dict,
     fuel_map_reverse: dict,
     fuel_filters: Union[Sequence[str], FuelFilterIndex] = None,
+    *,
+    fuel_only: bool = False,
+    efficiency_bounds: tuple[float, float] | None = None,
 ) -> float:
     """
     This method calculates the efficiency value set initially, in case it is not specified in the parameter
@@ -617,6 +624,8 @@ def find_fuel_efficiency(
     :param dataset: a wurst dataset of an electricity-producing technology
     :param fuel_filters: wurst filter to filter fuel input exchanges
     :param energy_out: the amount of energy expect as output, in MJ
+    :param fuel_only: Use classified fuel exchanges without an auxiliary-energy fallback.
+    :param efficiency_bounds: Require a finite result within these bounds before updating parameters.
     :return: the efficiency value set initially
     """
 
@@ -654,10 +663,17 @@ def find_fuel_efficiency(
                     if fuel_filter_index.matches(exc["name"])
                     and exc["type"] == "technosphere"
                     and exc["amount"] > 0.0
+                    and (
+                        not fuel_only
+                        or exc["unit"] in {"megajoule", "kilogram", "cubic meter"}
+                    )
                 ]
             )
         )
     )
+
+    if fuel_only and (not np.isfinite(energy_input) or energy_input <= 0):
+        raise UnverifiableFuelEfficiency("No positive finite classified fuel input.")
 
     if energy_input == 0:
         # try to see if we find instead direct energy flows in "megajoule" or "kilowatt hour"
@@ -690,6 +706,14 @@ def find_fuel_efficiency(
         current_efficiency = float(energy_out) / energy_input
     else:
         current_efficiency = np.nan
+
+    if efficiency_bounds is not None and not (
+        efficiency_bounds[0] <= current_efficiency <= efficiency_bounds[1]
+    ):
+        raise UnverifiableFuelEfficiency(
+            f"Estimated efficiency {current_efficiency:.4g} is outside "
+            f"the range {efficiency_bounds[0]:.2g}–{efficiency_bounds[1]:.2g}."
+        )
 
     if np.isnan(current_efficiency) or np.isinf(current_efficiency):
         current_efficiency = 1

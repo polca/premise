@@ -469,12 +469,14 @@ Coal IGCC:
       name:
       - Hard coal, at mine
       - Hard coal, at regional storage
+      - Hard coal mix, at regional storage
       - Hard coal, burned in power plant
       - Lignite, at mine
       - Lignite, burned in power plant
       reference product:
       - Hard coal, at mine
       - Hard coal, at regional storage
+      - Hard coal mix, at regional storage
       - Hard coal, burned in power plant
       - Lignite, at mine
       - Lignite, burned in power plant
@@ -524,12 +526,14 @@ Coal IGCC CCS:
       name:
       - Hard coal, at mine
       - Hard coal, at regional storage
+      - Hard coal mix, at regional storage
       - Hard coal, burned in power plant
       - Lignite, at mine
       - Lignite, burned in power plant
       reference product:
       - Hard coal, at mine
       - Hard coal, at regional storage
+      - Hard coal mix, at regional storage
       - Hard coal, burned in power plant
       - Lignite, at mine
       - Lignite, burned in power plant
