@@ -141,6 +141,20 @@ def test_approved_native_proxies_match_exact_electricity_boundary(role, name):
     assert definition["native_limitations"]
 
 
+def test_tiam_ucl_native_oil_proxy_preserves_source_geography_and_efficiency():
+    name = "Electricity, oil, at power plant"
+    german_plant = native(name, location="DE")
+    regional_copy = native(name, location="CHI")
+    mapping = InventorySet(
+        [german_plant, regional_copy], family="uvek", model="tiam-ucl"
+    ).generate_powerplant_map()
+
+    assert mapping["Oil CC"] == [german_plant]
+    definition = get_mapping(POWERPLANT_TECHS, "uvek_aliases")["Oil CC"]
+    assert not definition.get("regionalize", False)
+    assert definition["retain_native_efficiency"] is True
+
+
 def test_uvek_clic_binding_requires_reviewed_slug_and_explicit_role_tag():
     role = "Solar PV Residential"
     tag = f"electricity.yaml:{role}"

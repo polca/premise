@@ -1446,11 +1446,10 @@ Nuclear_SMR:
     - market for uranium hexafluoride
 Oil CC:
   uvek_aliases:
-    regionalize: true
-    efficiency_requires_fuel_input: true
+    retain_native_efficiency: true
     native_reference_amount: 1
     native_limitations:
-    - The TIAM-UCL variable reports oil steam. The German UVEK oil fleet provides one kilowatt hour with an explicit heavy-fuel-oil input and documents zero combined-cycle output. Use its fuel and generation inventory with the oil-steam IAM efficiency. Local hardware and fuel composition remain unspecified.
+    - The TIAM-UCL variable reports oil steam. No matching China-region, RoW or GLO oil-steam supplier was found in UVEK 2026. Keep the reviewed German oil fleet at its source location with its native heavy-fuel-oil input per kilowatt hour. TIAM-UCL supplies the oil-steam market share. Local hardware, fuel composition and efficiency remain unspecified.
     model_native_aliases:
       tiam-ucl:
         exact: true
