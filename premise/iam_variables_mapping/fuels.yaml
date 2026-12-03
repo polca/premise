@@ -1791,6 +1791,8 @@ hydrogen, from petroleum:
 hydrogen, from electrolysis, PEM:
   uvek_aliases:
     market_suppliers:
+      # The native 30-bar recipe and the CLIC root represent the same electrolyzer.
+      clic_slugs: []
       exact: true
       fltr:
         name:

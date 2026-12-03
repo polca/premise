@@ -24,14 +24,23 @@ def test_native_pem_role_selects_production_before_shared_distribution(container
         {**plant, "reference product": "heat"},
         {**plant, "name": name.replace("PEM", "alkaline")},
     ]
-    inventories = container([plant, *excluded])
+    clic = {
+        **plant,
+        "name": "hydrogen production, gaseous, 30 bar, from PEM electrolysis, from grid electricity",
+        "reference product": "hydrogen, gaseous, 30 bar",
+        "clic provenance": {
+            "slug": "hydrogen-production-gaseous-30-bar-from-pem-electrolysis-from-grid-electricity",
+            "role_bindings": ["fuels.yaml:hydrogen, from electrolysis, PEM"],
+        },
+    }
+    inventories = container([plant, clic, *excluded])
     mapping = InventorySet(inventories, family="uvek", version="2026", model="remind")
     assert mapping.generate_fuel_map(model="remind", for_markets=True)[
         "hydrogen, from electrolysis, PEM"
     ] == [plant]
     classification = mapping.generate_fuel_map()["hydrogen, from electrolysis, PEM"]
-    assert len(classification) == 2
-    assert plant in classification and excluded[0] in classification
+    assert len(classification) == 3
+    assert all(inventory in classification for inventory in (plant, clic, excluded[0]))
 
 
 def test_native_delivered_hydrogen_remains_a_heat_input_without_becoming_market_supply():
