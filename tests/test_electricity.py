@@ -254,14 +254,24 @@ def test_electricity_efficiency_reuses_technology_region_change(monkeypatch):
     monkeypatch.setattr(
         electricity_module, "find_fuel_efficiency", lambda **kwargs: 0.5
     )
-    monkeypatch.setattr(electricity_module, "rescale_exchanges", lambda *args: None)
-
+    dataset = datasets[0]
+    dataset["exchanges"] = [
+        {"type": "production", "unit": "kilowatt hour", "amount": 1},
+        {"type": "technosphere", "unit": "unit", "amount": 0.002},
+        {"type": "biosphere", "unit": "square meter-year", "amount": 0.005},
+        {"type": "biosphere", "unit": "square meter", "amount": 0.01},
+        {"type": "technosphere", "unit": "kilogram", "amount": 0.3},
+        {"type": "biosphere", "unit": "kilogram", "amount": 1.1},
+    ]
     electricity.update_electricity_efficiency()
 
     assert calls == [("Coal PC", "World")]
     assert all(
         dataset["log parameters"]["new efficiency"] == pytest.approx(0.55)
         for dataset in datasets
+    )
+    assert [exchange["amount"] for exchange in dataset["exchanges"]] == pytest.approx(
+        [1, 0.002, 0.005, 0.01, 0.3 / 1.1, 1]
     )
 
 
