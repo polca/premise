@@ -37,7 +37,7 @@ from ..inventory.inventory_store import InventoryStore
 from .provenance import PROVENANCE_SCHEMA_VERSION, ProvenanceEvent
 from ..validation.validation_framework import ValidationReport
 
-REPORT_SCHEMA_VERSION = 2
+REPORT_SCHEMA_VERSION = 3
 DETAIL_BATCH_SIZE = 4096
 
 IGNORED_FIELDS = frozenset(
@@ -264,6 +264,7 @@ class _Summary:
             "relative delta": relative,
             "unit": record.get("unit"),
             "reason": record.get("explanation"),
+            "validation scope": record.get("validation_scope"),
         }
         item = (score, self._heap_counter, row)
         heap = self.key_heaps[key]
@@ -335,6 +336,7 @@ DETAIL_SCHEMA = pa.schema(
         pa.field("unit", pa.string()),
         pa.field("reason_code", pa.string(), nullable=False),
         pa.field("explanation", pa.string(), nullable=False),
+        pa.field("validation_scope", pa.string()),
         pa.field("iam_variable", pa.string()),
         pa.field("algorithm", pa.string()),
         pa.field("configuration_reference", pa.string()),
@@ -1056,10 +1058,7 @@ class _AttributionIndex:
                 sector="unattributed",
                 transformation="unattributed",
                 reason_code="unattributed",
-                explanation=(
-                    "No transformation provenance or certified scope declaration "
-                    "matched this change."
-                ),
+                explanation="No specific reason recorded",
             ),
         )
 
@@ -1077,8 +1076,22 @@ def _record_base(
     occurrence: int,
     attributions: Sequence[Attribution],
 ) -> dict[str, Any]:
-    transformations = sorted({item.transformation for item in attributions})
-    sectors = sorted({item.sector for item in attributions})
+    validation_scope = sorted(
+        {
+            item.sector
+            for item in attributions
+            if item.reason_code.endswith(".validation_intent")
+        }
+    )
+    attributions = tuple(
+        item
+        for item in attributions
+        if not item.reason_code.endswith(".validation_intent")
+    )
+    transformations = sorted({item.transformation for item in attributions}) or [
+        "unattributed"
+    ]
+    sectors = sorted({item.sector for item in attributions}) or ["unattributed"]
 
     def joined(attribute: str) -> str | None:
         values = sorted(
@@ -1127,7 +1140,9 @@ def _record_base(
         "reason_code": joined("reason_code") or "unattributed",
         "explanation": " | ".join(
             dict.fromkeys(item.explanation for item in attributions)
-        ),
+        )
+        or "No specific reason recorded",
+        "validation_scope": " | ".join(validation_scope) or None,
         "iam_variable": joined("iam_variable"),
         "algorithm": joined("algorithm"),
         "configuration_reference": joined("configuration_reference"),
@@ -1141,7 +1156,10 @@ def _record_base(
             None,
         ),
         "_sector_transformations": tuple(
-            sorted({(item.sector, item.transformation) for item in attributions})
+            sorted(
+                {(item.sector, item.transformation) for item in attributions}
+                or {("unattributed", "unattributed")}
+            )
         ),
     }
 
@@ -2161,7 +2179,11 @@ def _write_overview(
         ),
         (
             "Unattributed",
-            "No structured provenance event or certified transformation scope matched the difference.",
+            "No specific reason was recorded for the difference.",
+        ),
+        (
+            "Validation scope",
+            "Sectors whose validation scope included this activity.",
         ),
     ]
     for offset, definition in enumerate(definitions, 1):
@@ -2265,6 +2287,7 @@ def _write_workbook(
             "relative delta",
             "unit",
             "reason",
+            "validation scope",
         ]
     )
     _write_table_sheet(workbook, "Key Changes", key_rows, key_headers, 3)

@@ -195,7 +195,7 @@ def test_structured_change_report_exact_diff_and_workbook(tmp_path):
     table = pq.read_table(artifacts.details_path)
     assert table.schema.names == DETAIL_SCHEMA.names
     assert table.schema.remove_metadata() == DETAIL_SCHEMA.remove_metadata()
-    assert table.schema.metadata[b"premise_report_schema_version"] == b"2"
+    assert table.schema.metadata[b"premise_report_schema_version"] == b"3"
     rows = table.to_pylist()
     assert rows
     assert all(row["report_schema_version"] == REPORT_SCHEMA_VERSION for row in rows)
@@ -826,7 +826,7 @@ def test_optimized_report_matches_baseline_golden(tmp_path, backend_name):
     for row in rows:
         row.pop("report_id")
     expected = json.loads(
-        (Path(__file__).parent / "fixtures" / "change_report_v2.json").read_text()
+        (Path(__file__).parent / "fixtures" / "change_report_v3.json").read_text()
     )
     assert rows == expected
 
@@ -1098,3 +1098,38 @@ def test_reporting_does_not_residentize_lazy_activity_metadata(tmp_path):
     assert dict(dict.items(resident)) == before
     assert store._report_activity_payload(0)["parameters"] == activity["parameters"]
     assert dict(dict.items(resident)) == before
+
+
+def test_validation_scope_is_independent_of_change_reason():
+    from premise.reporting.change_report import Attribution, _record_base
+
+    scope = Attribution(
+        sector="cement",
+        transformation="cement",
+        reason_code="cement.validation_intent",
+        explanation="Certified scope",
+    )
+    reason = Attribution(
+        sector="electricity",
+        transformation="electricity",
+        reason_code="electricity.updated",
+        explanation="Updated the power mix",
+    )
+    base = dict(
+        report_id="report",
+        build_id="build",
+        scenario_order=0,
+        scenario_label="scenario",
+        source_fingerprint="source",
+        final_fingerprint="final",
+        certificate_key=None,
+        activity={},
+        occurrence=0,
+    )
+    record = _record_base(**base, attributions=(scope, reason))
+    assert record["validation_scope"] == "cement"
+    assert record["explanation"] == "Updated the power mix"
+    assert record["transformations"] == ["electricity"]
+    record = _record_base(**base, attributions=(scope,))
+    assert record["explanation"] == "No specific reason recorded"
+    assert record["validation_scope"] == "cement"
