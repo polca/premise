@@ -548,3 +548,50 @@ def test_datapackage_owns_staging_and_excludes_unrelated_csv(
             }
         assert csvs == {"scenario_data.csv", "inventories.csv"}
     assert staging_paths and all(not path.exists() for path in staging_paths)
+
+
+def test_uvek_brightway_names_preserve_provider_keys_and_handle_collisions():
+    from premise.export.export import simplify_uvek_brightway_names
+
+    def activity(name, code):
+        return {
+            "name": name,
+            "code": code,
+            "reference product": "product",
+            "location": "CH",
+            "unit": "kilogram",
+            "exchanges": [
+                {
+                    "type": "production",
+                    "name": name,
+                    "amount": 1.0,
+                    "input": ("out", code),
+                }
+            ],
+        }
+
+    plain = activity("Supply", "a")
+    collision = activity("Supply [CLIC original-slug]", "b")
+    generated = activity(
+        "Other [BrightPath UVEK conversion 01234567] [CLIC helper]", "c"
+    )
+    purchase = {
+        "type": "technosphere",
+        "name": generated["name"],
+        "input": ("out", "c"),
+        "amount": 5,
+    }
+    plain["exchanges"].append(purchase)
+    simplify_uvek_brightway_names([generated, plain, collision], "out")
+    assert plain["name"] == "Supply"
+    assert collision["name"].startswith("Supply [")
+    assert "original-slug" not in collision["name"]
+    assert collision["premise original activity name"] == "Supply [CLIC original-slug]"
+    assert (
+        generated["name"]
+        == generated["exchanges"][0]["name"]
+        == purchase["name"]
+        == "Other"
+    )
+    assert purchase["input"] == ("out", "c")
+    assert purchase["amount"] == 5

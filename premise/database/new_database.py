@@ -59,6 +59,7 @@ from ..export.export import (
     generate_superstructure_db,
     prepare_db_for_export,
     prepare_db_for_fast_export,
+    simplify_uvek_brightway_names,
 )
 from ..iam.external import _update_external_scenarios
 from ..iam.external_data_validation import check_external_scenarios
@@ -3438,6 +3439,8 @@ class NewDatabase:
                     self.scenarios[s], scenario, "brightway"
                 )
 
+                if getattr(self, "source_family", "ecoinvent") == "uvek":
+                    simplify_uvek_brightway_names(scenario["database"], name[s])
                 scenario["database name"] = name[s]
                 write_brightway_database(
                     scenario["database"],
@@ -3485,6 +3488,8 @@ class NewDatabase:
                 self.scenarios[s], scenario, "brightway"
             )
 
+            if getattr(self, "source_family", "ecoinvent") == "uvek":
+                simplify_uvek_brightway_names(scenario["database"], name[s])
             scenario["database name"] = name[s]
             write_brightway_database(
                 scenario["database"],

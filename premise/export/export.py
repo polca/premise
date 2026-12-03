@@ -3,6 +3,7 @@ export.py contains all the functions to format, prepare and export databases.
 """
 
 import csv
+import hashlib
 import json
 import multiprocessing as mp
 import os
@@ -1269,6 +1270,77 @@ def prepare_db_for_export(
         scenario["_export_validation_phase"] = report.phase_results[0].to_dict()
 
     return validator.database
+
+
+_GENERATED_UVEK_SUFFIX = re.compile(
+    r"(?: \[CLIC [^\[\]]+\]| \[BrightPath UVEK conversion [0-9a-f]+\])+$"
+)
+
+
+def simplify_uvek_brightway_names(database, name):
+    """Remove generated name suffixes after linking, keeping codes and amounts."""
+
+    def identity(activity, activity_name):
+        return (
+            activity_name.casefold(),
+            activity.get("reference product", "").casefold(),
+            activity.get("location"),
+            activity.get("unit"),
+        )
+
+    occupied = set()
+    pending = []
+    for activity in database:
+        original = activity["name"]
+        plain = _GENERATED_UVEK_SUFFIX.sub("", original)
+        if plain and plain != original:
+            pending.append((activity, plain))
+        else:
+            occupied.add(identity(activity, original))
+
+    counts = defaultdict(int)
+    for activity, plain in pending:
+        counts[identity(activity, plain)] += 1
+
+    renamed = {}
+    for activity, plain in sorted(pending, key=lambda entry: entry[0]["code"]):
+        candidate = plain
+        key = identity(activity, plain)
+        if key in occupied or counts[key] > 1:
+            digest = hashlib.sha256(activity["code"].encode()).hexdigest()
+            length = 8
+            while True:
+                token = (
+                    digest[:length] if length <= len(digest) else f"{digest}-{length}"
+                )
+                candidate = f"{plain} [{token}]"
+                if (
+                    identity(activity, candidate) not in occupied
+                    and identity(activity, candidate) not in counts
+                ):
+                    break
+                length += 1
+
+        original = activity["name"]
+        activity["premise original activity name"] = original
+        activity["name"] = candidate
+        occupied.add(identity(activity, candidate))
+        renamed[(name, activity["code"])] = candidate
+        for exchange in activity["exchanges"]:
+            if (
+                exchange.get("type") == "production"
+                and exchange.get("name") == original
+            ):
+                exchange["name"] = candidate
+
+    if renamed:
+        for activity in database:
+            for exchange in activity["exchanges"]:
+                if exchange.get("type") not in ("technosphere", "substitution"):
+                    continue
+                provider = renamed.get(tuple(exchange.get("input") or ()))
+                if provider is not None:
+                    exchange["name"] = provider
 
 
 def prepare_db_for_fast_export(scenario, name, version, biosphere_name=None):
