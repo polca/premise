@@ -1303,11 +1303,12 @@ def simplify_uvek_brightway_names(database, name):
         counts[identity(activity, plain)] += 1
 
     renamed = {}
-    for activity, plain in sorted(pending, key=lambda entry: entry[0]["code"]):
+    for activity, plain in sorted(pending, key=lambda entry: entry[0]["name"]):
+        original = activity["name"]
         candidate = plain
         key = identity(activity, plain)
         if key in occupied or counts[key] > 1:
-            digest = hashlib.sha256(activity["code"].encode()).hexdigest()
+            digest = hashlib.sha256(original.encode()).hexdigest()
             length = 8
             while True:
                 token = (
@@ -1321,7 +1322,6 @@ def simplify_uvek_brightway_names(database, name):
                     break
                 length += 1
 
-        original = activity["name"]
         activity["premise original activity name"] = original
         activity["name"] = candidate
         occupied.add(identity(activity, candidate))

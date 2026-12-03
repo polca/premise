@@ -595,3 +595,8 @@ def test_uvek_brightway_names_preserve_provider_keys_and_handle_collisions():
     )
     assert purchase["input"] == ("out", "c")
     assert purchase["amount"] == 5
+
+    # A new scenario build can assign a different activity code.
+    rebuilt = activity("Supply [CLIC original-slug]", "new-code")
+    simplify_uvek_brightway_names([activity("Supply", "a"), rebuilt], "out")
+    assert rebuilt["name"] == collision["name"]
