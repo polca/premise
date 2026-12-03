@@ -121,13 +121,10 @@ cement, dry feed rotary kiln, efficient:
   iam_aliases:
     image: Production|Industry|Cement|Efficient dry feed rotary kiln
   ecoinvent_aliases:
+    exact: true
     fltr:
-      name:
-        - clinker production
-        - efficient
+      name: clinker production, dry feed rotary kiln, efficient
       reference product: clinker
-    mask:
-      - CCS
 
   energy_use_aliases:
     image:
@@ -185,11 +182,9 @@ cement, dry feed rotary kiln, efficient, with on-site CCS:
     image: Production|Industry|Cement|Efficient dry feed rotary kiln + On-site CCS
 
   ecoinvent_aliases:
+    exact: true
     fltr:
-      name:
-        - clinker production
-        - efficient
-        - on-site
+      name: clinker production, dry feed rotary kiln, efficient, with on-site CCS
       reference product: clinker
 
   energy_use_aliases:
@@ -248,11 +243,9 @@ cement, dry feed rotary kiln, efficient, with oxyfuel CCS:
     image: Production|Industry|Cement|Efficient dry feed rotary kiln + Oxy-combustion CCS
 
   ecoinvent_aliases:
+    exact: true
     fltr:
-      name:
-        - clinker production
-        - efficient
-        - oxyfuel
+      name: clinker production, dry feed rotary kiln, efficient, with oxyfuel CCS
       reference product: clinker
 
   energy_use_aliases:
@@ -315,11 +308,9 @@ cement, dry feed rotary kiln, efficient, with MEA CCS:
     gcam: Production|Industry|Cement|Cement CCS
 
   ecoinvent_aliases:
+    exact: true
     fltr:
-      name:
-        - clinker production
-        - efficient
-        - MEA
+      name: clinker production, dry feed rotary kiln, efficient, with MEA CCS
       reference product: clinker
 
   energy_use_aliases:
