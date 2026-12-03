@@ -29,6 +29,7 @@ from .car_energy import apply_floor, car_class, fuel_balance
 from ..fuels.carbon import update_vehicle_fuel_co2
 from .vehicle_emissions import fuel_proportional_emission
 from .vehicle_energy import vehicle_energy_exchange
+from .vehicle_energy_use import carrier
 from .vehicle_battery import resize_regional_batteries, SPEC_KEY as BATTERY_SIZING_KEY
 from .battery_mass import convert_battery_mass_inputs
 from .vehicle_hydrogen import (
@@ -641,6 +642,14 @@ class Transport(BaseTransformation):
                         rescale_exchange(
                             exchange, scaling_factor, remove_uncertainty=False
                         )
+            elif self.vehicle_type == "two-wheeler" and variable.endswith(", gasoline"):
+                dataset = rescale_exchanges(
+                    dataset,
+                    scaling_factor,
+                    technosphere_filters=[
+                        lambda exchange: carrier(exchange) == "gasoline"
+                    ],
+                )
             else:
                 road_vehicle = self.vehicle_type in {"car", "truck"}
                 if is_uvek and road_vehicle and variable not in self.vehicle_fuel_map:

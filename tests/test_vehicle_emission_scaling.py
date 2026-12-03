@@ -139,6 +139,65 @@ def test_vehicle_records_the_regional_iam_efficiency_source(source_kind):
     )
 
 
+@pytest.mark.parametrize(
+    "supplier, product",
+    [
+        (
+            "petrol production, 5% ethanol by volume from biomass",
+            "petrol, 5% ethanol by volume from biomass",
+        ),
+        ("Fuel supply for gasoline vehicles", "Fuel supply for gasoline vehicles"),
+        (
+            "xx Petrol, 5% vol. ethanol, from biomass, at service station",
+            "xx Petrol, 5% vol. ethanol, from biomass, at service station",
+        ),
+    ],
+)
+def test_gasoline_two_wheeler_efficiency_scales_fuel_by_product(supplier, product):
+    motorbike = "motorbike, gasoline, 11-35kW, EURO-5"
+    dataset = {
+        "name": f"transport, {motorbike}",
+        "location": "EUR",
+        "unit": "kilometer",
+        "exchanges": [
+            dict(
+                name=motorbike,
+                product=motorbike,
+                type="technosphere",
+                unit="unit",
+                amount=0.001,
+            ),
+            dict(
+                name=supplier,
+                product=product,
+                type="technosphere",
+                unit="kilogram",
+                amount=0.04,
+            ),
+            dict(
+                name="lubricating oil",
+                product="lubricating oil",
+                type="technosphere",
+                unit="kilogram",
+                amount=0.002,
+            ),
+        ],
+    }
+    role = "motorcycle, 50-250cc, gasoline"
+    transform = transformer(dataset, "two-wheeler", 0.8)
+    transform.iam_data.two_wheelers_efficiencies = xr.DataArray(
+        [1.25], dims="variables", coords={"variables": [role]}
+    )
+    transform.rev_map[dataset["name"]] = role
+    transform.vehicle_fuel_map = {role: [{"name": "gasoline"}]}
+
+    transform.adjust_transport_efficiency(dataset)
+
+    assert [exchange["amount"] for exchange in dataset["exchanges"]] == pytest.approx(
+        [0.001, 0.032, 0.002]
+    )
+
+
 def test_proxy_metadata_names_actual_series_without_transient_fields():
     dataset = vehicle("car")
     original_comment = dataset.get("comment")
