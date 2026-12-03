@@ -58,6 +58,32 @@ def test_presence_of_dict():
     assert isinstance(maps.generate_powerplant_map(), dict)
 
 
+def test_specialized_clinker_roles_only_select_their_own_kiln():
+    kiln = "dry feed rotary kiln, efficient"
+    technologies = [
+        kiln,
+        *(f"{kiln}, with {capture} CCS" for capture in ("MEA", "on-site", "oxyfuel")),
+    ]
+    names = ["clinker production", "clinker production, average", "Clinker, at plant"]
+    names.extend(f"clinker production, {technology}" for technology in technologies)
+    datasets = [
+        {
+            "name": name,
+            "reference product": "clinker",
+            "unit": "kilogram",
+            "location": "CH",
+        }
+        for name in names
+    ]
+
+    mapping = InventorySet(datasets, model="image").generate_cement_map()
+
+    for technology in technologies:
+        assert [row["name"] for row in mapping[f"cement, {technology}"]] == [
+            f"clinker production, {technology}"
+        ]
+
+
 def test_mapping_file_is_parsed_once_across_variable_lookups(tmp_path, monkeypatch):
     mapping_file = tmp_path / "mapping.yaml"
     mapping_file.write_text(

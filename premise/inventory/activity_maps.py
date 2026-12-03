@@ -130,6 +130,7 @@ def act_fltr(
     database: List[dict],
     fltr: Optional[FilterType] = None,
     mask: Optional[FilterType] = None,
+    exact: bool = False,
 ) -> List[dict]:
     """Filter activities in ``database`` using inclusive and exclusive criteria.
 
@@ -139,6 +140,7 @@ def act_fltr(
     :type fltr: Optional[FilterType]
     :param mask: Filter values used to exclude activities.
     :type mask: Optional[FilterType]
+    :param exact: Match inclusive field values exactly instead of by substring.
     :return: List of activities matching the filter conditions.
     :rtype: List[dict]
     :raises AssertionError: If no filter values are provided.
@@ -157,11 +159,12 @@ def act_fltr(
     assert len(fltr) > 0, "Filter dict must not be empty."
 
     filters = []
+    match = ws.equals if exact else ws.contains
     for field, value in fltr.items():
         if isinstance(value, list):
-            filters.append(ws.either(*[ws.contains(field, item) for item in value]))
+            filters.append(ws.either(*[match(field, item) for item in value]))
         else:
-            filters.append(ws.contains(field, value))
+            filters.append(match(field, value))
 
     for field, value in mask.items():
         values = value if isinstance(value, list) else [value]
@@ -655,7 +658,9 @@ class InventorySet:
             subset = database
 
         techs = {
-            tech: act_fltr(subset, fltr.get("fltr"), fltr.get("mask"))
+            tech: act_fltr(
+                subset, fltr.get("fltr"), fltr.get("mask"), exact=fltr.get("exact", False)
+            )
             for tech, fltr in filtr.items()
         }
 
