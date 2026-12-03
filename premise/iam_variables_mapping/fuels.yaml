@@ -177,7 +177,7 @@ natural gas:
     Natural gas, burned in boiler condensing modulating 50kW: End_Use_Residential_NatGas
     Natural gas, burned in industrial furnace 1MW: End_Use_Industry_NatGas
     Natural gas, burned in industrial furnace 1MWth: End_Use_Industry_NatGas
-    Natural gas, burned in cogen 1MWth: End_Use_Industry_NatGas
+    Natural gas, burned in cogen 1MWth: Power_Gen_NatGas
   uvek_vehicle_gas_suppliers:
   - name: Natural gas, from high pressure network (1-5 bar), at service station
     reference product: Natural gas, from high pressure network (1-5 bar), at service station
