@@ -1793,6 +1793,15 @@ class BaseTransformation:
                         ds for ds in datasets if ds.get("regionalized", False) is False
                     ]
 
+                    forwarding_signs = None
+                    if self.is_treatment_supplier(activities[0]):
+                        forwarding_signs = {
+                            ds["location"]: math.copysign(
+                                1.0, reference_output_amount(ds)
+                            )
+                            for ds in (*activities, *regionalized_datasets)
+                            if ds.get("regionalized", False)
+                        }
                     self.empty_original_datasets(
                         datasets=datasets,
                         loc_map={
@@ -1803,6 +1812,7 @@ class BaseTransformation:
                         },
                         production_shares=regional_shares_dict,
                         regions=regions,
+                        forwarding_signs=forwarding_signs,
                     )
 
         for dataset in processed_datasets:
@@ -1950,6 +1960,7 @@ class BaseTransformation:
         regions: List[str] = None,
         target: dict = None,
         conversion_factor: float = 1.0,
+        forwarding_signs: dict[str, float] | None = None,
     ) -> None:
         """
         Empty original datasets and replace them with IAM-based inputs.
@@ -1957,15 +1968,17 @@ class BaseTransformation:
         An explicit target can retain a source forwarding identity while changing
         the purchased product/unit. The factor expresses one source reference in
         target units; omitted arguments retain the existing geographic routing.
+        Treatment activities can supply the reference output sign by region.
         """
         regions = regions or self.regions
 
         def build_exchange(dataset, location, amount):
             provider = target or dataset
+            sign = forwarding_signs[location] if forwarding_signs is not None else 1.0
             return {
                 "name": provider["name"],
                 "product": provider["reference product"],
-                "amount": amount * conversion_factor,
+                "amount": amount * conversion_factor * sign,
                 "unit": provider["unit"],
                 "uncertainty type": 0,
                 "location": location,

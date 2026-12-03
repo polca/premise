@@ -950,35 +950,44 @@ def test_shared_template_production_covers_all_iam_roles(monkeypatch, order):
     assert captured == {"shared template": 5.0, "single-role template": 2.0}
 
 
-def test_process_and_add_activities_indexes_proxies_before_emptying(monkeypatch):
+@pytest.mark.parametrize(
+    "name, reference_output",
+    [
+        ("clinker production, test", 1.0),
+        ("treatment of direct air capture system", -1.0),
+    ],
+)
+def test_process_and_add_activities_indexes_proxies_before_emptying(
+    monkeypatch, name, reference_output
+):
     original = {
-        "name": "clinker production, test",
+        "name": name,
         "reference product": "clinker",
         "location": "Europe without Switzerland",
         "unit": "kilogram",
         "exchanges": [
             {
-                "name": "clinker production, test",
+                "name": name,
                 "product": "clinker",
                 "location": "Europe without Switzerland",
-                "amount": 1.0,
+                "amount": reference_output,
                 "unit": "kilogram",
                 "type": "production",
             }
         ],
     }
     regionalized = {
-        "name": "clinker production, test",
+        "name": name,
         "reference product": "clinker",
         "location": "WEU",
         "unit": "kilogram",
         "regionalized": True,
         "exchanges": [
             {
-                "name": "clinker production, test",
+                "name": name,
                 "product": "clinker",
                 "location": "WEU",
-                "amount": 1.0,
+                "amount": reference_output,
                 "unit": "kilogram",
                 "type": "production",
             }
@@ -1002,6 +1011,7 @@ def test_process_and_add_activities_indexes_proxies_before_emptying(monkeypatch)
 
     calls = []
     real_add_to_index = BaseTransformation.add_to_index
+    real_empty_original_datasets = BaseTransformation.empty_original_datasets
 
     def record_add_to_index(self, datasets):
         calls.append("add_to_index")
@@ -1014,13 +1024,16 @@ def test_process_and_add_activities_indexes_proxies_before_emptying(monkeypatch)
         return dataset
 
     def fake_empty_original_datasets(
-        self, datasets, production_shares, loc_map, regions
+        self, datasets, production_shares, loc_map, regions, **options
     ):
         calls.append("empty_original_datasets")
         assert self.is_in_index(original, "WEU")
         assert datasets == [original]
         assert loc_map == {"Europe without Switzerland": "WEU"}
         assert production_shares == {"WEU": 1.0}
+        return real_empty_original_datasets(
+            self, datasets, production_shares, loc_map, regions, **options
+        )
 
     def fake_write_log(self, dataset, status="created"):
         calls.append(f"write_log:{status}")
@@ -1047,9 +1060,14 @@ def test_process_and_add_activities_indexes_proxies_before_emptying(monkeypatch)
     assert calls == [
         "add_to_index",
         "empty_original_datasets",
+        "write_log:empty",
         "write_log:created",
     ]
     assert regionalized in transformation.database
+    (forwarding,) = [
+        edge for edge in original["exchanges"] if edge["type"] == "technosphere"
+    ]
+    assert (forwarding["location"], forwarding["amount"]) == ("WEU", reference_output)
 
 
 def test_used_cooking_oil_biodiesel_is_constrained_in_marginal_mixes():
