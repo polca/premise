@@ -740,6 +740,25 @@
       unit:
       - kilogram
       - kilowatt hour
+    exact_identities:
+    - name: Fuel supply for diesel vehicles
+      unit: kilogram
+    - name: Diesel, fossil, at regional storage
+      unit: kilogram
+    - name: market for diesel
+      unit: kilogram
+    - name: market for diesel, low-sulfur
+      unit: kilogram
+    - name: market group for diesel, low-sulfur
+      unit: kilogram
+    - name: Electricity, low voltage, production ENTSO-E, at grid
+      unit: kilowatt hour
+    - name: Electricity, low voltage, at grid
+      unit: kilowatt hour
+    - name: market group for electricity, low voltage
+      unit: kilowatt hour
+    - name: market for electricity, low voltage
+      unit: kilowatt hour
   iam_aliases:
       tiam-ucl:
         - Distance|Transport|Car|Diesel Plug-in Hybrid|Diesel

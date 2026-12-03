@@ -31,6 +31,9 @@ train, electric:
       - "Electricity, medium voltage, \xD6BB, at grid"
       - market group for electricity, medium voltage
       - market for electricity, medium voltage
+      # The CLIC catenary train purchases high-voltage traction electricity.
+      - Electricity, high voltage, at grid
+      - market group for electricity, high voltage
       unit: kilowatt hour
     exact: true
   iam_aliases:

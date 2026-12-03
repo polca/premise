@@ -358,6 +358,40 @@ def test_electrified_cars_use_the_same_physical_emission_rules(powertrain):
         assert dict(ds["exchanges"][i]) == before[i]
 
 
+@pytest.mark.parametrize("family, expected_power", [("uvek", 0.16), ("ecoinvent", 0.2)])
+def test_migrated_car_power_matches_reviewed_energy_product_and_unit(
+    family, expected_power
+):
+    ds = vehicle("car")
+    ds["name"] = "transport, passenger car, battery electric, Medium"
+    power = dict(
+        name="renamed European electricity supplier",
+        product="electricity, low voltage",
+        type="technosphere",
+        unit="kilowatt hour",
+        amount=0.2,
+    )
+    medium_voltage = {**power, "product": "electricity, medium voltage"}
+    storage = {**power, "product": "electricity storage capacity"}
+    ds["exchanges"] += [power, medium_voltage, storage]
+    tr = transformer(ds, "car", 0.8)
+    tr.family = family
+    tr.vehicle_fuel_map = {
+        "vehicle": [
+            {
+                "name": "Electricity, low voltage, at grid",
+                "reference product": "Electricity, low voltage, at grid",
+                "unit": "kilowatt hour",
+            }
+        ]
+    }
+
+    tr.adjust_transport_efficiency(ds)
+
+    assert power["amount"] == pytest.approx(expected_power)
+    assert medium_voltage["amount"] == storage["amount"] == 0.2
+
+
 @pytest.mark.parametrize("categories", [("air",), ["air", "unspecified"], "air"])
 def test_generic_air_leakage_is_distinct_from_combustion(categories):
     assert fuel_proportional_emission(emission("Methane, fossil", categories))

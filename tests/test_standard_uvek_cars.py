@@ -87,6 +87,8 @@ def test_native_car_fuel_filters_do_not_cross_units_or_select_equipment():
     for role, rows in selected.items():
         if ", plugin gasoline hybrid," in role:
             assert rows == [petrol, electricity]
+        elif ", plugin diesel hybrid," in role:
+            assert rows == [electricity]
         elif ", battery electric," in role:
             assert rows == [electricity]
         elif ", fuel cell electric," in role:

@@ -28,7 +28,7 @@ from ..core.utils import rescale_exchanges, rescale_exchange
 from .car_energy import apply_floor, car_class, fuel_balance
 from ..fuels.carbon import update_vehicle_fuel_co2
 from .vehicle_emissions import fuel_proportional_emission
-from .vehicle_energy import vehicle_energy_exchange
+from .vehicle_energy import canonical_vehicle_energy_product, vehicle_energy_exchange
 from .vehicle_energy_use import carrier
 from .vehicle_battery import resize_regional_batteries, SPEC_KEY as BATTERY_SIZING_KEY
 from .battery_mass import convert_battery_mass_inputs
@@ -669,6 +669,32 @@ class Transport(BaseTransformation):
                             ws.contains("name", supplier["name"])
                             for supplier in self.vehicle_fuel_map[variable]
                         ]
+                    )
+                if is_uvek and self.vehicle_type in {"car", "truck", "bus", "train"}:
+                    # A migrated purchase can have a new supplier name for the
+                    # same reviewed energy product and unit.
+                    energy_products = {
+                        (
+                            canonical_vehicle_energy_product(
+                                supplier["reference product"], supplier["unit"]
+                            ),
+                            supplier["unit"],
+                        )
+                        for supplier in self.vehicle_fuel_map.get(variable, ())
+                    }
+                    fuel_filter = ws.either(
+                        fuel_filter,
+                        lambda exchange: (
+                            canonical_vehicle_energy_product(
+                                exchange.get(
+                                    "product", exchange.get("reference product")
+                                ),
+                                exchange.get("unit"),
+                            ),
+                            exchange.get("unit"),
+                        )
+                        in energy_products
+                        and vehicle_energy_exchange(exchange),
                     )
                 dataset = rescale_exchanges(
                     dataset,

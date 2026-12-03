@@ -70,6 +70,8 @@ def test_rail_energy_filters_preserve_voltage_and_diesel_delivery_interface():
         "Electricity, medium voltage, ÖBB, at grid",
         "market group for electricity, medium voltage",
         "market for electricity, medium voltage",
+        "Electricity, high voltage, at grid",
+        "market group for electricity, high voltage",
     ]
     grids = [{"name": n, "unit": "kilowatt hour"} for n in names]
     diesel = {"name": "Diesel, at regional storage", "unit": "kilogram"}
