@@ -474,6 +474,14 @@ def test_uvek_generation_shares_use_comparable_volumes_and_avoid_overlap():
         True,
     )
 
+    de["exchanges"][0]["production volume"] = 0
+    de["production volume"] = 2e9
+    it["exchanges"][0]["production volume"] = 6e9
+    assert owner.generation_supplier_shares(plants, plants, "EUR") == (
+        [(de, 0.25), (it, 0.75)],
+        False,
+    )
+
 
 def test_ucte_oil_portfolio_skips_generator_efficiency_scaling(monkeypatch):
     name = "Electricity, oil, at power plant"

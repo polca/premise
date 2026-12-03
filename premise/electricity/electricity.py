@@ -92,13 +92,14 @@ def _documented_generation(supplier):
     production = list(ws.production(supplier))
     if len(production) != 1 or production[0].get("unit") != "kilowatt hour":
         return None
-    volume = production[0].get("production volume", supplier.get("production volume"))
-    if (
-        isinstance(volume, (int, float, np.number))
-        and np.isfinite(volume)
-        and volume > 0
-    ):
-        return float(volume), "inventory"
+    for source in (production[0], supplier):
+        volume = source.get("production volume")
+        if (
+            isinstance(volume, (int, float, np.number))
+            and np.isfinite(volume)
+            and volume > 0
+        ):
+            return float(volume), "inventory"
     matches = _DOCUMENTED_GENERATION.findall(supplier.get("comment") or "")
     if len(matches) == 1:
         value, unit, year = matches[0]
