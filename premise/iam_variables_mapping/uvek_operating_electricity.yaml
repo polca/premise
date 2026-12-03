@@ -78,6 +78,10 @@ european_grid_consumers:
   - treatment of sulfidic tailings, flocculation-flotation process
   - treatment of sulfidic tailings, generic, backfilling
   - treatment of sulfidic tailings, roasting and leaching
+  - electricity, used in aircraft
+  - ethanol production, via fermentation, from sugarbeet, energy allocation
+  - biomethane, gaseous, 5 bar, from sewage sludge fermentation, at fuelling station
+  - methane, synthetic, gaseous, 5 bar, from coal-based hydrogen, at fuelling station
 # The separate compression-facility exchange is part of the capital inventory.
 operating_comment:
   carbon dioxide compression, transport and storage: operation
