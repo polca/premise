@@ -1746,6 +1746,15 @@ class BaseTransformation:
                         ds for ds in datasets if ds.get("regionalized", False) is False
                     ]
 
+                    forwarding_signs = None
+                    if self.is_treatment_supplier(activities[0]):
+                        forwarding_signs = {
+                            ds["location"]: math.copysign(
+                                1.0, reference_output_amount(ds)
+                            )
+                            for ds in (*activities, *regionalized_datasets)
+                            if ds.get("regionalized", False)
+                        }
                     self.empty_original_datasets(
                         datasets=datasets,
                         loc_map={
@@ -1756,6 +1765,7 @@ class BaseTransformation:
                         },
                         production_shares=regional_shares_dict,
                         regions=regions,
+                        forwarding_signs=forwarding_signs,
                     )
 
         for dataset in processed_datasets:
@@ -1900,17 +1910,21 @@ class BaseTransformation:
         production_shares: dict,
         loc_map: Dict[str, str],
         regions: List[str] = None,
+        forwarding_signs: dict[str, float] | None = None,
     ) -> None:
         """
         Empty original ecoinvent datasets and replace them with IAM-based inputs.
+
+        Treatment activities can supply the reference output sign by region.
         """
         regions = regions or self.regions
 
         def build_exchange(dataset, location, amount):
+            sign = forwarding_signs[location] if forwarding_signs is not None else 1.0
             return {
                 "name": dataset["name"],
                 "product": dataset["reference product"],
-                "amount": amount,
+                "amount": amount * sign,
                 "unit": dataset["unit"],
                 "uncertainty type": 0,
                 "location": location,
