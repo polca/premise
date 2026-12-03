@@ -173,11 +173,15 @@ wood chips:
     - market for biomass, used as fuel
     - market for lignocellulosic biomass, used as fuel
 natural gas:
-  uvek_contextual_low_pressure_gas_roles:
-    Natural gas, burned in boiler condensing modulating 50kW: End_Use_Residential_NatGas
-    Natural gas, burned in industrial furnace 1MW: End_Use_Industry_NatGas
-    Natural gas, burned in industrial furnace 1MWth: End_Use_Industry_NatGas
-    Natural gas, burned in cogen 1MWth: Power_Gen_NatGas
+  uvek_contextual_gas_roles:
+    low pressure:
+      Natural gas, burned in boiler condensing modulating 50kW: End_Use_Residential_NatGas
+      Natural gas, burned in industrial furnace 1MW: End_Use_Industry_NatGas
+      Natural gas, burned in industrial furnace 1MWth: End_Use_Industry_NatGas
+      Natural gas, burned in cogen 1MWth: Power_Gen_NatGas
+    high pressure:
+      Natural gas, burned in combined cycle plant, best technology: Power_Gen_NatGas
+      Natural gas, burned in power plant or heat plant: End_Use_Industry_NatGas
   uvek_vehicle_gas_suppliers:
   - name: Natural gas, from high pressure network (1-5 bar), at service station
     reference product: Natural gas, from high pressure network (1-5 bar), at service station

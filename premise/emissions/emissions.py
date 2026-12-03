@@ -102,11 +102,18 @@ def _prepare_emission_sources(store, updater, biosphere_version):
     operating_roles = load_yaml_cached(
         VARIABLES_DIR / "uvek_operating_electricity.yaml"
     )["contextual_combustion_roles"]
-    gas_roles = get_mapping(FUELS_TECHS, "uvek_contextual_low_pressure_gas_roles")[
-        "natural gas"
-    ]
-    gas_name = "Natural gas, low pressure, at consumer"
-    gas_identity = (gas_name, gas_name, "megajoule")
+    gas_roles = get_mapping(FUELS_TECHS, "uvek_contextual_gas_roles")["natural gas"]
+    low_pressure = "Natural gas, low pressure, at consumer"
+    high_pressure = "Natural gas, high pressure, at consumer"
+    high_pressure_handover = next(
+        entry
+        for entry in get_mapping(FUELS_TECHS, "uvek_market_handovers")["natural gas"]
+        if entry.get("preserve_supply_network")
+        and entry["source"]["name"] == high_pressure
+    )
+    high_pressure_market = tuple(
+        high_pressure_handover["target"][field] for field in fields
+    )
     rows = {
         aid: (activity, tuple(edges))
         for aid, activity, edges in store._iter_storage_activities()
@@ -238,9 +245,21 @@ def _prepare_emission_sources(store, updater, biosphere_version):
                     and source["unit"] == "megajoule"
                     and len(local_grid) == 1
                 )
-                local_gas = identities.get((gas_identity, location), ())
                 gas_supplier = None
-                if gas_roles.get(source["name"]) == role and len(local_gas) == 1:
+                gas_factor = 1.0
+                gas_identity = gas_target = None
+                if gas_roles["low pressure"].get(source["name"]) == role:
+                    gas_identity = gas_target = (
+                        low_pressure,
+                        low_pressure,
+                        "megajoule",
+                    )
+                elif gas_roles["high pressure"].get(source["name"]) == role:
+                    gas_identity = (high_pressure, high_pressure, "megajoule")
+                    gas_target = high_pressure_market
+                    gas_factor = high_pressure_handover["conversion_factor"]
+                local_gas = identities.get((gas_target, location), ())
+                if len(local_gas) == 1:
                     provider = rows[local_gas[0]][0]
                     properties = provider.get(PROPERTIES_KEY, {})
                     if properties.get("unresolved CO2 kg per unit") == 0:
@@ -278,9 +297,34 @@ def _prepare_emission_sources(store, updater, biosphere_version):
                         and e["type"] == "technosphere"
                         and e["amount"] > 0
                         and signature(e) == gas_identity
-                        and e["location"] != location
+                        and (e["location"] != location or gas_factor != 1)
                     ):
+                        if gas_factor != 1:
+                            purchase = rescale_exchange(
+                                dict(e), gas_factor, remove_uncertainty=False
+                            )
+                            change.update(
+                                {
+                                    key: value
+                                    for key, value in purchase.items()
+                                    if key != "output"
+                                }
+                            )
+                            if (
+                                purchase.get("uncertainty type", 0) == 0
+                                and "loc" in purchase
+                            ):
+                                change["loc"] = purchase["amount"]
+                            if purchase.get("formula"):
+                                change["formula"] = (
+                                    f"({purchase['formula']}) * {gas_factor!r}"
+                                )
+                        if "reference product" in e:
+                            change["reference product"] = gas_target[1]
                         change.update(
+                            name=gas_target[0],
+                            product=gas_target[1],
+                            unit=gas_target[2],
                             location=location,
                             input=(gas_supplier["database"], gas_supplier["code"]),
                         )
