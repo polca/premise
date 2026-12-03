@@ -354,13 +354,41 @@ class FuelMarketsMixin:
             for provider in self.index.get(target_key, ())
             if provider["unit"] == target["unit"]
         }
+        native_key = UVEK_PIG_IRON_GAS[:2]
+        native_locations = {
+            provider["location"]
+            for provider in self.index.get(native_key, ())
+            if provider["unit"] == UVEK_PIG_IRON_GAS[2]
+        }
         for dataset in self.database:
             region = dataset["location"]
-            if (
-                region not in available
-                or region not in self.regions
-                or not is_uvek_pig_iron(dataset)
-            ):
+            if region not in self.regions or not is_uvek_pig_iron(dataset):
+                continue
+            if region not in available:
+                # Preserve the energy basis when this scenario has no IAM gas mix.
+                local = native_locations.intersection(
+                    self.geo.iam_to_ecoinvent_location(region)
+                )
+                if len(local) == 1:
+                    (location,) = local
+                    for exc in ws.technosphere(dataset):
+                        name, product, current, unit = activity_key(exc)
+                        if (
+                            name,
+                            product,
+                            unit,
+                        ) == UVEK_PIG_IRON_GAS and current != location:
+                            exc["location"] = location
+                            exc.pop("input", None)
+                            record_change_event(
+                                self,
+                                dataset,
+                                reason_code="fuels.pig_iron_native_gas",
+                                explanation="Used the single native high-pressure supply in the region on the original energy basis.",
+                                computed_target_values={
+                                    "native gas location": location
+                                },
+                            )
                 continue
             relinked = 0
             for exc in ws.technosphere(dataset):

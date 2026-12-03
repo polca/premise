@@ -18,6 +18,7 @@ from ..inventory.activity_maps import GAINS_MAPPING, get_mapping
 from ..core.filesystem_constants import DATA_DIR
 from ..iam.geomap import Geomap
 from ..core.logger import create_logger
+from ..core.operating_electricity import electricity_market_key
 from ..reporting.provenance import record_change_event
 from ..inventory.inventory_store import (
     CompactInventoryStore,
@@ -60,7 +61,7 @@ def _emission_source_definitions(family):
 
 
 def _prepare_emission_sources(store, updater):
-    """Bind declared source classes to sectors without changing physical inputs."""
+    """Bind declared source classes and locate auxiliary operating power."""
     import hashlib
     import json
 
@@ -213,12 +214,32 @@ def _prepare_emission_sources(store, updater):
                 } | updates
                 target_key = source["database"], updates["code"]
                 endpoints = {}
+                grid = electricity_market_key("low")
+                local_grid = identities.get((grid, location), ())
+                regionalize_wood_power = (
+                    role == "End_Use_Industry_Bio_Trad"
+                    and source["name"]
+                    == "Wood chips, from forest, softwood, burned in furnace 1000kW"
+                    and source["unit"] == "megajoule"
+                    and len(local_grid) == 1
+                )
                 for index, source_eid in enumerate(source_ids):
                     e = store._storage_exchange(source_eid)
                     change = {"output": target_key} if "output" in e else {}
                     if e["type"] == "production":
                         change.update(
                             name=updates["name"], location=location, input=target_key
+                        )
+                    elif (
+                        regionalize_wood_power
+                        and e["type"] == "technosphere"
+                        and signature(e) == grid
+                        and e["location"] != location
+                    ):
+                        provider = rows[local_grid[0]][0]
+                        change.update(
+                            location=location,
+                            input=(provider["database"], provider["code"]),
                         )
                     if change:
                         endpoints[index] = change

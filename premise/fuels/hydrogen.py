@@ -3,6 +3,7 @@ from .utils import (
     adjust_electrolysis_electricity_requirement,
 )
 from .config import HYDROGEN_SOURCES
+from ..core.operating_electricity import regional_grid_target
 from ..core.transformation import ws
 from ..core.utils import strip_generated_uvek_suffix
 from ..reporting.provenance import record_change_event
@@ -123,13 +124,9 @@ class HydrogenMixin:
     def _link_hydrogen_grid(self, dataset, exchange):
         """Match a reviewed grid input to the scenario market at the same voltage."""
         region = dataset["location"]
-        target = {
-            "name": f"market group for {exchange['product']}",
-            "product": exchange["product"],
-            "location": region,
-            "unit": exchange["unit"],
-        }
-        if region not in self.regions or not self.is_in_index(target):
+        if region not in self.regions or not (
+            target := regional_grid_target(self.index, region, "low")
+        ):
             return
 
         exchange.update(target)

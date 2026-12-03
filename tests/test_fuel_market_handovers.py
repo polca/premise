@@ -438,3 +438,45 @@ def test_uvek_pig_iron_links_the_two_original_gas_purchases_separately():
     assert [first["comment"], second["comment"]] == ["first use", "second use"]
     assert transport["name"] == rail
     assert transport["amount"] == 0.25
+
+
+@pytest.mark.parametrize(
+    "locations, expected", [(["MX"], "MX"), (["BR"], "RER"), (["MX", "US"], "RER")]
+)
+def test_pig_iron_uses_unambiguous_native_gas_when_iam_supply_is_absent(
+    locations, expected
+):
+    from types import SimpleNamespace
+
+    gas = "Natural gas, high pressure, at consumer"
+    exchange = dict(
+        name=gas,
+        product=gas,
+        location="RER",
+        unit="megajoule",
+        type="technosphere",
+        amount=0.12,
+        comment="process gas",
+    )
+    activity = {
+        "name": "Pig iron, at plant",
+        "reference product": "Pig iron, at plant",
+        "location": "MEX",
+        "unit": "kilogram",
+        "exchanges": [exchange],
+    }
+    owner = SimpleNamespace(
+        database=[activity],
+        regions=["MEX"],
+        geo=SimpleNamespace(iam_to_ecoinvent_location=lambda _: ["MX", "US"]),
+        index={
+            (gas, gas): [{"location": loc, "unit": "megajoule"} for loc in locations]
+        },
+    )
+
+    markets.FuelMarketsMixin.link_uvek_pig_iron_gas(owner)
+
+    assert exchange["location"] == expected
+    assert exchange["unit"] == "megajoule"
+    assert exchange["amount"] == 0.12
+    assert exchange["comment"] == "process gas"

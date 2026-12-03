@@ -1,0 +1,66 @@
+# Reviewed local operating loads. Equipment and material suppliers retain their own grids.
+european_grid_consumers:
+  - carbon dioxide, captured and stored, with a solvent-based direct air capture system, 1MtCO2
+  - carbon dioxide, captured and stored, with a solvent-based direct air capture system, 1MtCO2, with hydrogen heat, and grid electricity
+  - carbon dioxide, captured and stored, with a solvent-based direct air capture system, 1MtCO2, with industrial steam heat, and grid electricity
+  - carbon dioxide, captured and stored, with a sorbent-based direct air capture system, 100ktCO2, with heat pump heat, and grid electricity
+  - carbon dioxide, captured, at cement production plant, using direct separation
+  - carbon dioxide, captured, at cement production plant, using monoethanolamine
+  - carbon dioxide, captured, at cement production plant, using oxyfuel
+  - carbon dioxide, captured, at cement production plant, for subsequent reuse
+  - carbon dioxide, captured, with a solvent-based direct air capture system, 1MtCO2
+  - carbon dioxide, captured, with a solvent-based direct air capture system, 1MtCO2, with heat pump heat, and grid electricity
+  - carbon dioxide, captured, with a sorbent-based direct air capture system, 100ktCO2
+  - carbon dioxide, captured, with a sorbent-based direct air capture system, 100ktCO2, with waste heat, and grid electricity
+  - electricity, used in heavy-duty vehicle
+  - electricity, used in passenger car
+  - electricity, used in passenger train
+  - electricity, used in single deck coach or urban bus
+  - hydrogen storage, for grid-balancing
+  - hydrogen, used in a fuel cell in a heavy duty vehicle
+  - hydrogen, used in a fuel cell in a passenger car
+  - hydrogen, used in a fuel cell in a single deck coach or urban bus
+  - transport, freight, lorry, battery electric, 18 metric ton
+  - transport, freight, lorry, battery electric, 26 metric ton
+  - transport, freight, lorry, battery electric, 3.5 metric ton
+  - transport, freight, lorry, battery electric, 40 metric ton
+  - transport, freight, lorry, battery electric, 7.5 metric ton
+  - transport, freight, lorry, fuel cell electric, 18 metric ton
+  - transport, freight, lorry, fuel cell electric, 26 metric ton
+  - transport, freight, lorry, fuel cell electric, 3.5 metric ton
+  - transport, freight, lorry, fuel cell electric, 40 metric ton
+  - transport, freight, lorry, fuel cell electric, 7.5 metric ton
+  - transport, freight, lorry, plugin diesel hybrid, 18 metric ton
+  - transport, freight, lorry, plugin diesel hybrid, 3.5 metric ton
+  - transport, freight, lorry, plugin diesel hybrid, 40 metric ton
+  - transport, freight, lorry, plugin diesel hybrid, 7.5 metric ton
+  - transport, passenger bus, battery electric - overnight charging, 13m single deck urban bus
+  - transport, passenger bus, fuel cell electric, 13m single deck urban bus
+  - transport, passenger car, battery electric, medium
+  - transport, passenger car, battery electric, van
+  - transport, passenger car, fuel cell electric, medium
+  - transport, passenger car, fuel cell electric, mini
+  - transport, passenger car, fuel cell electric, van
+  - transport, passenger car, plugin gasoline hybrid, mini, EURO-6
+  - transport, passenger car, plugin gasoline hybrid, van, EURO-6
+# The separate compression-facility exchange is part of the capital inventory.
+operating_comment:
+  carbon dioxide compression, transport and storage: operation
+# These steel recipes purchase operating power from the native European grid.
+native_steel_consumers:
+  - Pig iron, at plant
+  - Steel, electric, un- and low-alloyed, at plant
+  - Steel, electric, low-alloyed, at plant, best plants (min. values)
+  - Steel, electric, low-alloyed, at plant, worst plants (max. values)
+  - Steel, electric, chromium steel 18/8, at plant
+  - Steel, converter, chromium steel 18/8, at plant
+  - Steel, converter, low-alloyed, at plant
+  - Steel, converter, unalloyed, at plant
+  - steel production, blast furnace-basic oxygen furnace, low-alloyed
+  - steel production, blast furnace-basic oxygen furnace, unalloyed
+  - steel production, blast furnace-basic oxygen furnace, with carbon capture and storage, low-alloyed
+  - steel production, blast furnace-basic oxygen furnace, with carbon capture and storage, unalloyed
+  - steel production, blast furnace-basic oxygen furnace, with top gas recycling, low-alloyed
+  - steel production, blast furnace-basic oxygen furnace, with top gas recycling, unalloyed
+  - steel production, blast furnace-basic oxygen furnace, with top gas recycling, with carbon capture and storage, low-alloyed
+  - steel production, blast furnace-basic oxygen furnace, with top gas recycling, with carbon capture and storage, unalloyed

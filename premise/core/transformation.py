@@ -42,6 +42,7 @@ from ..inventory.inventory_store import IndexedInventoryList, compact_exchange_p
 from ..reporting.provenance import record_change_event
 from ..iam.system_models import ATTRIBUTIONAL_SYSTEM_MODELS, reference_output_amount
 from .filesystem_constants import DATA_DIR
+from .operating_electricity import relink_uvek_operating_electricity
 from .runtime_cache import load_yaml_cached
 from .utils import get_fuel_properties, rescale_exchange
 from .logger import create_logger
@@ -2025,6 +2026,8 @@ class BaseTransformation:
             d_act[region] = (
                 self.relink_technosphere_exchanges(dataset) if relink else dataset
             )
+            if getattr(self, "family", "ecoinvent") == "uvek":
+                self._relink_regional_operating_power(d_act[region])
 
         if unlist:
             for dataset in datasets:
@@ -2128,6 +2131,20 @@ class BaseTransformation:
             self.write_log(dataset=dataset, status="empty")
             self.remove_from_index(dataset)
 
+    def _relink_regional_operating_power(self, activity):
+        if (
+            activity.get("regionalized")
+            and activity["location"] in self.regions
+            and relink_uvek_operating_electricity(activity, self.index)
+        ):
+            self._validation_relinked_targets[id(activity)] = activity
+            record_change_event(
+                self,
+                activity,
+                reason_code="electricity.regional_operating_load",
+                explanation="Linked the reviewed operating electricity to the scenario grid at the same voltage.",
+            )
+
     def relink_datasets(self, excludes_datasets=None, alt_names=None):
         """
         For a given exchange name, product, and unit, change its location to an IAM location,
@@ -2145,6 +2162,8 @@ class BaseTransformation:
         for act in ws.get_many(
             self.database, ws.doesnt_contain_any("name", excludes_datasets)
         ):
+            if is_uvek:
+                self._relink_regional_operating_power(act)
             # Filter out exchanges to relink. Compact inventories can decode
             # unchanged typed columns and sparse overlays without generic
             # mapping dispatch; generic/third-party inventories retain the
