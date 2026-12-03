@@ -16,6 +16,27 @@ from premise.filesystem_constants import DATA_DIR
 LHV_FUELS = DATA_DIR / "fuels_lower_heating_value.txt"
 
 
+@pytest.mark.parametrize(
+    "family, fallback_locations",
+    [
+        ("uvek", [["RoW"], ["GLO"], ["RER"], ["CH"]]),
+        ("ecoinvent", [["RER"], ["RoW"], ["CH"]]),
+    ],
+)
+def test_generation_supplier_fallback_keeps_regional_suppliers_first(
+    family, fallback_locations
+):
+    electricity = Electricity.__new__(Electricity)
+    electricity.family = family
+    electricity.geo = SimpleNamespace(iam_to_ecoinvent_location=lambda _: ["ZA"])
+
+    assert electricity._generation_supplier_locations("SAF") == (
+        ["SAF"],
+        ["ZA"],
+        *fallback_locations,
+    )
+
+
 @pytest.mark.parametrize("year,expected", [(2020, 30), (2030, 50), (2040, 70)])
 @pytest.mark.parametrize("variables", [["solar", "wind"], ["wind", "solar"]])
 def test_market_production_sums_all_selected_technologies(year, expected, variables):

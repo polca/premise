@@ -830,6 +830,13 @@ class Electricity(BaseTransformation):
                 },
             )
 
+    def _generation_supplier_locations(self, region):
+        """Order geographic supplier tiers before the broad fallback."""
+        local = ([region], self.geo.iam_to_ecoinvent_location(region))
+        if getattr(self, "family", "ecoinvent") == "uvek":
+            return (*local, ["RoW"], ["GLO"], ["RER"], ["CH"])
+        return (*local, ["RER"], ["RoW"], ["CH"])
+
     def clear_validation_provenance(self) -> None:
         """Remove transient IAM labels after incremental vector validation."""
 
@@ -987,14 +994,7 @@ class Electricity(BaseTransformation):
             # Fourth, add the contribution of solar power
             solar_amount = 0
             tech_suppliers = tech_suppliers_by_region[region]
-            possible_locations = (
-                [region],
-                self.geo.iam_to_ecoinvent_location(region),
-                ["RER"],
-                ["RoW"],
-                *([["GLO"]] if getattr(self, "family", "ecoinvent") == "uvek" else []),
-                ["CH"],
-            )
+            possible_locations = self._generation_supplier_locations(region)
 
             for technology in technologies:
                 amount = electricity_mix[technology]
@@ -1333,23 +1333,10 @@ class Electricity(BaseTransformation):
 
             tech_suppliers = tech_suppliers_by_region.get(region)
             if tech_suppliers is None:
-                # Fetch electricity-producing technologies contained in the IAM region.
-                # If they cannot be found for the ecoinvent locations concerned,
-                # widen the scope to EU-based datasets, RoW, and finally Switzerland.
-                ecoinvent_regions = self.geo.iam_to_ecoinvent_location(region)
-                possible_locations = [
-                    [region],
-                    ecoinvent_regions,
-                    ["RER"],
-                    ["RoW"],
-                    *(
-                        [["GLO"]]
-                        if getattr(self, "family", "ecoinvent") == "uvek"
-                        else []
-                    ),
-                    ["CH"],
+                possible_locations = (
+                    *self._generation_supplier_locations(region),
                     list(self.ecoinvent_to_iam_loc.keys()),
-                ]
+                )
                 tech_suppliers = defaultdict(list)
 
                 for technology, datasets in ecoinvent_technologies.items():
