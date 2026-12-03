@@ -102,3 +102,13 @@ native_steel_consumers:
   - steel production, blast furnace-basic oxygen furnace, with top gas recycling, unalloyed
   - steel production, blast furnace-basic oxygen furnace, with top gas recycling, with carbon capture and storage, low-alloyed
   - steel production, blast furnace-basic oxygen furnace, with top gas recycling, with carbon capture and storage, unalloyed
+# Verified auxiliary power of native boilers in regional emissions copies.
+contextual_combustion_roles:
+  Biomethane, burned in boiler condensing modulating 50kW: End_Use_Residential_NatGas
+  Biomethane, burned in industrial furnace 1MW: End_Use_Industry_NatGas
+  Heavy fuel oil, burned in industrial furnace 1MW, non-modulating: End_Use_Industry_HLF
+  Light fuel oil, burned in boiler 100kW condensing, non-modulating: End_Use_Residential_LLF
+  Light fuel oil, burned in boiler 100kW, non-modulating: End_Use_Industry_LLF
+  Logs, mixed, burned in wood heater 6kW: End_Use_Residential_Bio_Trad_Heat
+  Pellets, mixed, burned in furnace 15kW: End_Use_Residential_Bio_Mod
+  Wood chips, from forest, softwood, burned in furnace 1000kW: End_Use_Industry_Bio_Trad

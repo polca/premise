@@ -15,10 +15,11 @@ import yaml
 from numpy import ndarray
 
 from ..inventory.activity_maps import GAINS_MAPPING, get_mapping
-from ..core.filesystem_constants import DATA_DIR
+from ..core.filesystem_constants import DATA_DIR, VARIABLES_DIR
 from ..iam.geomap import Geomap
 from ..core.logger import create_logger
 from ..core.operating_electricity import electricity_market_key
+from ..core.runtime_cache import load_yaml_cached
 from ..reporting.provenance import record_change_event
 from ..inventory.inventory_store import (
     CompactInventoryStore,
@@ -96,6 +97,9 @@ def _prepare_emission_sources(store, updater):
             if scope in scopes and scopes[scope] != row["sector"]:
                 raise ValueError("Conflicting emissions source-class assignments.")
             scopes[scope] = row["sector"]
+    operating_roles = load_yaml_cached(
+        VARIABLES_DIR / "uvek_operating_electricity.yaml"
+    )["contextual_combustion_roles"]
     rows = {
         aid: (activity, tuple(edges))
         for aid, activity, edges in store._iter_storage_activities()
@@ -216,10 +220,8 @@ def _prepare_emission_sources(store, updater):
                 endpoints = {}
                 grid = electricity_market_key("low")
                 local_grid = identities.get((grid, location), ())
-                regionalize_wood_power = (
-                    role == "End_Use_Industry_Bio_Trad"
-                    and source["name"]
-                    == "Wood chips, from forest, softwood, burned in furnace 1000kW"
+                regionalize_operating_power = (
+                    operating_roles.get(source["name"]) == role
                     and source["unit"] == "megajoule"
                     and len(local_grid) == 1
                 )
@@ -231,7 +233,7 @@ def _prepare_emission_sources(store, updater):
                             name=updates["name"], location=location, input=target_key
                         )
                     elif (
-                        regionalize_wood_power
+                        regionalize_operating_power
                         and e["type"] == "technosphere"
                         and signature(e) == grid
                         and e["location"] != location
