@@ -172,8 +172,15 @@ def _prepare_process_templates(records, suppliers, background, target):
                 raise ClicInventoryError(
                     "Unsupported native process-template exchange."
                 )
+            edge = copy.deepcopy(raw)
+            if edge.get("uncertainty type", 0) in (0, 1):
+                # The source cleaner uses NaN for unused distribution fields.
+                for field in ("scale", "shape", "minimum", "maximum"):
+                    value = edge.get(field)
+                    if isinstance(value, float) and math.isnan(value):
+                        edge.pop(field)
             if _selector(raw) in recipe["exclude_donor_biosphere"]:
-                excluded.append(copy.deepcopy(raw))
+                excluded.append(edge)
                 continue
             if raw["type"] == "biosphere" and any(
                 _selector(raw) == _selector(e) for e in retained
@@ -181,7 +188,6 @@ def _prepare_process_templates(records, suppliers, background, target):
                 raise ClicInventoryError(
                     "Native process-template repeats a source resource."
                 )
-            edge = copy.deepcopy(raw)
             edge.pop("output", None)
             rescale_exchange(edge, factors[edge["type"]], remove_uncertainty=False)
             if edge["type"] == "technosphere":

@@ -139,6 +139,21 @@ def test_native_template_preserves_per_type_scaling_resource_and_complete_audit(
     assert record == prepared
 
 
+def test_deterministic_native_template_omits_unused_distribution_fields(template):
+    record, donor, _, _, _, _ = template
+    source, excluded = donor["exchanges"][-2:]
+    for edge in (source, excluded):
+        edge.update({"uncertainty type": 0, "scale": math.nan, "maximum": math.nan})
+    with pytest.warns(UserWarning, match="Reviewed native process proxy"):
+        prepare(template)
+
+    module.content_hash(record)
+    (emission,) = record[module.NATIVE_BIOSPHERE]
+    assert emission["amount"] == 20
+    assert "scale" not in emission
+    assert math.isnan(source["scale"]) and math.isnan(excluded["maximum"])
+
+
 @pytest.mark.parametrize(
     "change", ["source version", "system model", "target", "owner"]
 )

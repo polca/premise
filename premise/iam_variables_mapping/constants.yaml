@@ -25,6 +25,7 @@ UVEK_BACKGROUND:
     - steel
     - mining
     - renewable
+    - metals
     - cdr
     - fuels
     - ships
@@ -35,6 +36,7 @@ UVEK_BACKGROUND:
     - trucks
     - final energy
     - battery
+    - emissions
 
 # Native inventory and datapackage sources can be older than the target database.
 SUPPORTED_INVENTORY_SOURCE_VERSIONS:

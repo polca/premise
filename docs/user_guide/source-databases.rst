@@ -157,7 +157,7 @@ those files in `source_file_path`, as well as indicate the database format in
     database is needed unless you later export the result back to Brightway.
 
 UVEK 2026 with the ecoinvent 3.10 biosphere
-------------------------------------------
+-------------------------------------------
 
 This development branch installs Brightpath from a qualified GitHub revision,
 including the scoped-approval module and reviewed mappings required by UVEK.
@@ -215,9 +215,19 @@ approximations remain explicit warnings. Steel uses the shared production and ma
 algorithms. The native low-alloyed mixture retains rolling when its steel inputs
 adopt IAM shares; distinct grades and fixed recycled-content products retain their
 complete recipes outside that ordinary mix. Source plant and geography proxies
-remain explicit screening limits. The no-argument update default remains
-biomass, electricity and heat; request cement or steel explicitly. Other sectors remain
-outside the current UVEK qualification. Existing inventory
-proxies, explicit omissions and geographic/loss-weighting approximations remain
-screening limitations. See the :download:`implementation audit <../development/uvek-standard-workflow.md>`
-for the scope, assumptions and verification record.
+remain explicit screening limits.
+
+An explicit sector list can also include ``metals`` and ``emissions``. Metals
+uses the shared material-intensity and market updates with reviewed UVEK
+suppliers. It retains the source inventory where an applicable observation
+year, material intensity or component boundary is missing. Emissions uses
+the shared GAINS factors for classified emitters and reviewed operating
+regions. Unclassified activities retain their inventory emissions. Run
+``emissions`` after the other selected sectors so it can use their final
+suppliers and refresh vehicle emissions.
+
+UVEK accepts 19 explicit update steps. Calling ``update()`` still selects
+biomass, electricity and heat. The ``external`` step is outside the UVEK
+scope. See the :download:`implementation audit <../development/uvek-standard-workflow.md>`
+for background inventory assumptions and the :doc:`earlier verification record
+<../development/uvek-post-fix-verification>` for the 17-sector runs.

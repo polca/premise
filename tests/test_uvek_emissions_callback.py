@@ -1,4 +1,4 @@
-"""Atomic native emissions dispatch, independent checks and exported provenance."""
+"""Legacy native combustion component, independent checks and provenance."""
 
 import copy
 from types import SimpleNamespace
@@ -9,7 +9,6 @@ import numpy as np
 
 import premise.emissions.uvek_emissions as native
 from premise.core.utils import scenario_metadata
-from premise.emissions.emissions import _update_emissions
 from premise.emissions.uvek_combustion import (
     CALLER,
     VARIANT,
@@ -72,7 +71,9 @@ def callback(case, monkeypatch):  # noqa: F811
 
 
 def update(scenario):
-    return _update_emissions(scenario, "2026", "cutoff", "CLE", "uvek", "3.10")
+    return native.update_uvek_emissions(
+        scenario, "2026", "cutoff", "CLE", family="uvek", biosphere_version="3.10"
+    )
 
 
 def test_callback_declares_scope_audits_metadata_and_does_not_duplicate_events(
@@ -195,7 +196,7 @@ def test_no_reductions_preserve_inventory_and_are_not_a_false_success(callback):
     )
 
 
-def test_wrong_background_refused_and_public_gate_stays_closed(callback):
+def test_wrong_background_and_unsupported_sector_refused(callback):
     scenario, _, _ = callback
     scenario["background context"] = {"family": "ecoinvent"}
     with pytest.raises(ValueError, match="background context"):
@@ -206,7 +207,7 @@ def test_wrong_background_refused_and_public_gate_stays_closed(callback):
     owner.source_family = "uvek"
     owner.prepare_inventories = Mock()
     with pytest.raises(ValueError, match="unsupported sectors"):
-        owner.update("emissions")
+        owner.update("external")
     owner.prepare_inventories.assert_not_called()
 
 
