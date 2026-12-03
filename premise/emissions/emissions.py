@@ -14,12 +14,14 @@ import xarray as xr
 import yaml
 from numpy import ndarray
 
-from ..inventory.activity_maps import GAINS_MAPPING, get_mapping
+from ..inventory.activity_maps import FUELS_TECHS, GAINS_MAPPING, get_mapping
 from ..core.filesystem_constants import DATA_DIR, VARIABLES_DIR
 from ..iam.geomap import Geomap
 from ..core.logger import create_logger
 from ..core.operating_electricity import electricity_market_key
 from ..core.runtime_cache import load_yaml_cached
+from ..fuels.carbon import update_vehicle_fuel_co2
+from ..fuels.properties import PROPERTIES_KEY
 from ..reporting.provenance import record_change_event
 from ..inventory.inventory_store import (
     CompactInventoryStore,
@@ -61,7 +63,7 @@ def _emission_source_definitions(family):
     }
 
 
-def _prepare_emission_sources(store, updater):
+def _prepare_emission_sources(store, updater, biosphere_version):
     """Bind declared source classes and locate auxiliary operating power."""
     import hashlib
     import json
@@ -100,6 +102,11 @@ def _prepare_emission_sources(store, updater):
     operating_roles = load_yaml_cached(
         VARIABLES_DIR / "uvek_operating_electricity.yaml"
     )["contextual_combustion_roles"]
+    gas_roles = get_mapping(FUELS_TECHS, "uvek_contextual_low_pressure_gas_roles")[
+        "natural gas"
+    ]
+    gas_name = "Natural gas, low pressure, at consumer"
+    gas_identity = (gas_name, gas_name, "megajoule")
     rows = {
         aid: (activity, tuple(edges))
         for aid, activity, edges in store._iter_storage_activities()
@@ -231,6 +238,14 @@ def _prepare_emission_sources(store, updater):
                     and source["unit"] == "megajoule"
                     and len(local_grid) == 1
                 )
+                local_gas = identities.get((gas_identity, location), ())
+                gas_supplier = None
+                if gas_roles.get(source["name"]) == role and len(local_gas) == 1:
+                    provider = rows[local_gas[0]][0]
+                    properties = provider.get(PROPERTIES_KEY, {})
+                    if properties.get("unresolved CO2 kg per unit") == 0:
+                        gas_supplier = provider
+                gas_moved = False
                 for index, source_eid in enumerate(source_ids):
                     e = store._storage_exchange(source_eid)
                     change = {"output": target_key} if "output" in e else {}
@@ -258,9 +273,31 @@ def _prepare_emission_sources(store, updater):
                         )
                         if "reference product" in e:
                             change["reference product"] = grid[1]
+                    elif (
+                        gas_supplier is not None
+                        and e["type"] == "technosphere"
+                        and e["amount"] > 0
+                        and signature(e) == gas_identity
+                        and e["location"] != location
+                    ):
+                        change.update(
+                            location=location,
+                            input=(gas_supplier["database"], gas_supplier["code"]),
+                        )
+                        gas_moved = True
                     if change:
                         endpoints[index] = change
-                tx.clone_activity(sid, updates, endpoints)
+                clone = tx.clone_activity(sid, updates, endpoints)
+                if gas_moved:
+                    activity = store._activity_payload(clone)
+                    update_vehicle_fuel_co2(
+                        [activity, gas_supplier],
+                        biosphere_version,
+                        recorded_exhaust_filters=[
+                            {"exact": True, "fltr": {"name": activity["name"]}}
+                        ],
+                    )
+                    tx.replace_exchanges(clone, activity["exchanges"])
                 copies[token] = target
                 added[target_key] = target
                 aliases[target["name"]] = role
@@ -324,7 +361,7 @@ def _update_contextual_emissions(
         gains_scenario=gains_scenario,
         family=family,
     )
-    prepared = _prepare_emission_sources(working, updater)
+    prepared = _prepare_emission_sources(working, updater, biosphere_version or version)
     updater.rev_gains_map.update(prepared["aliases"])
     if isinstance(working, CompactInventoryStore):
         affected = updater.update_emissions_in_store(working)
