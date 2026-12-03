@@ -1,0 +1,89 @@
+# Native UVEK template priorities for the activity identities observed to vary
+# across independent builds. Each reference product equals its activity name.
+# An exact or mapped IAM-region match precedes fallback. RoW and GLO precede
+# this list for fallback. The list also resolves multiple providers in one IAM
+# region. These are existing candidate templates and screening choices for
+# regions lacking a representative native inventory.
+---
+# European aggregate templates cover a broader supply context than Swiss ones.
+- unit: kilogram
+  locations: [RER, CH, AT]
+  activities:
+    - Diesel, at refinery
+    - Kerosene, at refinery
+    - Light fuel oil, at regional storage
+    - Petrol, at refinery
+    - Reinforcing steel, at plant
+    - Saw dust, production mix, wet, measured as dry mass, at sawmill
+    - Shavings, hardwood, measured as dry mass, at planing mill
+    - Shavings, softwood, measured as dry mass, at planing mill
+    - Wood chips, hardwood, wet, measured as dry mass, at sawmill
+    - Wood chips, softwood, wet, measured as dry mass, at sawmill
+- unit: megajoule
+  locations: [RER, CH]
+  activities:
+    - Heat, light fuel oil, at industrial furnace 1MW
+- unit: kilometer
+  locations: [RER, CH]
+  activities:
+    - Transport, passenger car, compressed gas, Compact, 2021, EURO-6d
+    - Transport, passenger car, compressed gas, Large SUV, 2021, EURO-6d
+    - Transport, passenger car, compressed gas, Large, 2021, EURO-6d
+    - Transport, passenger car, compressed gas, Medium, 2021, EURO-6d
+    - Transport, passenger car, gasoline, Compact, 2021, EURO-6d
+    - Transport, passenger car, gasoline, Large SUV, 2021, EURO-6d
+    - Transport, passenger car, gasoline, Large, 2021, EURO-6d
+    - Transport, passenger car, gasoline, Medium, 2021, EURO-6d
+    - Transport, passenger car, plugin gasoline hybrid, Compact, 2021, EURO-6d
+    - Transport, passenger car, plugin gasoline hybrid, Large SUV, 2021, EURO-6d
+    - Transport, passenger car, plugin gasoline hybrid, Large, 2021, EURO-6d
+    - Transport, passenger car, plugin gasoline hybrid, Medium, 2021, EURO-6d
+# Use the European electric-rail service as the broad fallback and a national
+# freight template within an IAM region when the European template is absent.
+- unit: ton kilometer
+  locations: [RER, DE, FR, IT, AT]
+  activities:
+    - Transport, freight, rail, electricity only
+# The heat inventories describe average installed technology. Their ENTSO-E
+# models use the published multi-country mix. National templates stay eligible
+# where they map locally, with the listed preferences for mixed regions.
+- unit: megajoule
+  locations: [ENTSO-E, DE, GB, FR, IT, NL, CH, DK, BE, SE, FI, PL, CZ, AT, ES, RO, JP, KR, RU, SK, HR, HU, LT, LU, LV, BG, EE, SI]
+  activities:
+    - Heat, natural gas, at heat plant
+- unit: megajoule
+  locations: [ENTSO-E, DE, PL, CZ, CN, US, RU, NL, AT, FR, IT, ES, BE, SK]
+  activities:
+    - Heat, hard coal, at cogen, allocation exergy
+# Prefer the matching regional energy mix. Where several candidates map to one
+# IAM region, broader distribution mixes precede the individual country models.
+- unit: megajoule
+  locations: [RER, RoE, DE, FR, GB, IT, NL, ES, CH, BE, AT, DK, FI, SE, "NO", CZ, PL, SK, TR, RU, UA, RS, RO, GR, HR, SI, PT, IE, HU, BG, LBFAC32, US, CA, MX, BR, AR, BO, CO, PE, VE, CN, IN, JP, KR, TW, ID, MY, TH, PK, AE, SA, QA, KW, OM, IQ, IR, AU, AZ, KZ, TM, UZ, DZ, EG, LY, NG, AO, GQ, TT]
+  activities:
+    - Natural gas, burned in gas turbine
+    - Natural gas, high pressure, at consumer
+# Regional-average mine templates precede individual country profiles when
+# both project to the same region. WEU supplies the legacy European screening
+# context when no falling-back global reference exists.
+- unit: kilogram
+  locations: [WEU, EEU, CPA, RNA, RLA, CN, US, AU, IN, RU, ZA]
+  activities:
+    - Hard coal, at mine
+# The historical UVEK notes describe established US soybean ester supply and
+# marginal production in Brazil. Keep Brazil when it maps to the region.
+- unit: kilogram
+  locations: [US, BR]
+  activities:
+    - Soybean methyl ester, at esterification plant
+# These are the country-specific native templates for European imports to CH.
+# Germany supplies the common central-European screening case.
+- unit: kilogram
+  locations: [DE, FR, IT, PL]
+  activities:
+    - Steel, electric, un- and low-alloyed, for reinforcing steel, import to CH, at plant
+# Use the existing northern forestry templates as screening fallbacks.
+- unit: kilogram
+  locations: [SE, DE]
+  activities:
+    - Wood chips, pine, wet, sustainable forest management, measured as dry mass, at forest road
+    - Wood chips, spruce, wet, sustainable forest management, measured as dry mass, at forest road

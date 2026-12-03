@@ -32,6 +32,60 @@ def test_exclude_exchange_objects_does_not_compare_mapping_contents():
     ]
 
 
+@pytest.mark.parametrize(
+    "global_locations, fallback",
+    [(["GLO", "RoW"], "RoW"), (["GLO"], "GLO"), ([], "RER")],
+)
+def test_uvek_reviewed_proxy_order_keeps_geographic_matches(global_locations, fallback):
+    name = "Shavings, hardwood, measured as dry mass, at planing mill"
+    transform = object.__new__(BaseTransformation)
+    transform.family = "uvek"
+    transform.regions = ["EUR", "USA", "LAM", "World"]
+    transform.ecoinvent_to_iam_loc = {
+        "CH": "EUR",
+        "RER": "EUR",
+        "GLO": "World",
+        "RoW": "World",
+    }
+    providers = [
+        {
+            "name": name,
+            "reference product": name,
+            "unit": "kilogram",
+            "location": location,
+        }
+        for location in ["CH", "USA", *global_locations, "RER"]
+    ]
+    expected = {"EUR": "RER", "USA": "USA", "LAM": fallback, "World": fallback}
+    for order in (providers, list(reversed(providers))):
+        actual = transform.region_to_proxy_dataset_mapping(order)
+        assert {
+            region: supplier["location"] for region, supplier in actual.items()
+        } == expected
+
+
+def test_ecoinvent_proxy_order_keeps_existing_selection():
+    name = "Shavings, hardwood, measured as dry mass, at planing mill"
+    transform = object.__new__(BaseTransformation)
+    transform.family = "ecoinvent"
+    transform.regions = ["EUR", "USA"]
+    transform.ecoinvent_to_iam_loc = {"CH": "EUR", "RER": "EUR"}
+    providers = [
+        {
+            "name": name,
+            "reference product": name,
+            "unit": "kilogram",
+            "location": location,
+        }
+        for location in ["CH", "RER"]
+    ]
+    actual = transform.region_to_proxy_dataset_mapping(providers)
+    assert {region: supplier["location"] for region, supplier in actual.items()} == {
+        "EUR": "RER",
+        "USA": "CH",
+    }
+
+
 def test_transient_validation_cleanup_only_touches_registered_activities():
     transformation = object.__new__(BaseTransformation)
     transformation._validation_provenance_targets = {}

@@ -292,6 +292,33 @@ def test_native_gas_market_reuses_preserved_energy_suppliers(monkeypatch):
         assert supplier["unit"] == "megajoule"
 
 
+def test_delivery_template_prioritizes_reviewed_mix_when_both_sources_are_local(
+    monkeypatch,
+):
+    fuels, _, _, _, _, _ = fixture(monkeypatch)
+    for location, amount in (("CH", 0.05), ("RER", 0.10)):
+        stock = node("illustrative delivered liquid", location, "kilogram")
+        transport = node("illustrative freight", location, "ton kilometer")
+        stock["exchanges"].append(buy(transport, amount))
+        fuels.database.append(stock)
+    template = {
+        "source": {
+            "name": stock["name"],
+            "reference product": stock["reference product"],
+            "unit": "kilogram",
+        },
+        "fuel_inputs": [],
+        "fallback_location": "RER",
+    }
+
+    ancillaries = fuels._native_fuel_market_ancillaries("illustrative", template)
+
+    assert list(ancillaries) == ["RER", "CH", "GLO"]
+    assert ancillaries["RER"][0]["amount"] == 0.10
+    assert ancillaries["CH"][0]["amount"] == 0.05
+    assert ancillaries["GLO"] == ancillaries["RER"]
+
+
 def test_delivery_template_retains_kg_water_and_signed_waste_auxiliaries(monkeypatch):
     fuels, _, _, _, _, _ = fixture(monkeypatch)
     stock = node("illustrative delivered liquid", "CH", "kilogram")

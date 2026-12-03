@@ -216,8 +216,11 @@ class FuelMarketsMixin:
                 raise ValueError(
                     f"Missing reviewed fuel delivery fallback: {fallback!r}"
                 )
-            preserved["GLO"] = clone_inventory_dataset(preserved[fallback])
-            cache[fuel] = dict(preserved)
+            preferred = preserved.pop(fallback)
+            preserved.setdefault("GLO", clone_inventory_dataset(preferred))
+            # A region containing both templates uses the reviewed delivery
+            # mix, regardless of the order in which the native stock was read.
+            cache[fuel] = {fallback: preferred, **preserved}
         return cache[fuel]
 
     def _preserve_fuel_supply_networks(self):

@@ -41,6 +41,8 @@ from ..inventory.inventory_copy import clone_inventory_dataset
 from ..inventory.inventory_store import IndexedInventoryList, compact_exchange_payload
 from ..reporting.provenance import record_change_event
 from ..iam.system_models import ATTRIBUTIONAL_SYSTEM_MODELS, reference_output_amount
+from .filesystem_constants import DATA_DIR
+from .runtime_cache import load_yaml_cached
 from .utils import get_fuel_properties, rescale_exchange
 from .logger import create_logger
 
@@ -51,6 +53,19 @@ _SCENARIO_GIS_CACHE_KEY = "__premise_gis_match_v1__"
 _SCENARIO_ROW_CACHE_KEY = "__premise_resolved_row_v1__"
 _VALIDATION_RELINKED_TARGETS_KEY = "__premise_validation_relinked_targets_v1__"
 _VALIDATION_ADDED_TARGETS_KEY = "__premise_validation_added_targets_v1__"
+
+
+@lru_cache(maxsize=1)
+def _uvek_proxy_priorities():
+    """Read reviewed ordering for native UVEK activities with competing templates."""
+    groups = load_yaml_cached(DATA_DIR / "utils" / "uvek_proxy_priorities.yaml")
+    return {
+        (name, name, group["unit"]): {
+            location: rank for rank, location in enumerate(group["locations"])
+        }
+        for group in groups
+        for name in group["activities"]
+    }
 
 
 class RelinkingInvariantError(RuntimeError):
@@ -1822,9 +1837,22 @@ class BaseTransformation:
     def region_to_proxy_dataset_mapping(
         self, datasets: list[dict], regions: List[str] = None
     ) -> Dict[str, dict]:
+        priority = None
+        if getattr(self, "family", "ecoinvent") == "uvek" and datasets:
+            first = datasets[0]
+            priority = _uvek_proxy_priorities().get(
+                (first["name"], first["reference product"], first["unit"])
+            )
+            if priority is not None:
+                datasets = sorted(
+                    datasets,
+                    key=lambda dataset: priority.get(
+                        dataset["location"], len(priority)
+                    ),
+                )
         d_map = {
             self.ecoinvent_to_iam_loc[d["location"]]: d
-            for d in datasets
+            for d in (reversed(datasets) if priority is not None else datasets)
             if d["location"] not in self.regions
         }
 
@@ -1841,6 +1869,18 @@ class BaseTransformation:
             else:
                 fallback_dataset = list(locs.values())[0]
 
+        if priority is not None:
+            return {
+                region: locs.get(
+                    region,
+                    (
+                        fallback_dataset
+                        if region == "World"
+                        else d_map.get(region, fallback_dataset)
+                    ),
+                )
+                for region in regions
+            }
         return {region: d_map.get(region, fallback_dataset) for region in regions}
 
     def fetch_proxies(
