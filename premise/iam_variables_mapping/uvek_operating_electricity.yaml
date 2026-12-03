@@ -134,6 +134,8 @@ native_operating_grid_consumers:
     - Wood chips, hardwood, wet, measured as dry mass, at sawmill
     - Wood chips, softwood, wet, measured as dry mass, at sawmill
     - Wood pellet, measured as dry mass, at plant
+  high:
+    - Hard coal, at mine
 # Local operating purchases with a generic GLO grid fallback after conversion.
 global_grid_consumers:
   low:
