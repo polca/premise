@@ -135,11 +135,17 @@ native_operating_grid_consumers:
     - Wood chips, softwood, wet, measured as dry mass, at sawmill
 # Verified auxiliary power of native boilers in regional emissions copies.
 contextual_combustion_roles:
-  Biomethane, burned in boiler condensing modulating 50kW: End_Use_Residential_NatGas
-  Biomethane, burned in industrial furnace 1MW: End_Use_Industry_NatGas
-  Heavy fuel oil, burned in industrial furnace 1MW, non-modulating: End_Use_Industry_HLF
-  Light fuel oil, burned in boiler 100kW condensing, non-modulating: End_Use_Residential_LLF
-  Light fuel oil, burned in boiler 100kW, non-modulating: End_Use_Industry_LLF
-  Logs, mixed, burned in wood heater 6kW: End_Use_Residential_Bio_Trad_Heat
-  Pellets, mixed, burned in furnace 15kW: End_Use_Residential_Bio_Mod
-  Wood chips, from forest, softwood, burned in furnace 1000kW: End_Use_Industry_Bio_Trad
+  Biomethane, burned in boiler condensing modulating 50kW: [End_Use_Residential_NatGas, low]
+  Biomethane, burned in industrial furnace 1MW: [End_Use_Industry_NatGas, low]
+  Hard coal, burned in industrial furnace 1-10MW: [End_Use_Industry_Coal, medium]
+  Heavy fuel oil, burned in industrial furnace 1MW, non-modulating: [End_Use_Industry_HLF, low]
+  Light fuel oil, burned in boiler 100kW condensing, non-modulating: [End_Use_Residential_LLF, low]
+  Light fuel oil, burned in boiler 100kW, non-modulating: [End_Use_Industry_LLF, low]
+  Light fuel oil, burned in industrial furnace 1MW, non-modulating: [End_Use_Industry_LLF, low]
+  Logs, mixed, burned in wood heater 6kW: [End_Use_Residential_Bio_Trad_Heat, low]
+  Natural gas, burned in boiler condensing modulating 50kW: [End_Use_Residential_NatGas, low]
+  Natural gas, burned in industrial furnace 1MW: [End_Use_Industry_NatGas, low]
+  Natural gas, burned in industrial furnace 1MWth: [End_Use_Industry_NatGas, low]
+  Pellets, mixed, burned in furnace 15kW: [End_Use_Residential_Bio_Mod, low]
+  Propane,butane, burned in boiler condensing modulating 50kW: [End_Use_Residential_LLF, low]
+  Wood chips, from forest, softwood, burned in furnace 1000kW: [End_Use_Industry_Bio_Trad, low]

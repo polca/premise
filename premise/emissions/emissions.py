@@ -218,10 +218,16 @@ def _prepare_emission_sources(store, updater):
                 } | updates
                 target_key = source["database"], updates["code"]
                 endpoints = {}
-                grid = electricity_market_key("low")
+                reviewed_role, voltage = operating_roles.get(
+                    source["name"], (None, "low")
+                )
+                grid = electricity_market_key(voltage)
+                native_grid = (
+                    f"Electricity, {voltage} voltage, production ENTSO-E, at grid"
+                )
                 local_grid = identities.get((grid, location), ())
                 regionalize_operating_power = (
-                    operating_roles.get(source["name"]) == role
+                    reviewed_role == role
                     and source["unit"] == "megajoule"
                     and len(local_grid) == 1
                 )
@@ -235,14 +241,23 @@ def _prepare_emission_sources(store, updater):
                     elif (
                         regionalize_operating_power
                         and e["type"] == "technosphere"
-                        and signature(e) == grid
-                        and e["location"] != location
+                        and (
+                            (signature(e) == grid and e["location"] != location)
+                            or (
+                                signature(e) == (native_grid, native_grid, grid[2])
+                                and e["location"] == "ENTSO-E"
+                            )
+                        )
                     ):
                         provider = rows[local_grid[0]][0]
                         change.update(
+                            name=grid[0],
+                            product=grid[1],
                             location=location,
                             input=(provider["database"], provider["code"]),
                         )
+                        if "reference product" in e:
+                            change["reference product"] = grid[1]
                     if change:
                         endpoints[index] = change
                 tx.clone_activity(sid, updates, endpoints)
