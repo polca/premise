@@ -43,9 +43,47 @@ european_grid_consumers:
   - transport, passenger car, fuel cell electric, van
   - transport, passenger car, plugin gasoline hybrid, mini, EURO-6
   - transport, passenger car, plugin gasoline hybrid, van, EURO-6
+# Reviewed on-site utilities for crops, fuel production and tailings treatment.
+  - biomethane production, from biogas upgrading, using amine scrubbing
+  - carbon dioxide, captured and stored, from a hydrogen production plant using steam methane reforming of biomethane
+  - carbon dioxide, captured, at municipal solid waste incineration plant, for subsequent reuse
+  - diesel production, from methanol, hydrogen from coal gasification, energy allocation
+  - diesel production, from methanol, hydrogen from coal gasification, with CCS, energy allocation
+  - diesel production, from methanol, hydrogen from electrolysis, CO2 from DAC, energy allocation
+  - diesel production, synthetic, fischer tropsch process, from natural gas, energy allocation
+  - diesel production, synthetic, fischer tropsch process, from natural gas, energy allocation, with carbon capture and storage
+  - diesel production, synthetic, fischer tropsch process, hydrogen from coal gasification, energy allocation
+  - diesel production, synthetic, fischer tropsch process, hydrogen from coal gasification, with CCS, energy allocation
+  - diesel production, synthetic, fischer tropsch process, hydrogen from electrolysis, energy allocation
+  - diesel production, synthetic, fischer tropsch process, hydrogen from wood gasification, energy allocation
+  - diesel production, synthetic, fischer tropsch process, hydrogen from wood gasification, with CCS, energy allocation
+  - extraction of vegetable oil from rapeseed
+  - farming and supply of rapeseed
+  - farming and supply of sugarbeet
+  - farming and supply of wheat grains
+  - gasoline production, from methanol, hydrogen from coal gasification, energy allocation
+  - gasoline production, from methanol, hydrogen from coal gasification, with CCS, energy allocation
+  - gasoline production, from methanol, hydrogen from electrolysis, CO2 from DAC, energy allocation
+  - heat, residential, by combustion of biomethane using boiler, distributed by pipeline
+  - heat, residential, by combustion of liquefied petroleum gas using boiler, distributed by pipeline
+  - heat, residential, by combustion of methanol using boiler, distributed by truck, produced with biomass
+  - heat, residential, by combustion of methanol using boiler, distributed by truck, produced with coal
+  - hydrogen production, steam methane reforming, with CCS
+  - kerosene production, synthetic, fischer tropsch process, from natural gas, energy allocation
+  - kerosene production, synthetic, fischer tropsch process, from natural gas, energy allocation, with carbon capture and storage
+  - kerosene production, via fischer-tropsch, from forest product (non-residual), with carbon capture and storage, energy allocation
+  - liquefied petroleum gas production, synthetic, fischer tropsch process, from natural gas, energy allocation
+  - liquefied petroleum gas production, synthetic, fischer tropsch process, from natural gas, energy allocation, with carbon capture and storage
+  - refining of crude vegetable oil from rapeseed
+  - treatment of sulfidic tailings, flocculation-flotation process
+  - treatment of sulfidic tailings, generic, backfilling
+  - treatment of sulfidic tailings, roasting and leaching
 # The separate compression-facility exchange is part of the capital inventory.
 operating_comment:
   carbon dioxide compression, transport and storage: operation
+  biodiesel production, via transesterification, from rapeseed oil, energy allocation: "To carry out reactionEuropean Biodiesel Board (EBB), July 2009ECN Phyllis database of biomaterials propertiesEdwards, R, JRC, 22 July 2003: calculation with HSC for windows"
+  biodiesel production, via transesterification, from used cooking oil, with carbon capture and storage, energy allocation: "for reactionBDI, Input-Output Factsheet, Plant Capacity 50.000 t Biodiesel, Department Research and Development BDI Â\u0096 BioDiesel International AG"
+  ethanol production, via fermentation, from wheat grains, energy allocation: "Benedikt Buchspies & Martin Kaltschmitt, 2016. Life cycle assessment of bioethanol from wheat and sugar beet discussing environmental impacts of multiple concepts of co-product processing in the context of the European Renewable Energy Directive, Biofuels, 7:2, 141-153, DOI: 10.1080/17597269.2015.1122472(input data for ethanol processing from Crop Energies AG)ADEME 2010, Life Cycle Assessments Applied to First Generation Biofuels Used in France, Final report February 2010 and Appendix to final report, December 2009.Power N., Murphy JD., and E. McKeogh, 2008. What crop rotation will provide optimal first-generation ethanol production in Ireland, from technical and economic perspectives? Renewable Energy 33 (2008) 1444Â\u00961454"
 # These steel recipes purchase operating power from the native European grid.
 native_steel_consumers:
   - Pig iron, at plant
