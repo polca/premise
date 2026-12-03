@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+import xarray as xr
 
 from premise.fuels.base import Fuels
 from premise.inventory_store import CompactInventoryStore
@@ -161,6 +162,61 @@ def test_no_scenario_hydrogen_leaves_native_purchase_unchanged():
     before = deepcopy(consumer)
     generate_hydrogen_markets(fuels)
     assert consumer == before
+
+
+@pytest.mark.parametrize("market_available", [True, False])
+@pytest.mark.parametrize(
+    "suffix",
+    ["", " [BrightPath UVEK conversion 286cf893] [CLIC brightpath-uvek-import-test]"],
+)
+def test_regionalized_pem_replaces_only_its_reviewed_grid_input(
+    market_available, suffix
+):
+    fuels, _ = make_fuels("hydrogen, liquid")
+    fuels.year = 2050
+    fuels.fuel_efficiencies = xr.DataArray(
+        [], dims=["variables"], coords={"variables": []}
+    )
+    product = "electricity, low voltage"
+    market = activity("market group for " + product, product, "EUR")
+    market["unit"] = "kilowatt hour"
+    if market_available:
+        fuels.add_to_index(market)
+    source = {
+        "name": "European low-voltage electricity, delivered, excluding Russian national grid"
+        + suffix,
+        "product": product,
+        "location": "RER",
+        "unit": "kilowatt hour",
+        "type": "technosphere",
+        "amount": 54,
+        "input": ("test", "european grid"),
+        "comment": "Electrolyser electricity",
+    }
+    other = {**source, "name": "electricity from a dedicated wind farm", "amount": 3}
+    recipe = activity("PEM electrolysis", "hydrogen")
+    recipe["exchanges"].extend((source, other))
+    before, other_before = deepcopy(source), deepcopy(other)
+
+    fuels._adjust_hydrogen_efficiency(recipe, "hydrogen, from electrolysis, PEM")
+
+    if market_available:
+        assert (
+            source["name"],
+            source["product"],
+            source["location"],
+            source["unit"],
+        ) == (market["name"], product, "EUR", "kilowatt hour")
+        assert "input" not in source
+        assert (
+            recipe["log parameters"]["initial energy input for hydrogen production"]
+            == 54
+        )
+        assert source["amount"] == pytest.approx(48.9)
+        assert source["comment"] == before["comment"]
+    else:
+        assert source == before
+    assert other == other_before
 
 
 def test_hydrogen_preheating_uses_the_scenario_market():

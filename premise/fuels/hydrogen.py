@@ -4,6 +4,7 @@ from .utils import (
 )
 from .config import HYDROGEN_SOURCES
 from ..core.transformation import ws
+from ..core.utils import strip_generated_uvek_suffix
 from ..reporting.provenance import record_change_event
 
 hydrogen_parameters = fetch_mapping(HYDROGEN_SOURCES)
@@ -119,6 +120,29 @@ class HydrogenMixin:
                     },
                 )
 
+    def _link_hydrogen_grid(self, dataset, exchange):
+        """Match a reviewed grid input to the scenario market at the same voltage."""
+        region = dataset["location"]
+        target = {
+            "name": f"market group for {exchange['product']}",
+            "product": exchange["product"],
+            "location": region,
+            "unit": exchange["unit"],
+        }
+        if region not in self.regions or not self.is_in_index(target):
+            return
+
+        exchange.update(target)
+        exchange.pop("input", None)
+        record_change_event(
+            self,
+            dataset,
+            sector="fuels",
+            reason_code="fuels.regional_electrolysis_grid",
+            explanation="Grid-powered electrolysis buys low-voltage electricity from its scenario region.",
+            computed_target_values={"electricity market": target},
+        )
+
     def _adjust_hydrogen_efficiency(self, dataset, technology):
         """
         Adjust the efficiency of hydrogen production datasets based on the technology.
@@ -127,6 +151,18 @@ class HydrogenMixin:
         if not params:
             print("Could not find efficiency parameters for technology:", technology)
             return
+
+        if source := params.get("regional electricity input"):
+            source_fields = {
+                key: value for key, value in source.items() if key != "name"
+            }
+            for exchange in ws.technosphere(dataset):
+                if strip_generated_uvek_suffix(exchange["name"]) == source[
+                    "name"
+                ] and all(
+                    exchange.get(key) == value for key, value in source_fields.items()
+                ):
+                    self._link_hydrogen_grid(dataset, exchange)
 
         feedstock_name = params["feedstock name"]
         feedstock_unit = params["feedstock unit"]

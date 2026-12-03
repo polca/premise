@@ -4,6 +4,11 @@
 hydrogen, from electrolysis, PEM:
   feedstock name: electricity, low voltage
   feedstock unit: kilowatt hour
+  regional electricity input:
+    name: European low-voltage electricity, delivered, excluding Russian national grid
+    product: electricity, low voltage
+    location: RER
+    unit: kilowatt hour
   efficiency:
     2020:
       mean: 54

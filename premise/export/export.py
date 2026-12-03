@@ -32,7 +32,7 @@ from ..inventory.inventory_imports import (
     get_correspondence_bio_flows,
     normalize_version,
 )
-from ..core.utils import reset_all_codes
+from ..core.utils import reset_all_codes, strip_generated_uvek_suffix
 from ..validation.validation import (
     VALIDATION_RULESET_VERSION,
     BaseDatasetValidator,
@@ -1272,11 +1272,6 @@ def prepare_db_for_export(
     return validator.database
 
 
-_GENERATED_UVEK_SUFFIX = re.compile(
-    r"(?: \[CLIC [^\[\]]+\]| \[BrightPath UVEK conversion [0-9a-f]+\])+$"
-)
-
-
 def simplify_uvek_brightway_names(database, name):
     """Remove generated name suffixes after linking, keeping codes and amounts."""
 
@@ -1292,7 +1287,7 @@ def simplify_uvek_brightway_names(database, name):
     pending = []
     for activity in database:
         original = activity["name"]
-        plain = _GENERATED_UVEK_SUFFIX.sub("", original)
+        plain = strip_generated_uvek_suffix(original)
         if plain and plain != original:
             pending.append((activity, plain))
         else:

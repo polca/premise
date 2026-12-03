@@ -7,6 +7,7 @@ import hashlib
 import math
 import os
 import pickle
+import re
 import shutil
 import sys
 import uuid
@@ -43,6 +44,14 @@ CACHE_MANIFEST_SUFFIX = ".manifest.json"
 # source caches and their dependent compact checkpoints.
 CACHE_SCHEMA_VERSION = 8
 FUEL_CO2_TRANSFER_KEY = "premise fuel CO2 reclassification"
+_GENERATED_UVEK_SUFFIX = re.compile(
+    r"(?: \[CLIC [^\[\]]+\]| \[BrightPath UVEK conversion [0-9a-f]+\])+$"
+)
+
+
+def strip_generated_uvek_suffix(name: str) -> str:
+    """Return an activity name without the generated UVEK linking suffixes."""
+    return _GENERATED_UVEK_SUFFIX.sub("", name)
 
 
 def rescale_exchange(
