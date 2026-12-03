@@ -33,14 +33,19 @@ def _operating_loads():
         for voltage, owners in rules["native_operating_grid_consumers"].items()
         for name in owners
     }
-    return consumers, comments, native_grids
+    global_grids = {
+        name: voltage
+        for voltage, names in rules["global_grid_consumers"].items()
+        for name in names
+    }
+    return consumers, comments, native_grids, global_grids
 
 
 def relink_uvek_operating_electricity(activity, index):
     """Move reviewed operating purchases and credits to the regional grid."""
-    consumers, comments, native_grids = _operating_loads()
+    consumers, comments, native_grids, global_grids = _operating_loads()
     name = strip_generated_uvek_suffix(activity["name"])
-    if name not in consumers and name not in native_grids:
+    if name not in consumers and name not in native_grids and name not in global_grids:
         return 0
 
     region = activity["location"]
@@ -55,8 +60,17 @@ def relink_uvek_operating_electricity(activity, index):
             supplier = strip_generated_uvek_suffix(exchange["name"])
             identity = supplier, exchange.get("product"), exchange.get("location")
             reviewed_helper = name in consumers and identity == (helper, product, "RER")
-            reviewed_native = native_grids.get(name) == voltage and identity == (native, native, "ENTSO-E")
-            if not (reviewed_helper or reviewed_native):
+            reviewed_native = native_grids.get(name) == voltage and identity == (
+                native,
+                native,
+                "ENTSO-E",
+            )
+            reviewed_global = global_grids.get(name) == voltage and identity == (
+                f"Electricity, {voltage} voltage, at grid",
+                product,
+                "GLO",
+            )
+            if not (reviewed_helper or reviewed_native or reviewed_global):
                 continue
             # Conversion appends the mapping rationale after the source comment.
             comment = (exchange.get("comment") or "").partition("\n")[0]

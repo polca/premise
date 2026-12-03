@@ -95,11 +95,17 @@ def test_equipment_production_is_outside_operating_scope():
         ("Diesel, at refinery", "medium", 1),
         ("Diesel, at refinery", "low", 0),
         ("Transport, freight, rail, electricity only", "medium", 1),
-        ("Transport, passenger car, plugin gasoline hybrid, Compact, 2021, EURO-6d", "low", 1),
+        (
+            "Transport, passenger car, plugin gasoline hybrid, Compact, 2021, EURO-6d",
+            "low",
+            1,
+        ),
         ("Reinforcing steel, at plant", "medium", 0),
     ],
 )
-def test_native_operating_rules_keep_specialized_power_and_reference_amount(owner, voltage, expected):
+def test_native_operating_rules_keep_specialized_power_and_reference_amount(
+    owner, voltage, expected
+):
     name = f"Electricity, {voltage} voltage, production ENTSO-E, at grid"
     direct = dict(
         name=name,
@@ -110,7 +116,11 @@ def test_native_operating_rules_keep_specialized_power_and_reference_amount(owne
         amount=0.25,
         scale=0.1,
     )
-    rail = dict(direct, name="Electricity, railway, at grid", product="Electricity, railway, at grid")
+    rail = dict(
+        direct,
+        name="Electricity, railway, at grid",
+        product="Electricity, railway, at grid",
+    )
     before_direct, before_rail = direct.copy(), rail.copy()
     activity = {"name": owner, "location": "MEX", "exchanges": [direct, rail]}
 
@@ -118,6 +128,39 @@ def test_native_operating_rules_keep_specialized_power_and_reference_amount(owne
     assert rail == before_rail
     if expected:
         market, product, unit = electricity_market_key(voltage)
-        assert direct == dict(before_direct, name=market, product=product, location="MEX", unit=unit)
+        assert direct == dict(
+            before_direct, name=market, product=product, location="MEX", unit=unit
+        )
     else:
         assert direct == before_direct
+
+
+def test_global_stationary_battery_grid_moves_only_charging_and_losses():
+    name = "Electricity, low voltage, at grid"
+    electricity = dict(
+        name=name,
+        product="electricity, low voltage",
+        location="GLO",
+        unit="kilowatt hour",
+        type="technosphere",
+    )
+    charge = dict(electricity, amount=1.0)
+    losses = dict(electricity, amount=0.33, comment="Loss")
+    capacity = dict(
+        electricity,
+        name="market for battery capacity",
+        product="electricity storage capacity",
+        amount=0.0004,
+    )
+    old_capacity = capacity.copy()
+    activity = {
+        "name": "electricity supply, from stationary battery (CONT scenario)",
+        "location": "MEX",
+        "exchanges": [charge, losses, capacity],
+    }
+
+    assert relink_uvek_operating_electricity(activity, grid_index("low")) == 2
+    assert charge["location"] == losses["location"] == "MEX"
+    assert [e["amount"] for e in (charge, losses)] == [1.0, 0.33]
+    assert losses["comment"] == "Loss"
+    assert capacity == old_capacity

@@ -133,6 +133,19 @@ native_operating_grid_consumers:
     - Shavings, softwood, measured as dry mass, at planing mill
     - Wood chips, hardwood, wet, measured as dry mass, at sawmill
     - Wood chips, softwood, wet, measured as dry mass, at sawmill
+    - Wood pellet, measured as dry mass, at plant
+# Local operating purchases with a generic GLO grid fallback after conversion.
+global_grid_consumers:
+  low:
+    - electricity supply, from stationary battery (CONT scenario)
+    - hydrogen, used in a fuel cell in a passenger train
+    - transport, freight train, fuel cell, hydrogen
+  medium:
+    - carbon dioxide storage from hard coal, post, pipeline 400km, storage 3000m
+    - electricity production, at 110 MW concentrating solar power plant, with thermal energy storage
+    - hydrogen production, coal gasification
+  high:
+    - transport, freight train, electric
 # Verified auxiliary power of native boilers in regional emissions copies.
 contextual_combustion_roles:
   Biomethane, burned in boiler condensing modulating 50kW: [End_Use_Residential_NatGas, low]
