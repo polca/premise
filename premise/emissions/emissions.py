@@ -114,6 +114,15 @@ def _prepare_emission_sources(store, updater, biosphere_version):
     high_pressure_market = tuple(
         high_pressure_handover["target"][field] for field in fields
     )
+    pellet_rules = load_yaml_cached(DATA_DIR / "biomass" / "biomass_activities.yaml")[
+        "pellet production"
+    ]["uvek_aliases"]
+    pellet_supplier = pellet_rules["fltr"]
+    pellets = (
+        *pellet_supplier["name"],
+        *pellet_supplier["reference product"],
+        pellet_supplier["unit"],
+    )
     rows = {
         aid: (activity, tuple(edges))
         for aid, activity, edges in store._iter_storage_activities()
@@ -264,6 +273,12 @@ def _prepare_emission_sources(store, updater, biosphere_version):
                     properties = provider.get(PROPERTIES_KEY, {})
                     if properties.get("unresolved CO2 kg per unit") == 0:
                         gas_supplier = provider
+                local_pellets = identities.get((pellets, location), ())
+                replace_pellet_supply = (
+                    pellet_rules["contextual_combustion_roles"].get(source["name"])
+                    == role
+                    and len(local_pellets) == 1
+                )
                 gas_moved = False
                 for index, source_eid in enumerate(source_ids):
                     e = store._storage_exchange(source_eid)
@@ -292,6 +307,17 @@ def _prepare_emission_sources(store, updater, biosphere_version):
                         )
                         if "reference product" in e:
                             change["reference product"] = grid[1]
+                    elif (
+                        replace_pellet_supply
+                        and e["type"] == "technosphere"
+                        and signature(e) == pellets
+                        and e["location"] != location
+                    ):
+                        provider = rows[local_pellets[0]][0]
+                        change.update(
+                            location=location,
+                            input=(provider["database"], provider["code"]),
+                        )
                     elif (
                         gas_supplier is not None
                         and e["type"] == "technosphere"

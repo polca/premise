@@ -120,6 +120,8 @@ wood chips market:
 
 pellet production:
   uvek_aliases:
+    contextual_combustion_roles:
+      Pellets, mixed, burned in furnace 15kW: End_Use_Residential_Bio_Mod
     exact: true
     fltr:
       name:
