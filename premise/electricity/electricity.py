@@ -59,6 +59,56 @@ POWERPLANT_TECHS = VARIABLES_DIR / "electricity.yaml"
 logger = create_logger("electricity")
 
 
+_DOCUMENTED_GENERATION = re.compile(
+    r"\bProduction volume:\s*([0-9]+(?:\.[0-9]+)?)\s*(kWh|MWh|GWh|TWh)\s+in\s+(\d{4})\b",
+    re.IGNORECASE,
+)
+
+
+def _electricity_portfolio_inputs(dataset, portfolio_names=()):
+    """Identify inventories supplying electricity entirely from other grids or plants."""
+    inputs = [
+        exc
+        for exc in dataset.get("exchanges", ())
+        if exc.get("type") == "technosphere" and exc.get("amount", 0) != 0
+    ]
+    return (
+        inputs
+        if dataset.get("unit") == "kilowatt hour"
+        and inputs
+        and all(
+            exc["amount"] > 0
+            and exc.get("unit") == "kilowatt hour"
+            and (
+                exc.get("name") == dataset["name"] or exc.get("name") in portfolio_names
+            )
+            for exc in inputs
+        )
+        else []
+    )
+
+
+def _documented_generation(supplier):
+    production = list(ws.production(supplier))
+    if len(production) != 1 or production[0].get("unit") != "kilowatt hour":
+        return None
+    volume = production[0].get("production volume", supplier.get("production volume"))
+    if (
+        isinstance(volume, (int, float, np.number))
+        and np.isfinite(volume)
+        and volume > 0
+    ):
+        return float(volume), "inventory"
+    matches = _DOCUMENTED_GENERATION.findall(supplier.get("comment") or "")
+    if len(matches) == 1:
+        value, unit, year = matches[0]
+        factor = {"kwh": 1, "mwh": 1e3, "gwh": 1e6, "twh": 1e9}[unit.lower()]
+        value = float(value) * factor
+        if np.isfinite(value) and value > 0:
+            return value, year
+    return None
+
+
 def _has_combustion_fuel(dataset, fuel_filters, portfolio_names):
     """Separate fuelled plants from portfolios without hiding missing aliases."""
     inputs = [
@@ -661,6 +711,119 @@ class Electricity(BaseTransformation):
             return [(supplier, equal_share) for supplier, _ in retained]
         return [(supplier, share / total) for supplier, share in retained]
 
+    def generation_supplier_shares(self, suppliers, technology_suppliers, region):
+        """Allocate one IAM technology across available suppliers."""
+        if getattr(self, "family", "ecoinvent") != "uvek":
+            return (
+                self.prune_and_normalize_suppliers(
+                    [
+                        (
+                            supplier,
+                            self.get_production_weighted_share(supplier, suppliers),
+                        )
+                        for supplier in suppliers
+                    ]
+                ),
+                False,
+            )
+        if len(suppliers) <= 1:
+            return [(supplier, 1.0) for supplier in suppliers], False
+
+        def identity(activity):
+            return (
+                activity["name"],
+                activity.get("reference product", activity.get("product")),
+                activity["location"],
+                activity["unit"],
+            )
+
+        names = {supplier["name"] for supplier in technology_suppliers}
+        portfolios = {}
+        plants = []
+        for supplier in suppliers:
+            branches = _electricity_portfolio_inputs(supplier, names)
+            if branches:
+                portfolios[identity(supplier)] = {
+                    identity(branch) for branch in branches
+                }
+            else:
+                plants.append(supplier)
+
+        if portfolios:
+            plants_by_key = {identity(plant) for plant in plants}
+            # Only select a combined portfolio if it demonstrably covers the
+            # same candidate inventory. Never count its members a second time.
+            for supplier in suppliers:
+                if portfolios.get(identity(supplier)) == plants_by_key:
+                    return [(supplier, 1.0)], False
+            if plants:
+                suppliers = plants
+            elif len(portfolios) > 1:
+                # Multiple portfolios have no independent generation evidence
+                # when they contain overlapping plants.
+                overlapping = sum(map(len, portfolios.values())) > len(
+                    set().union(*portfolios.values())
+                )
+                if overlapping:
+                    verified_region = set(self.geo.iam_to_ecoinvent_location(region))
+                    regional = [
+                        supplier
+                        for supplier in suppliers
+                        if all(
+                            key[2] in verified_region
+                            for key in portfolios[identity(supplier)]
+                        )
+                    ]
+                    if len(regional) == 1:
+                        return [(regional[0], 1.0)], False
+
+                    # Expand the portfolios to distinct physical suppliers
+                    # when all their members can be identified within the role.
+                    leaves = set().union(*portfolios.values()) - portfolios.keys()
+                    members = [
+                        supplier
+                        for supplier in technology_suppliers
+                        if identity(supplier) in leaves
+                    ]
+                    if (
+                        leaves
+                        and {identity(supplier) for supplier in members} == leaves
+                    ):
+                        suppliers = members
+                    else:
+                        raise ValueError(
+                            f"Cannot separate overlapping electricity portfolios in {region}."
+                        )
+
+        volumes = [_documented_generation(supplier) for supplier in suppliers]
+        if all(volumes) and len({volume[1] for volume in volumes}) == 1:
+            total = sum(volume[0] for volume in volumes)
+            return [
+                (supplier, volume[0] / total)
+                for supplier, volume in zip(suppliers, volumes)
+            ], False
+        return [(supplier, 1.0 / len(suppliers)) for supplier in suppliers], len(
+            suppliers
+        ) > 1
+
+    def _document_unweighted_generation(self, market, technologies):
+        if technologies:
+            listed = ", ".join(sorted(map(str, technologies)))
+            explanation = (
+                "Unweighted supplier allocation within these IAM technologies "
+                f"because comparable generation volumes were unavailable: {listed}."
+            )
+            market["comment"] = f"{market.get('comment', '')} {explanation}".strip()
+            record_change_event(
+                self,
+                market,
+                reason_code="electricity.unweighted_supplier_split",
+                explanation=explanation,
+                computed_target_values={
+                    "unweighted technologies": list(map(str, technologies))
+                },
+            )
+
     def clear_validation_provenance(self) -> None:
         """Remove transient IAM labels after incremental vector validation."""
 
@@ -692,6 +855,7 @@ class Electricity(BaseTransformation):
         )
 
         tech_suppliers_by_region = defaultdict(dict)
+        unweighted_by_region = defaultdict(set)
 
         def generate_regional_markets(region: str, period: int) -> dict:
             new_dataset = copy.deepcopy(generic_dataset)
@@ -822,6 +986,7 @@ class Electricity(BaseTransformation):
                 self.geo.iam_to_ecoinvent_location(region),
                 ["RER"],
                 ["RoW"],
+                *([["GLO"]] if getattr(self, "family", "ecoinvent") == "uvek" else []),
                 ["CH"],
             )
 
@@ -841,15 +1006,11 @@ class Electricity(BaseTransformation):
                         raise IndexError(
                             f"Couldn't find suppliers for {technology} in {region}."
                         )
-                    tech_suppliers[technology] = self.prune_and_normalize_suppliers(
-                        [
-                            (
-                                supplier,
-                                self.get_production_weighted_share(supplier, suppliers),
-                            )
-                            for supplier in suppliers
-                        ]
+                    tech_suppliers[technology], unweighted = (
+                        self.generation_supplier_shares(suppliers, datasets, region)
                     )
+                    if unweighted:
+                        unweighted_by_region[region].add(technology)
 
                 solar_amount += amount
                 for supplier, share in tech_suppliers[technology]:
@@ -866,6 +1027,15 @@ class Electricity(BaseTransformation):
                             "premise electricity technology": technology,
                         }
                     )
+
+            self._document_unweighted_generation(
+                new_dataset,
+                unweighted_by_region[region].intersection(
+                    technology
+                    for technology in technologies
+                    if electricity_mix[technology] > 0
+                ),
+            )
 
             # Fifth, add:
             # * an input from the medium voltage market minus solar contribution, including distribution loss
@@ -1144,6 +1314,7 @@ class Electricity(BaseTransformation):
         )
 
         tech_suppliers_by_region = {}
+        unweighted_by_region = defaultdict(set)
 
         def generate_regional_markets(region: str, period: int) -> dict:
 
@@ -1165,6 +1336,11 @@ class Electricity(BaseTransformation):
                     ecoinvent_regions,
                     ["RER"],
                     ["RoW"],
+                    *(
+                        [["GLO"]]
+                        if getattr(self, "family", "ecoinvent") == "uvek"
+                        else []
+                    ),
                     ["CH"],
                     list(self.ecoinvent_to_iam_loc.keys()),
                 ]
@@ -1185,13 +1361,11 @@ class Electricity(BaseTransformation):
                         if len(suppliers) > 0:
                             break
 
-                    for supplier in suppliers:
-                        share = self.get_production_weighted_share(supplier, suppliers)
-                        tech_suppliers[technology].append((supplier, share))
-
-                    tech_suppliers[technology] = self.prune_and_normalize_suppliers(
-                        tech_suppliers[technology]
+                    tech_suppliers[technology], unweighted = (
+                        self.generation_supplier_shares(suppliers, datasets, region)
                     )
+                    if unweighted:
+                        unweighted_by_region[region].add(technology)
 
                 tech_suppliers_by_region[region] = tech_suppliers
 
@@ -1261,6 +1435,15 @@ class Electricity(BaseTransformation):
                 )
                 new_exchanges[0]["name"] = new_dataset["name"]
                 new_exchanges[-1]["name"] = new_dataset["name"]
+
+            self._document_unweighted_generation(
+                new_dataset,
+                unweighted_by_region[region].intersection(
+                    technology
+                    for technology in technologies
+                    if electricity_mix[technology] > 0
+                ),
+            )
 
             # calculate the share of renewable energy in the mix
             renewable_share = 0
@@ -1985,6 +2168,10 @@ class Electricity(BaseTransformation):
 
             for dataset in self.powerplant_map[technology]:
                 if not self.is_in_index(dataset):
+                    continue
+                if getattr(
+                    self, "family", "ecoinvent"
+                ) == "uvek" and _electricity_portfolio_inputs(dataset):
                     continue
                 if aliases.get("retain_native_efficiency") and not (
                     dataset.get("clic provenance")

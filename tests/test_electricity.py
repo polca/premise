@@ -428,3 +428,79 @@ def test_losses():
 def test_powerplant_map():
     s = el.powerplant_map["Biomass IGCC CCS"]
     assert isinstance(s, list)
+
+
+def test_uvek_generation_shares_use_comparable_volumes_and_avoid_overlap():
+    def plant(location, comment=None):
+        return {
+            "name": "oil power",
+            "reference product": "electricity",
+            "location": location,
+            "unit": "kilowatt hour",
+            "comment": comment,
+            "exchanges": [{"type": "production", "unit": "kilowatt hour", "amount": 1}],
+        }
+
+    de = plant("DE", "Production volume: 2 TWh in 2000")
+    it = plant("IT", "Production volume: 6000 GWh in 2000")
+    portfolio = plant("UCTE")
+    for member in (de, it):
+        portfolio["exchanges"].append(
+            {
+                "type": "technosphere",
+                "name": member["name"],
+                "product": member["reference product"],
+                "location": member["location"],
+                "unit": member["unit"],
+                "amount": 0.5,
+            }
+        )
+    owner = Electricity.__new__(Electricity)
+    owner.family = "uvek"
+    plants = [de, it]
+    assert owner.generation_supplier_shares(plants, plants, "EUR") == (
+        [(de, 0.25), (it, 0.75)],
+        False,
+    )
+    # The same countries cannot be bought again through the aggregate supply.
+    suppliers = [de, it, portfolio]
+    assert owner.generation_supplier_shares(suppliers, suppliers, "EUR") == (
+        [(portfolio, 1.0)],
+        False,
+    )
+    it["comment"] = "Production volume: 6000 GWh in 2001"
+    assert owner.generation_supplier_shares(plants, plants, "EUR") == (
+        [(de, 0.5), (it, 0.5)],
+        True,
+    )
+
+
+def test_ucte_oil_portfolio_skips_generator_efficiency_scaling(monkeypatch):
+    name = "Electricity, oil, at power plant"
+    purchase = dict(
+        type="technosphere",
+        name=name,
+        unit="kilowatt hour",
+        location="DE",
+        amount=0.99982,
+    )
+    dataset = dict(
+        name=name, location="UCTE", unit="kilowatt hour", exchanges=[purchase]
+    )
+    owner = Electricity.__new__(Electricity)
+    owner.family = "uvek"
+    definitions = SimpleNamespace(variables=SimpleNamespace(values=["Oil ST"]))
+    owner.iam_data = SimpleNamespace(
+        electricity_technology_efficiencies=definitions, electricity_mix=definitions
+    )
+    owner.powerplant_map = {"Oil ST": [dataset]}
+    owner.powerplant_fuels_map = {}
+    owner.is_in_index = lambda dataset: True
+    owner.get_iam_mapping = lambda **kwargs: {"Oil ST": {"fuel filters": ["fuel oil"]}}
+
+    def unexpected(**kwargs):
+        pytest.fail("The regional electricity portfolio was treated as a generator.")
+
+    monkeypatch.setattr(electricity_module, "find_fuel_efficiency", unexpected)
+    owner.update_electricity_efficiency()
+    assert purchase["amount"] == 0.99982
