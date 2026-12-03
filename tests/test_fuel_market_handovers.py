@@ -279,7 +279,8 @@ def test_native_gas_market_reuses_preserved_energy_suppliers(monkeypatch):
 
     generated = []
     fuels.process_and_add_fuel_markets = lambda **kwargs: generated.append(kwargs)
-    fuels.regionalize_vehicle_grade_gas = lambda: None
+    fuels.get_technology_and_regional_production_shares = lambda *_: (None, {}, {})
+    fuels.regionalize_vehicle_grade_gas = lambda *_: None
     fuels.update_carbon_dioxide_emissions = lambda: None
     fuels.generate_biogas_activities()
 

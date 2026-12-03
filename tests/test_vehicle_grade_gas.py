@@ -224,19 +224,27 @@ def test_absent_vehicle_grade_inventories_are_optional(fuels):
 
 
 @pytest.mark.parametrize("fuels", [2050], indirect=True)
+@pytest.mark.parametrize("delivery_unit", ["kilogram", "megajoule"])
 @pytest.mark.parametrize(
     "gas_amount, zero_production_regions",
     [(48.0, ()), (48.0, ("CHA",)), (0.0, ()), (-1.0, ()), (float("nan"), ())],
 )
-def test_declared_native_station_uses_same_regionalization_and_retains_losses(
-    fuels, gas_amount, zero_production_regions
+def test_declared_native_delivery_retains_reference_unit_and_losses(
+    fuels, delivery_unit, gas_amount, zero_production_regions
 ):
     from premise.inventory.activity_maps import FUELS_TECHS, get_mapping
 
-    entry = get_mapping(FUELS_TECHS, "uvek_vehicle_gas_suppliers")["natural gas"][0]
+    mapping_key = (
+        "uvek_vehicle_gas_suppliers"
+        if delivery_unit == "kilogram"
+        else "uvek_low_pressure_gas_suppliers"
+    )
+    entry = get_mapping(FUELS_TECHS, mapping_key)["natural gas"][0]
     source = entry["upstream replacement"]["source"]
+    if delivery_unit == "megajoule" and gas_amount > 0:
+        gas_amount = 1.0025
     gas = purchase(source["name"], source["product"], "CH", source["unit"], gas_amount)
-    gas.update({"uncertainty type": 3, "loc": 48.0, "scale": 3.6})
+    gas.update({"uncertainty type": 3, "loc": gas_amount, "scale": 3.6})
     inputs = [
         gas,
         purchase(
@@ -251,7 +259,7 @@ def test_declared_native_station_uses_same_regionalization_and_retains_losses(
         },
     ]
     native = activity(
-        entry["name"], entry["reference product"], "CH", "kilogram", inputs
+        entry["name"], entry["reference product"], "CH", delivery_unit, inputs
     )
     fossil = activity(source["name"], source["product"], "CH", source["unit"])
     dedicated = activity(
@@ -269,7 +277,7 @@ def test_declared_native_station_uses_same_regionalization_and_retains_losses(
 
     if not gas_amount > 0:
         with pytest.raises(
-            ValueError, match="reviewed vehicle-gas upstream replacement"
+            ValueError, match="reviewed gas delivery upstream replacement"
         ):
             fuels.regionalize_vehicle_grade_gas()
         assert not native.get("emptied")
@@ -286,8 +294,8 @@ def test_declared_native_station_uses_same_regionalization_and_retains_losses(
             if d["name"] == entry["name"] and d["location"] == region
         )
         exchanges = {e["name"]: e for e in copy["exchanges"]}
-        assert exchanges[GAS]["amount"] == pytest.approx(48 / 36)
-        assert exchanges[GAS]["loc"] == pytest.approx(48 / 36)
+        assert exchanges[GAS]["amount"] == pytest.approx(gas_amount / 36)
+        assert exchanges[GAS]["loc"] == pytest.approx(gas_amount / 36)
         assert exchanges[GAS]["scale"] == pytest.approx(3.6 / 36)
         assert exchanges[GAS]["uncertainty type"] == 3
         assert exchanges[GAS]["location"] == (
@@ -297,7 +305,12 @@ def test_declared_native_station_uses_same_regionalization_and_retains_losses(
         assert exchanges[ELECTRICITY]["amount"] == 0.2
         assert exchanges[ELECTRICITY]["location"] == region
         assert exchanges["Methane, fossil"]["amount"] == 0.001
-        limitations = copy["premise vehicle gas delivery"]["limitations"]
+        metadata = (
+            "premise vehicle gas delivery"
+            if delivery_unit == "kilogram"
+            else "premise gas delivery"
+        )
+        limitations = copy[metadata]["limitations"]
         assert limitations[: len(entry["limitations"])] == entry["limitations"]
         assert (len(limitations) > len(entry["limitations"])) == (
             region in zero_production_regions
@@ -307,7 +320,7 @@ def test_declared_native_station_uses_same_regionalization_and_retains_losses(
     assert list(e for e in native["exchanges"] if e["type"] == "technosphere") == [
         {
             **purchase(
-                entry["name"], entry["reference product"], "NEU", "kilogram", 1.0
+                entry["name"], entry["reference product"], "NEU", delivery_unit, 1.0
             ),
             "uncertainty type": 0,
         }

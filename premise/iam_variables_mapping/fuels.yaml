@@ -190,6 +190,23 @@ natural gas:
     limitations:
     - Regional copies retain the complete native service-station electricity, infrastructure and loss-related inventory; only the gas purchase follows the IAM mix using the reviewed 36 MJ/m3 supply basis.
     - Incoming gas demand does not establish the delivered kg heating value. Native pressure, composition, geography, vintage and methane-loss conventions remain screening limitations with unquantified score effects.
+  uvek_low_pressure_gas_suppliers:
+  - name: Natural gas, low pressure, at consumer
+    reference product: Natural gas, low pressure, at consumer
+    unit: megajoule
+    upstream replacement:
+      source:
+        name: Natural gas, high pressure, at consumer
+        product: Natural gas, high pressure, at consumer
+        unit: megajoule
+      target:
+        name: market for natural gas, high pressure
+        product: natural gas, high pressure
+        unit: cubic meter
+      conversion_factor: 0.027777777777777776
+    limitations:
+    - Include the complete native low-pressure network and its upstream compression, pipeline and operating exchanges. Use the existing 36 MJ/m3 conversion for incoming high-pressure gas only.
+    - A World fallback uses the scenario's weighted supply where local production is reported as zero. The pressure, infrastructure and loss conventions of the native low-pressure stock remain screening assumptions.
   uvek_market_handovers:
   - after_gas_annotation: true
     requires_iam_array: natural_gas_blend
@@ -520,10 +537,16 @@ natural gas:
         name: Natural gas, low pressure, at consumer
         reference product: Natural gas, low pressure, at consumer
         unit: megajoule
-    gas input:
-      name: Natural gas, high pressure, at consumer
+    gas inputs:
+    - name: Natural gas, low pressure, at consumer
+      product: Natural gas, low pressure, at consumer
+      unit: megajoule
+    - name: Natural gas, high pressure, at consumer
       product: Natural gas, high pressure, at consumer
       unit: megajoule
+    - name: market for natural gas, high pressure
+      product: natural gas, high pressure
+      unit: cubic meter
     ancillary inputs:
     - name: Pipeline, natural gas, low pressure distribution network
       product: Pipeline, natural gas, low pressure distribution network

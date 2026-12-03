@@ -136,16 +136,10 @@ class BiogasMixin:
                 self.update_carbon_dioxide_emissions()
 
     def regionalize_vehicle_grade_gas(self, zero_production_regions=()):
-        """Link CNG markets through regional compression to regional energy.
-
-        Compression owns the source inventory's m3/kg conversion, electricity
-        demand, infrastructure and losses. Regionalize that provider before
-        its kg-based market, without changing these physical coefficients.
-        """
-        declarations = get_mapping(
-            FUELS_TECHS,
-            var=f"{getattr(self, 'family', 'ecoinvent')}_vehicle_gas_suppliers",
-        )
+        """Regionalize delivery and compression while retaining native coefficients."""
+        family = getattr(self, "family", "ecoinvent")
+        declarations = get_mapping(FUELS_TECHS, f"{family}_vehicle_gas_suppliers")
+        low_pressure = get_mapping(FUELS_TECHS, f"{family}_low_pressure_gas_suppliers")
         # Converted helpers can retain these identities in any background.
         entries = [
             {
@@ -157,7 +151,12 @@ class BiogasMixin:
                 "natural gas production, medium pressure, vehicle grade",
                 "market for natural gas, medium pressure, vehicle grade",
             )
-        ] + [entry for rows in declarations.values() for entry in rows]
+        ] + [
+            entry
+            for group in (declarations, low_pressure)
+            for rows in group.values()
+            for entry in rows
+        ]
         for entry in entries:
             name, product, unit = (
                 entry[field] for field in ("name", "reference product", "unit")
@@ -202,7 +201,7 @@ class BiogasMixin:
                     or not self.is_in_index(target, market_region)
                 ):
                     raise ValueError(
-                        f"Missing or invalid reviewed vehicle-gas upstream replacement: {name!r}, {dataset['location']!r}; "
+                        f"Missing or invalid reviewed gas delivery upstream replacement: {name!r}, {dataset['location']!r}; "
                         f"matched inputs={len(matches)}, target installed={self.is_in_index(target, market_region)}."
                     )
                 for exchange in matches:
@@ -220,7 +219,12 @@ class BiogasMixin:
                     exchange.update(target)
                     exchange["location"] = market_region
                     exchange.pop("input", None)
-                dataset["premise vehicle gas delivery"] = {
+                metadata = (
+                    "premise vehicle gas delivery"
+                    if unit == "kilogram"
+                    else "premise gas delivery"
+                )
+                dataset[metadata] = {
                     "upstream replacement": replacement,
                     "limitations": [
                         *entry["limitations"],
@@ -234,7 +238,12 @@ class BiogasMixin:
                     ],
                 }
 
-            kwargs = {"mapping": {"vehicle-grade natural gas": activities}}
+            market = (
+                "vehicle-grade natural gas"
+                if unit == "kilogram"
+                else "low-pressure natural gas"
+            )
+            kwargs = {"mapping": {market: activities}}
             if replacement:
                 # Validate native coefficients before the shared geographic
                 # relinker runs (which requires finite input quantities).
@@ -252,13 +261,13 @@ class BiogasMixin:
                             for e in replace_upstream_input
                         ):
                             raise ValueError(
-                                f"Missing or invalid reviewed vehicle-gas upstream replacement: {name!r}"
+                                f"Missing or invalid reviewed gas delivery upstream replacement: {name!r}"
                             )
                 kwargs["efficiency_adjustment_fn"] = replace_upstream
             self.process_and_add_activities(**kwargs)
 
             # Original geographic activities only forward the same product.
-            # Use one kg from their IAM replacement, including World. The
+            # Use one reference unit from their IAM replacement, including World. The
             # generic helper otherwise spreads World forwarding over non-World
             # regions with weights that also include World in the denominator.
             for dataset in activities:
@@ -331,10 +340,11 @@ class BiogasMixin:
         vehicle_gas_name = "market for natural gas, medium pressure, vehicle grade"
         consumer_gas_names = gas_names | {vehicle_gas_name}
 
-        # Find and process datasets
+        # Low-pressure delivery passes the gas through to a separate burner.
+        gas_providers = gas_names | {"Natural gas, low pressure, at consumer"}
         datasets = ws.get_many(
             self.database,
-            ws.exclude(ws.either(*[ws.equals("name", name) for name in gas_names])),
+            ws.exclude(ws.either(*[ws.equals("name", name) for name in gas_providers])),
         )
 
         for ds in datasets:
