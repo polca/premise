@@ -135,6 +135,20 @@ def _has_combustion_fuel(dataset, fuel_filters, portfolio_names):
     )
 
 
+def _rescale_powerplant_operation(dataset, factor):
+    """Scale operating exchanges on the plant's existing per-kWh basis."""
+    land_units = {"square meter", "square meter-year"}
+    # Equipment and construction are supplied in units of plant. Changing
+    # fuel efficiency does not change that capacity or the site area per kWh.
+    fixed_units = land_units | {"unit"}
+    rescale_exchanges(
+        dataset,
+        factor,
+        technosphere_filters=[lambda exc: exc.get("unit") not in fixed_units],
+        biosphere_filters=[lambda exc: exc.get("unit") not in land_units],
+    )
+
+
 class _CoalPowerPlantData:
     """Cache scalar selections and emission factors from coal-plant IAM data."""
 
@@ -2265,8 +2279,7 @@ class Electricity(BaseTransformation):
                         dataset, ei_eff, new_efficiency
                     )
 
-                    # Rescale all the technosphere exchanges
-                    rescale_exchanges(dataset, scaling_factor)
+                    _rescale_powerplant_operation(dataset, scaling_factor)
 
                     self.write_log(dataset=dataset, status="updated")
 
@@ -2338,7 +2351,6 @@ class Electricity(BaseTransformation):
                             <= new_eff
                             <= GENERATOR_EFFICIENCY_BOUNDS[1]
                         ):
-                            # Rescale all the exchanges except for a few biosphere exchanges
                             scaling_factor = ei_eff / new_eff
 
                             # limit scaling factor to 1.5
@@ -2346,15 +2358,7 @@ class Electricity(BaseTransformation):
                             # set a floor value of 0.5
                             scaling_factor = max(scaling_factor, 0.5)
 
-                            rescale_exchanges(
-                                dataset,
-                                scaling_factor,
-                                # biosphere_filters=[
-                                #    ws.doesnt_contain_any(
-                                #        "name", [x[1] for x in substances]
-                                #    )
-                                # ],
-                            )
+                            _rescale_powerplant_operation(dataset, scaling_factor)
 
                             dataset.setdefault("log parameters", {}).update(
                                 {
@@ -2550,7 +2554,7 @@ class Electricity(BaseTransformation):
                             raise ValueError(
                                 f"Implausible configured proxy efficiency {new_eff!r} for {new_dataset['name']!r}."
                             )
-                        rescale_exchanges(new_dataset, ei_eff / new_eff)
+                        _rescale_powerplant_operation(new_dataset, ei_eff / new_eff)
 
                 self.database.append(new_dataset)
 

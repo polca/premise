@@ -316,6 +316,7 @@ Coal CF 50-50:
     allow_generated_helpers: true
     fltr:
       name:
+      - Hard coal supply mix
       - Hard coal, at mine
       - Hard coal, at regional storage
       - Hard coal, burned in power plant
@@ -324,6 +325,7 @@ Coal CF 50-50:
       - market for lignocellulosic biomass, used as fuel
       - Wood chips, German and Swedish forest mix, measured as dry mass, at forest road
       reference product:
+      - Hard coal supply mix
       - Hard coal, at mine
       - Hard coal, at regional storage
       - Hard coal, burned in power plant

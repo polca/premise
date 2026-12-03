@@ -109,6 +109,39 @@ def test_uvek_wood_power_efficiency_counts_reviewed_dry_wood_helper():
     assert efficiency == pytest.approx(3.6 / 16.2)
 
 
+def test_uvek_cofiring_counts_native_coal_supply_mix():
+    name = "Hard coal supply mix"
+    coal = dict(name=name, location="RER", unit="kilogram", exchanges=[])
+    coal["reference product"] = name
+    mapping, _, reverse = electricity_module.create_fuel_map(
+        [coal], version="2026", model="tiam-ucl", family="uvek"
+    )
+    fuel_map = mapping.generate_powerplant_fuels_map()
+    assert reverse[name] == "hard coal"
+    for role in ("Coal CF 50-50", "Coal CF 80-20"):
+        assert fuel_map[role] == [coal]
+        efficiency = electricity_module.find_fuel_efficiency(
+            dataset={
+                "name": "coal and wood power",
+                "location": "RER",
+                "exchanges": [
+                    {
+                        "name": name,
+                        "type": "technosphere",
+                        "unit": "kilogram",
+                        "amount": 0.3,
+                    },
+                ],
+            },
+            energy_out=3.6,
+            fuel_specs={"hard coal": {"lhv": {"value": 26.4}}},
+            fuel_map_reverse=reverse,
+            fuel_filters=[supplier["name"] for supplier in fuel_map[role]],
+            fuel_only=True,
+        )
+        assert efficiency == pytest.approx(3.6 / (0.3 * 26.4))
+
+
 @pytest.mark.parametrize(
     ("technology", "name"),
     [
@@ -244,14 +277,24 @@ def test_electricity_efficiency_reuses_technology_region_change(monkeypatch):
     monkeypatch.setattr(
         electricity_module, "find_fuel_efficiency", lambda **kwargs: 0.5
     )
-    monkeypatch.setattr(electricity_module, "rescale_exchanges", lambda *args: None)
-
+    dataset = datasets[0]
+    dataset["exchanges"] = [
+        {"type": "production", "unit": "kilowatt hour", "amount": 1},
+        {"type": "technosphere", "unit": "unit", "amount": 0.002},
+        {"type": "biosphere", "unit": "square meter-year", "amount": 0.005},
+        {"type": "biosphere", "unit": "square meter", "amount": 0.01},
+        {"type": "technosphere", "unit": "kilogram", "amount": 0.3},
+        {"type": "biosphere", "unit": "kilogram", "amount": 1.1},
+    ]
     electricity.update_electricity_efficiency()
 
     assert calls == [("Coal PC", "World")]
     assert all(
         dataset["log parameters"]["new efficiency"] == pytest.approx(0.55)
         for dataset in datasets
+    )
+    assert [exchange["amount"] for exchange in dataset["exchanges"]] == pytest.approx(
+        [1, 0.002, 0.005, 0.01, 0.3 / 1.1, 1]
     )
 
 

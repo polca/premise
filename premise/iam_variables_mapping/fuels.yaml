@@ -25,11 +25,13 @@ hard coal:
     exact: true
     fltr:
       name:
+      - Hard coal supply mix
       - Hard coal, at mine
       - Hard coal, at regional storage
       - Hard coal, burned in power plant
       - Hard coal mix, at regional storage
       reference product:
+      - Hard coal supply mix
       - Hard coal, at mine
       - Hard coal, at regional storage
       - Hard coal, burned in power plant
