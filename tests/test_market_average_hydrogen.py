@@ -163,6 +163,26 @@ def test_no_scenario_hydrogen_leaves_native_purchase_unchanged():
     assert consumer == before
 
 
+def test_hydrogen_preheating_uses_the_scenario_market():
+    native = "Hydrogen supply, distributed by pipeline, produced by Steam Methane Reforming using natural gas from Switzerland"
+    fuels, preheater = make_fuels(native)
+    preheater.update(
+        name="preheating of hydrogen", **{"reference product": "hydrogen, hot"}
+    )
+    purchase = preheater["exchanges"][1]
+    purchase["name"] = native
+    amount = purchase["amount"]
+
+    generate_hydrogen_markets(fuels)
+    fuels.relink_datasets()
+
+    purchase = preheater["exchanges"][1]
+    assert purchase["product"] == TARGET
+    assert purchase["location"] == "EUR"
+    assert purchase["amount"] == amount
+    assert purchase["scale"] == 0.12
+
+
 @pytest.mark.parametrize("product", NATIVE_PRODUCTS)
 @pytest.mark.parametrize("backend", ["legacy", "compact"])
 def test_later_regionalization_inherits_scenario_hydrogen(product, backend):

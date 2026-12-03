@@ -440,6 +440,21 @@ class Heat(BaseTransformation):
 
         self.carbon_intensity_markets.update(new_keys)
 
+    def region_to_proxy_dataset_mapping(self, datasets, regions=None):
+        """Prefer physical heat providers over mixes that forward the same heat."""
+        physical_providers = []
+        for dataset in datasets:
+            identity = (dataset["name"], dataset["reference product"], dataset["unit"])
+            inputs = [exc for exc in ws.technosphere(dataset) if exc.get("amount")]
+            if not inputs or any(
+                (exc.get("name"), exc.get("product"), exc.get("unit")) != identity
+                for exc in inputs
+            ):
+                physical_providers.append(dataset)
+        return super().region_to_proxy_dataset_mapping(
+            physical_providers or datasets, regions
+        )
+
     def regionalize_activities(self):
 
         production_volumes_vars = [

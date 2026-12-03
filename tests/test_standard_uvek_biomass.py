@@ -14,24 +14,39 @@ from premise.validation.validation import BiomassValidation
 
 @pytest.mark.parametrize("amount", [-2.0, 2.0])
 @pytest.mark.parametrize("cached", [False, True])
-@pytest.mark.parametrize("family", ["uvek", "ecoinvent"])
+@pytest.mark.parametrize(
+    "family, name, product",
+    [
+        (
+            "uvek",
+            "Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill",
+            "Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill",
+        ),
+        (
+            "uvek",
+            "Wood chips, German and Swedish forest mix, measured as dry mass, at forest road "
+            "[BrightPath UVEK conversion example] [CLIC example]",
+            "forest wood chips, measured as dry mass",
+        ),
+        ("ecoinvent", "market for wood chips, dry", "market for wood chips, dry"),
+    ],
+)
 def test_standard_biomass_relinks_native_dry_fuel_without_rescaling(
-    amount, cached, family, tmp_path
+    amount, cached, family, name, product, tmp_path
 ):
-    name = "Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill"
-    if family == "ecoinvent":
-        name = "market for wood chips, dry"
     supplier = {
         "name": name,
-        "reference product": name,
+        "reference product": product,
         "location": "CH",
         "unit": "kilogram",
         "code": "fuel",
         "exchanges": [],
     }
+    if product == "forest wood chips, measured as dry mass":
+        supplier["clic provenance"] = {"role": "generated helper"}
     fuel = {
         "name": name,
-        "product": name,
+        "product": product,
         "location": "CH",
         "unit": "kilogram",
         "type": "technosphere",

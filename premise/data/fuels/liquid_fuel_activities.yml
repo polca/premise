@@ -22,6 +22,9 @@ methanol, from wood, with CCS:
     name: methanol distillation, from wood
 
 fischer-tropsch:
+  clic_dependency_slugs:
+    - syngas-production-from-natural-gas
+    - syngas-production-from-natural-gas-with-carbon-capture-and-storage
   fltr:
     name:
       - diesel production, synthetic

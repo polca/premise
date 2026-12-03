@@ -42,10 +42,8 @@ class HydrogenMixin:
             flip_treatment_supplier_sign=True,
         )
 
-        # Normalize imported market-average recipes before they are copied by
-        # synthetic-fuel regionalization. Adopt the generated market's 30-bar
-        # pipeline boundary only for these recipes; geographic relinking resolves
-        # their regional suppliers while preserving quantities and uncertainty.
+        # Bind market-average hydrogen purchases before their consumers are
+        # copied. Geographic relinking resolves the relevant scenario region.
         target = {
             "name": "market for hydrogen, gaseous, low pressure",
             "reference product": "hydrogen, gaseous, low pressure",
@@ -62,8 +60,17 @@ class HydrogenMixin:
                 "hydrogen, gaseous, medium pressure, merchant",
             ),
         }
+        native_delivery = "Hydrogen supply, distributed by pipeline, produced by Steam Methane Reforming using natural gas from Switzerland"
         for dataset in self.database:
-            if "market-average hydrogen" not in dataset["name"].casefold():
+            if "market-average hydrogen" in dataset["name"].casefold():
+                sources = source_markets
+            elif (
+                dataset["name"] == "preheating of hydrogen"
+                and dataset["reference product"] == "hydrogen, hot"
+                and dataset["unit"] == "kilogram"
+            ):
+                sources = {(native_delivery, native_delivery)}
+            else:
                 continue
 
             changed_inputs = []
@@ -75,7 +82,7 @@ class HydrogenMixin:
                 if (
                     exchange["type"] != "technosphere"
                     or exchange["unit"] != "kilogram"
-                    or source not in source_markets
+                    or source not in sources
                 ):
                     continue
 

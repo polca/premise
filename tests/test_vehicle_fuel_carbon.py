@@ -609,6 +609,39 @@ def test_kerosene_recorded_exhaust_uses_canonical_high_altitude_fallback():
         assert e["input"][1] == flows[(e["name"], *e["categories"], "kilogram")]
 
 
+@pytest.mark.parametrize(
+    "name, product",
+    [
+        (
+            "Hydrogen production, steam methane reforming of natural gas, 25 bar",
+            "Hydrogen production, steam methane reforming of natural gas, 25 bar",
+        ),
+        (
+            "hydrogen production, steam methane reforming",
+            "hydrogen, gaseous, low pressure",
+        ),
+    ],
+)
+def test_native_reforming_reclassifies_recorded_carbon_from_linked_gas(name, product):
+    from premise.inventory.activity_maps import FUELS_TECHS, get_mapping
+
+    rules = get_mapping(FUELS_TECHS, "uvek_recorded_exhaust_consumers")["natural gas"]
+    gas = supplier(share=0.8, name="market for natural gas, high pressure")
+    reformer = vehicle(gas, production=1)
+    reformer.update(name=name, unit="kilogram", **{"reference product": product})
+    reformer["exchanges"][0].update(name=name, product=product, unit="kilogram")
+    original_purchase = deepcopy(reformer["exchanges"][1])
+
+    for _ in range(2):
+        update_vehicle_fuel_co2(
+            [gas, reformer],
+            "3.10",
+            recorded_exhaust_filters=[rule["selector"] for rule in rules],
+        )
+        assert amounts(reformer) == pytest.approx((0.06, 0.24))
+        assert reformer["exchanges"][1] == original_purchase
+
+
 def test_mj_combustion_service_uses_linked_gas_origin_and_keeps_recorded_exhaust():
     gas = supplier(share=1 / 3, total=0.06)
     gas["name"] = gas["reference product"] = "Natural gas, high pressure, at consumer"

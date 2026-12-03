@@ -23,3 +23,10 @@ fuel inputs:
       - Wood chips, production mix, wet, measured as dry mass, at forest road & at sawmill
       - Wood pellet, measured as dry mass, at plant
       unit: kilogram
+reviewed dry wood-chip supply:
+  uvek_aliases:
+    allow_generated_helpers: true
+    fltr:
+      name: Wood chips, German and Swedish forest mix, measured as dry mass, at forest road
+      reference product: forest wood chips, measured as dry mass
+      unit: kilogram

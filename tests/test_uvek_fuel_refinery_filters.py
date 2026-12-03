@@ -268,7 +268,7 @@ def test_gas_supply_uses_only_reviewed_carrier_identity_triples(
     assert inv.generate_fuel_map()["natural gas"] == classification
 
 
-def test_ecoinvent_supply_selection_retains_original_filters():
+def test_ecoinvent_gas_market_requires_high_pressure_gas_output():
     name = "natural gas production"
     source = {
         "name": name,
@@ -276,12 +276,21 @@ def test_ecoinvent_supply_selection_retains_original_filters():
         "unit": "cubic meter",
         "location": "RoW",
     }
-    inv = InventorySet([source], model="remind")
-    assert inv.generate_fuel_map(
-        model="remind", for_markets=True
-    ) == inv.generate_fuel_map(model="remind")
+    drying = {
+        **source,
+        "name": "drying, natural gas",
+        "reference product": "drying, natural gas",
+    }
+    imported = {
+        **source,
+        "name": "natural gas, high pressure, import from AU",
+        "location": "JP",
+    }
+    inv = InventorySet([source, drying, imported], model="remind")
+    assert inv.generate_fuel_map(model="remind")["natural gas"] == [source, drying]
     assert inv.generate_fuel_map(model="remind", for_markets=True)["natural gas"] == [
-        source
+        source,
+        imported,
     ]
 
 

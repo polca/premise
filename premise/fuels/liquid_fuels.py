@@ -11,6 +11,7 @@ from .config import (
     REGION_CLIMATE_MAP,
 )
 from .utils import fetch_mapping, get_crops_properties
+from .properties import activity_key
 
 
 class SyntheticFuelsMixin:
@@ -371,6 +372,22 @@ class SyntheticFuelsMixin:
 
         liquid_fuel_filters = fetch_mapping(LIQUID_FUEL_SOURCES)
         liquid_fuel_map = self.mapping.generate_sets_from_filters(liquid_fuel_filters)
+        for role, definition in liquid_fuel_filters.items():
+            slugs = set(definition.get("clic_dependency_slugs", ()))
+            if slugs:
+                # These intermediates are prepared as dependencies of a fuel,
+                # with no IAM market role of their own.
+                identities = {
+                    activity_key(activity) for activity in liquid_fuel_map.get(role, ())
+                }
+                dependencies = [
+                    activity
+                    for activity in self.database
+                    if activity.get("clic provenance", {}).get("slug") in slugs
+                    and activity_key(activity) not in identities
+                ]
+                if dependencies:
+                    liquid_fuel_map.setdefault(role, []).extend(dependencies)
         if liquid_fuel_map:
             self.process_and_add_activities(
                 mapping=liquid_fuel_map,

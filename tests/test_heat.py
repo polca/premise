@@ -103,6 +103,33 @@ def make_electric_supplier(amount, name="heat production, test"):
     }
 
 
+def test_heat_regionalization_uses_producer_over_same_product_mix():
+    heat = object.__new__(Heat)
+    heat.regions = ["EUR", "JPN"]
+    heat.ecoinvent_to_iam_loc = {"DE": "EUR", "RoW": "World"}
+    producer = make_electric_supplier(0.28)
+    producer["location"] = "DE"
+    mix = {
+        **producer,
+        "location": "RoW",
+        "exchanges": [
+            {
+                "type": "technosphere",
+                "name": producer["name"],
+                "product": producer["reference product"],
+                "unit": producer["unit"],
+                "location": producer["location"],
+                "amount": 1,
+            }
+        ],
+    }
+
+    assert heat.region_to_proxy_dataset_mapping([mix, producer]) == {
+        "EUR": producer,
+        "JPN": producer,
+    }
+
+
 def test_inventory_derived_electric_boiler_factor():
     heat = object.__new__(Heat)
     supplier = make_electric_supplier(0.28058361391694725)

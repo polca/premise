@@ -261,6 +261,28 @@ natural gas:
       exact: true
       fltr:
         name:
+        - Hydrogen production, steam methane reforming of natural gas, 25 bar
+        - hydrogen production, steam methane reforming
+        reference product:
+        - Hydrogen production, steam methane reforming of natural gas, 25 bar
+        - hydrogen, gaseous, low pressure
+        unit: kilogram
+    limitations:
+    - For these uncaptured reforming inventories, retain the recorded process CO2 total and use the carbon origin of their linked gas supply. This does not change gas demand, hydrogen yield or the separate carbon capture inventories.
+  - selector:
+      exact: true
+      fltr:
+        name:
+        - syngas production, from natural gas
+        - syngas production, from natural gas, with carbon capture and storage
+        reference product: syngas, from natural gas
+        unit: kilogram
+    limitations:
+    - Retain recorded syngas process CO2, including residual emissions after capture, and refresh only the origin of that emitted CO2 from the linked gas supply. Preserve the separately modelled capture and storage.
+  - selector:
+      exact: true
+      fltr:
+        name:
         - Electricity, at Mini CHP plant, allocation energy
         - Electricity, at cogen 160kWe Jakobsberg, allocation electricity
         - Electricity, at cogen 160kWe Jakobsberg, allocation energy
@@ -649,6 +671,20 @@ natural gas:
       - market
       - reduction
       - storage
+    market_suppliers:
+      fltr:
+        name:
+        - natural gas production
+        - petroleum and gas production
+        - natural gas, high pressure, import from
+        reference product:
+        - natural gas, high pressure
+        unit: cubic meter
+      mask:
+        name:
+        - market
+        - synthetic
+        - unprocessed
 gas, natural, in ground:
   lhv:
     unit: megajoule

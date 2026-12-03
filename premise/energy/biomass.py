@@ -260,10 +260,11 @@ class Biomass(BaseTransformation):
             DATA_DIR / "biomass" / "biomass_fuel_inputs.yaml",
             var=f"{self.family}_aliases",
         )
-        fuel_inputs = self.mapping.generate_sets_from_filters(definitions)[
-            "fuel inputs"
-        ]
-        fuel_keys = {activity_identity(activity) for activity in fuel_inputs}
+        fuel_keys = {
+            activity_identity(activity)
+            for inputs in self.mapping.generate_sets_from_filters(definitions).values()
+            for activity in inputs
+        }
         self.biomass_consumers = set()
         for dataset in self.database:
             name = dataset["name"].lower()
