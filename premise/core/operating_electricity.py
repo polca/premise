@@ -28,14 +28,19 @@ def _operating_loads():
     rules = load_yaml_cached(VARIABLES_DIR / "uvek_operating_electricity.yaml")
     comments = rules["operating_comment"]
     consumers = set(rules["european_grid_consumers"]) | comments.keys()
-    return consumers, comments, set(rules["native_steel_consumers"])
+    native_grids = {
+        name: voltage
+        for voltage, owners in rules["native_operating_grid_consumers"].items()
+        for name in owners
+    }
+    return consumers, comments, native_grids
 
 
 def relink_uvek_operating_electricity(activity, index):
     """Move reviewed operating purchases and credits to the regional grid."""
-    consumers, comments, steel = _operating_loads()
+    consumers, comments, native_grids = _operating_loads()
     name = strip_generated_uvek_suffix(activity["name"])
-    if name not in consumers and name not in steel:
+    if name not in consumers and name not in native_grids:
         return 0
 
     region = activity["location"]
@@ -43,19 +48,15 @@ def relink_uvek_operating_electricity(activity, index):
     for voltage in ("low", "medium", "high"):
         _, product, unit = electricity_market_key(voltage)
         helper = f"European {voltage}-voltage electricity, delivered, excluding Russian national grid"
-        native = "Electricity, medium voltage, production ENTSO-E, at grid"
+        native = f"Electricity, {voltage} voltage, production ENTSO-E, at grid"
         for exchange in activity["exchanges"]:
             if exchange.get("type") != "technosphere" or exchange.get("unit") != unit:
                 continue
             supplier = strip_generated_uvek_suffix(exchange["name"])
             identity = supplier, exchange.get("product"), exchange.get("location")
             reviewed_helper = name in consumers and identity == (helper, product, "RER")
-            reviewed_steel = (
-                name in steel
-                and voltage == "medium"
-                and identity == (native, native, "ENTSO-E")
-            )
-            if not (reviewed_helper or reviewed_steel):
+            reviewed_native = native_grids.get(name) == voltage and identity == (native, native, "ENTSO-E")
+            if not (reviewed_helper or reviewed_native):
                 continue
             # Conversion appends the mapping rationale after the source comment.
             comment = (exchange.get("comment") or "").partition("\n")[0]

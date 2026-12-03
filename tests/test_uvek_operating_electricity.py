@@ -87,3 +87,37 @@ def test_equipment_production_is_outside_operating_scope():
     before = deepcopy(activity)
     assert relink_uvek_operating_electricity(activity, grid_index("medium")) == 0
     assert activity == before
+
+
+@pytest.mark.parametrize(
+    "owner, voltage, expected",
+    [
+        ("Diesel, at refinery", "medium", 1),
+        ("Diesel, at refinery", "low", 0),
+        ("Transport, freight, rail, electricity only", "medium", 1),
+        ("Transport, passenger car, plugin gasoline hybrid, Compact, 2021, EURO-6d", "low", 1),
+        ("Reinforcing steel, at plant", "medium", 0),
+    ],
+)
+def test_native_operating_rules_keep_specialized_power_and_reference_amount(owner, voltage, expected):
+    name = f"Electricity, {voltage} voltage, production ENTSO-E, at grid"
+    direct = dict(
+        name=name,
+        product=name,
+        location="ENTSO-E",
+        unit="kilowatt hour",
+        type="technosphere",
+        amount=0.25,
+        scale=0.1,
+    )
+    rail = dict(direct, name="Electricity, railway, at grid", product="Electricity, railway, at grid")
+    before_direct, before_rail = direct.copy(), rail.copy()
+    activity = {"name": owner, "location": "MEX", "exchanges": [direct, rail]}
+
+    assert relink_uvek_operating_electricity(activity, grid_index(voltage)) == expected
+    assert rail == before_rail
+    if expected:
+        market, product, unit = electricity_market_key(voltage)
+        assert direct == dict(before_direct, name=market, product=product, location="MEX", unit=unit)
+    else:
+        assert direct == before_direct

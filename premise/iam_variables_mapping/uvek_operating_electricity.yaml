@@ -84,24 +84,40 @@ operating_comment:
   biodiesel production, via transesterification, from rapeseed oil, energy allocation: "To carry out reactionEuropean Biodiesel Board (EBB), July 2009ECN Phyllis database of biomaterials propertiesEdwards, R, JRC, 22 July 2003: calculation with HSC for windows"
   biodiesel production, via transesterification, from used cooking oil, with carbon capture and storage, energy allocation: "for reactionBDI, Input-Output Factsheet, Plant Capacity 50.000 t Biodiesel, Department Research and Development BDI Â\u0096 BioDiesel International AG"
   ethanol production, via fermentation, from wheat grains, energy allocation: "Benedikt Buchspies & Martin Kaltschmitt, 2016. Life cycle assessment of bioethanol from wheat and sugar beet discussing environmental impacts of multiple concepts of co-product processing in the context of the European Renewable Energy Directive, Biofuels, 7:2, 141-153, DOI: 10.1080/17597269.2015.1122472(input data for ethanol processing from Crop Energies AG)ADEME 2010, Life Cycle Assessments Applied to First Generation Biofuels Used in France, Final report February 2010 and Appendix to final report, December 2009.Power N., Murphy JD., and E. McKeogh, 2008. What crop rotation will provide optimal first-generation ethanol production in Ireland, from technical and economic perspectives? Renewable Energy 33 (2008) 1444Â\u00961454"
-# These steel recipes purchase operating power from the native European grid.
-native_steel_consumers:
-  - Pig iron, at plant
-  - Steel, electric, un- and low-alloyed, at plant
-  - Steel, electric, low-alloyed, at plant, best plants (min. values)
-  - Steel, electric, low-alloyed, at plant, worst plants (max. values)
-  - Steel, electric, chromium steel 18/8, at plant
-  - Steel, converter, chromium steel 18/8, at plant
-  - Steel, converter, low-alloyed, at plant
-  - Steel, converter, unalloyed, at plant
-  - steel production, blast furnace-basic oxygen furnace, low-alloyed
-  - steel production, blast furnace-basic oxygen furnace, unalloyed
-  - steel production, blast furnace-basic oxygen furnace, with carbon capture and storage, low-alloyed
-  - steel production, blast furnace-basic oxygen furnace, with carbon capture and storage, unalloyed
-  - steel production, blast furnace-basic oxygen furnace, with top gas recycling, low-alloyed
-  - steel production, blast furnace-basic oxygen furnace, with top gas recycling, unalloyed
-  - steel production, blast furnace-basic oxygen furnace, with top gas recycling, with carbon capture and storage, low-alloyed
-  - steel production, blast furnace-basic oxygen furnace, with top gas recycling, with carbon capture and storage, unalloyed
+# Direct ENTSO-E operating utilities of regional process copies.
+native_operating_grid_consumers:
+  low:
+    - Transport, passenger car, plugin gasoline hybrid, Compact, 2021, EURO-6d
+    - Transport, passenger car, plugin gasoline hybrid, Large, 2021, EURO-6d
+    - Transport, passenger car, plugin gasoline hybrid, Large SUV, 2021, EURO-6d
+    - Transport, passenger car, plugin gasoline hybrid, Medium, 2021, EURO-6d
+    - Transport, passenger car, plugin diesel hybrid, Medium, 2021, EURO-6d
+  medium:
+    - Pig iron, at plant
+    - Steel, electric, un- and low-alloyed, at plant
+    - Steel, electric, low-alloyed, at plant, best plants (min. values)
+    - Steel, electric, low-alloyed, at plant, worst plants (max. values)
+    - Steel, electric, chromium steel 18/8, at plant
+    - Steel, converter, chromium steel 18/8, at plant
+    - Steel, converter, low-alloyed, at plant
+    - Steel, converter, unalloyed, at plant
+    - steel production, blast furnace-basic oxygen furnace, low-alloyed
+    - steel production, blast furnace-basic oxygen furnace, unalloyed
+    - steel production, blast furnace-basic oxygen furnace, with carbon capture and storage, low-alloyed
+    - steel production, blast furnace-basic oxygen furnace, with carbon capture and storage, unalloyed
+    - steel production, blast furnace-basic oxygen furnace, with top gas recycling, low-alloyed
+    - steel production, blast furnace-basic oxygen furnace, with top gas recycling, unalloyed
+    - steel production, blast furnace-basic oxygen furnace, with top gas recycling, with carbon capture and storage, low-alloyed
+    - steel production, blast furnace-basic oxygen furnace, with top gas recycling, with carbon capture and storage, unalloyed
+    - Diesel, at refinery
+    - Kerosene, at refinery
+    - Petrol, at refinery
+    - Transport, freight, rail, electricity only
+    - Saw dust, production mix, wet, measured as dry mass, at sawmill
+    - Shavings, hardwood, measured as dry mass, at planing mill
+    - Shavings, softwood, measured as dry mass, at planing mill
+    - Wood chips, hardwood, wet, measured as dry mass, at sawmill
+    - Wood chips, softwood, wet, measured as dry mass, at sawmill
 # Verified auxiliary power of native boilers in regional emissions copies.
 contextual_combustion_roles:
   Biomethane, burned in boiler condensing modulating 50kW: End_Use_Residential_NatGas
