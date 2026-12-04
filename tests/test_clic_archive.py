@@ -114,25 +114,49 @@ def test_only_requested_chain_is_loaded_and_source_is_unchanged(archive):
     assert archive.versions == original
 
 
-def test_reviewed_market_link_keeps_the_purchase_amount_and_loads_its_inputs():
+@pytest.mark.parametrize("producer_region", [None, "CN"])
+def test_reviewed_market_link_keeps_the_purchase_amount_and_loads_its_inputs(
+    producer_region,
+):
     product = "terbium oxide"
-    market_name = "market for terbium oxide, reviewed supply mix"
-    root = native(1, 1, "root", exchanges=[purchase(product, amount=1.25)])
+    market_name = (
+        "terbium oxide production"
+        if producer_region
+        else "market for terbium oxide, reviewed supply mix"
+    )
+    demand = purchase(product, amount=1.25)
+    if producer_region:
+        demand.update(name=f"market for {product}", location="RoW")
+    root = native(1, 1, "root", exchanges=[demand])
     market = native(2, 3, market_name, exchanges=[purchase("oxide producer")])
     market["reference_product"] = product
     market["inventory_snapshot"]["reference product"] = product
     market["inventory_snapshot"]["exchanges"][0]["reference product"] = product
+    if producer_region:
+        market["location"] = producer_region
+        market["inventory_snapshot"]["location"] = producer_region
+        market["inventory_snapshot"]["exchanges"][0]["location"] = producer_region
     source = catalog(root, market, native(3, 4, "oxide producer"))
     review = {
         "consumer_id": 1,
         "consumer_publication": 1,
         "exchange_index": 1,
-        "archived_identity": (product, product, "GLO", "kilogram"),
+        "archived_identity": (demand["name"], product, demand["location"], "kilogram"),
         "archived_amount": 1.25,
         "supplier_id": 2,
         "supplier_publication": 3,
-        "supplier_identity": (market_name, product, "GLO", "kilogram"),
+        "supplier_key": ("original", "old-2"),
+        "supplier_identity": (
+            market_name,
+            product,
+            producer_region or "GLO",
+            "kilogram",
+        ),
     }
+    if producer_region:
+        with pytest.raises(ClicResolutionError, match="no longer matches"):
+            source.resolve("dataset-1", reviewed_market_links=[review])
+        review["use_published_producer"] = True
     resolved = source.resolve("dataset-1", reviewed_market_links=[review])
     assert [row["version_id"] for row in resolved.versions] == [1, 3, 4]
     exchange = resolved.activities[0]["exchanges"][1]
@@ -148,6 +172,11 @@ def test_reviewed_market_link_keeps_the_purchase_amount_and_loads_its_inputs():
     with pytest.raises(ClicResolutionError, match="no longer matches"):
         source.resolve(
             "dataset-1", reviewed_market_links=[{**review, "archived_amount": 1}]
+        )
+    with pytest.raises(ClicResolutionError, match="no longer matches"):
+        source.resolve(
+            "dataset-1",
+            reviewed_market_links=[{**review, "supplier_key": ("original", "wrong")}],
         )
 
 

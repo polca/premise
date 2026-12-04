@@ -423,6 +423,14 @@ class ClicArchive:
             version = selected.get(link["supplier_id"])
             archived = tuple(link["archived_identity"])
             target = tuple(link["supplier_identity"])
+            if link.get("use_published_producer") is True:
+                from brightpath.background.clic_preparation import (
+                    matches_reviewed_clic_producer,
+                )
+
+                product_matches = matches_reviewed_clic_producer(archived, target)
+            else:
+                product_matches = target[1:] == archived[1:]
             references = (
                 [
                     item
@@ -437,7 +445,15 @@ class ClicArchive:
                 or version["id"] != link["supplier_publication"]
                 or activity_identity(version) != target
                 or activity_identity(edge) != archived
-                or target[1:] != archived[1:]
+                or not product_matches
+                or (
+                    "supplier_key" in link
+                    and tuple(link["supplier_key"])
+                    != (
+                        version["inventory_snapshot"].get("database"),
+                        version["inventory_snapshot"].get("code"),
+                    )
+                )
                 or edge.get("amount") != link["archived_amount"]
                 or edge["amount"] <= 0
                 or len(references) != 1
