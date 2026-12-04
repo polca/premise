@@ -1308,15 +1308,15 @@ Gas ST:
 Geothermal:
   uvek_aliases:
     regionalize: true
-    inventory_resource: clic/uvek_2026_geothermal_screening.json
+    inventory_resource: clic/uvek_2026_geothermal_flash.json
     exact: true
     fltr:
-      name: Electricity, geothermal flash, Bagnore source screening proxy, at plant
+      name: Electricity, geothermal flash, generic screening proxy, at plant
       reference product: Electricity, geothermal, at plant
       unit: kilowatt hour
     native_reference_amount: 1
     native_limitations:
-    - Screening proxy uses the complete published Italian Bagnore hydrothermal flash inventory, allocated 95% to electricity, for generic IAM geothermal in every region. Geogenic emissions remain; no avoided natural-release credit or IAM-share omission. Site, technology, allocation, normalization, native material/treatment proxies and publication boundary limitations remain unquantified. IAM efficiency rescaling is not applied to this complete inventory.
+    - Generic hydrothermal flash screening inventory per net kWh, with Argonne construction data and separate literature estimates for direct geogenic CO2, methane, freshwater and land occupation. Reservoir emissions and plant design vary by site. IAM efficiency rescaling is not applied.
   ecoinvent_aliases:
     fltr:
     - electricity production, deep geothermal

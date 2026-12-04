@@ -33,21 +33,21 @@ certification validates graph correctness; it does not certify impact completene
 
 ## Geothermal supplement
 
-The pilot needs geothermal generation although native UVEK has none. A packaged
-complete published Bagnore hydrothermal flash inventory supplies this IAM role,
-with two raw-metal helpers and explicit site, allocation, native supplier,
-normalization and boundary warnings. It retains all 94 publication rows, 95%
-electricity allocation and measured geogenic emissions. It introduces no avoided
-natural-release credit, undocumented exploration/end-of-life inventory or IAM
-share removal. The published 544.1004 GWh/year normalization and conflicting
-536.8 GWh allocation-sheet basis remain documented in its review. It is a
-screening proxy for generic regional IAM geothermal. Its complete inventory is
-preserved without IAM efficiency rescaling. All supplemental technosphere
-suppliers must resolve uniquely before records are appended; the native source
-database is not edited. The resource includes publication provenance, workbook
-and inventory hashes, full crosswalk and source-row coverage.
+Premise uses a single generic hydrothermal flash inventory for UVEK geothermal
+electricity. The inventory represents 1 net kWh at the plant. Argonne's plant,
+well and pipework inputs use a 30-year life and 95% capacity factor. It tracks
+direct CO₂ and methane separately, with a global non-binary CO₂ estimate and a
+historical New Zealand methane estimate. It also includes freshwater consumption,
+direct land occupation and a flash SO₂ estimate. Reservoir chemistry, abatement,
+and the share of flash versus other geothermal technologies vary by region.
 
-Publication: https://www.mdpi.com/1996-1073/13/11/2839
+The packaged resource `uvek_2026_geothermal_flash.json`
+records the sources and conversions for each exchange. The [NREL review](https://www.nrel.gov/docs/fy17osti/68474.pdf)
+provides a climate benchmark and the cited CO₂ estimate. Its 47 g CO₂e/kWh
+lifecycle median is a comparison statistic. Premise keeps the physical
+exchanges per net kWh during regionalization. Native UVEK suppliers are matched
+by exact identity. The [Bagnore proposal](uvek-geothermal-bagnore-proposal.md)
+documents the earlier site-specific proxy.
 
 ## Deferred scientific backlog
 

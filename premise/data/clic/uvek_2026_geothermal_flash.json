@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "target": {
+    "technosphere": {
+      "family": "uvek",
+      "version": "2026",
+      "system_model": "cutoff"
+    },
+    "biosphere": {
+      "family": "ecoinvent",
+      "version": "3.10"
+    }
+  },
+  "review": {
+    "status": "Generic screening proxy",
+    "sources": {
+      "nrel_review": "https://www.nrel.gov/docs/fy17osti/68474.pdf",
+      "construction": "https://doi.org/10.15121/1148839",
+      "freshwater": "https://publications.anl.gov/anlpubs/2013/09/101680.pdf",
+      "methane": "https://documents1.worldbank.org/curated/en/875761592973336676/pdf/Greenhouse-Gas-Emissions-from-Geothermal-Power-Production.pdf#page=5",
+      "land": "https://publications.mygeoenergynow.org/grc/1034273.pdf",
+      "sulfur_dioxide": "https://www.epa.gov/sites/default/files/2021-02/documents/egrid2019_technical_guide.pdf#page=127",
+      "well_materials": "https://publications.anl.gov/anlpubs/2010/09/67933.pdf#page=21"
+    },
+    "construction_workbook_sha256": "da0f6d086272d9dab9fc2fc8c0058a622fb4e2082b8619cb023561c0b4135b7a",
+    "construction_basis": "Matrl_per_MW data rows 104–108 use per installed MW. Normalize by 1,000 kW/MW × 8,760 hours/year × 0.95 capacity factor × 30 years (249,660,000 kWh/MW). Argonne nameplate for this case is 48.4 MW.",
+    "interpretation": "The NREL review median of 47 g CO2e/kWh is a lifecycle comparison statistic. It is not added as an exchange or used to calibrate the inventory.",
+    "limitations": [
+      "Generic hydrothermal flash electricity. No site-specific reservoir data or technology mix is implied.",
+      "Use the non-binary international CO2 survey quoted in the NREL review and a historical New Zealand methane estimate. Both vary by reservoir and abatement. No avoided natural-release credit.",
+      "Argonne construction totals include the power plant, well field and connecting pipework. UVEK material suppliers approximate the original specifications and geographies.",
+      "Include freshwater consumption separately from geothermal fluid. Geothermal brine losses, trace releases, maintenance, end-of-life, geothermal resource energy and land transformation lack a harmonized basis and are outside this screening inventory.",
+      "Preserve the measured or calculated exchanges per net kWh without IAM efficiency rescaling. No heat coproduct allocation."
+    ]
+  },
+  "activities": [
+    {
+      "database": "__premise_uvek_supplement__",
+      "code": "uvek2026-geothermal-flash-screening",
+      "name": "Electricity, geothermal flash, generic screening proxy, at plant",
+      "location": "GLO",
+      "unit": "kilowatt hour",
+      "reference product": "Electricity, geothermal, at plant",
+      "exchanges": [
+        {
+          "input": [
+            "__premise_uvek_supplement__",
+            "uvek2026-geothermal-flash-screening"
+          ],
+          "type": "production",
+          "amount": 1,
+          "name": "Electricity, geothermal flash, generic screening proxy, at plant",
+          "location": "GLO",
+          "unit": "kilowatt hour",
+          "reference product": "Electricity, geothermal, at plant"
+        },
+        {
+          "input": [
+            "UVEK:2026-biosphere310",
+            "cdb8a88c71baca8826bb2e8891b630a8"
+          ],
+          "type": "technosphere",
+          "amount": 2.6536089081150366e-07,
+          "comment": "Argonne Matrl_per_MW data!D108, 159 t of ordinary concrete/MW. Density assumption 2,400 kg/m3. Includes concrete ingredients and their mixing water.",
+          "name": "Concrete, normal, at plant",
+          "reference product": "Concrete, normal, at plant",
+          "location": "CH",
+          "unit": "cubic meter"
+        },
+        {
+          "input": [
+            "UVEK:2026-biosphere310",
+            "eefeffe7ae9a0ac01d8a1e554b5b7101"
+          ],
+          "type": "technosphere",
+          "amount": 0.0009012256669069935,
+          "comment": "Argonne Matrl_per_MW data!C108, 225 t cement/MW in wells and piping. Plant concrete is represented separately as concrete.",
+          "name": "Portland cement, strength class Z 42.5, at plant",
+          "reference product": "Portland cement, strength class Z 42.5, at plant",
+          "location": "CH",
+          "unit": "kilogram"
+        },
+        {
+          "input": [
+            "UVEK:2026-biosphere310",
+            "e402fe96f7523f54ffdbf8b11f50eba3"
+          ],
+          "type": "technosphere",
+          "amount": 0.001144356324601458,
+          "comment": "Argonne Matrl_per_MW data!S108, 285.7 t steel/MW. Low-alloy rolled steel as a proxy for casing, pipework and plant steel.",
+          "name": "Steel, low-alloyed, at plant",
+          "reference product": "Steel, low-alloyed, at plant",
+          "location": "RER",
+          "unit": "kilogram"
+        },
+        {
+          "input": [
+            "UVEK:2026-biosphere310",
+            "a27fbae7619d9d3fdea32df011d1737c"
+          ],
+          "type": "technosphere",
+          "amount": 6.448770327645598e-06,
+          "comment": "Argonne Matrl_per_MW data!L108, 1.61 t iron/MW. Cast iron approximates the unspecified iron equipment.",
+          "name": "Cast iron, at plant",
+          "reference product": "Cast iron, at plant",
+          "location": "RER",
+          "unit": "kilogram"
+        },
+        {
+          "input": [
+            "UVEK:2026-biosphere310",
+            "d6d9cb7c8fb0e8c4950d5b03fef205f6"
+          ],
+          "type": "technosphere",
+          "amount": 6.809260594408396e-07,
+          "comment": "Argonne Matrl_per_MW data!E108, 0.17 t copper/MW.",
+          "name": "Copper, at regional storage",
+          "reference product": "Copper, at regional storage",
+          "location": "RER",
+          "unit": "kilogram"
+        },
+        {
+          "input": [
+            "UVEK:2026-biosphere310",
+            "c736e676cf3802435a0ca203af210106"
+          ],
+          "type": "technosphere",
+          "amount": 4.005447408475527e-06,
+          "comment": "Argonne Matrl_per_MW data!K108, 1 t glass/MW. Flat glass approximates the unspecified pipework glass.",
+          "name": "Flat glass, uncoated, at plant",
+          "reference product": "Flat glass, uncoated, at plant",
+          "location": "RER",
+          "unit": "kilogram"
+        },
+        {
+          "input": [
+            "UVEK:2026-biosphere310",
+            "663112b5b9a8ce6ddd5090febbf9cbc2"
+          ],
+          "type": "technosphere",
+          "amount": 4.165665304814548e-05,
+          "comment": "Argonne Matrl_per_MW data!T108, 10.4 t wood/MW. Sawn softwood is a construction wood proxy.",
+          "name": "Sawnwood, softwood, raw, dried (u=20%), at regional storage",
+          "reference product": "Sawnwood, softwood, raw, dried (u=20%), at regional storage",
+          "location": "CH",
+          "unit": "kilogram"
+        },
+        {
+          "input": [
+            "UVEK:2026-biosphere310",
+            "2fd8348fe18d27eeb051a256b364f054"
+          ],
+          "type": "technosphere",
+          "amount": 0.00030841945045261557,
+          "comment": "Sullivan et al. (2010), ANL/ESD/10-5 Table 2a, 77 t bentonite/MW for hydrothermal flash well drilling. Use processed bentonite for drilling mud.",
+          "name": "Bentonite, at processing",
+          "reference product": "Bentonite, at processing",
+          "location": "DE",
+          "unit": "kilogram"
+        },
+        {
+          "input": [
+            "UVEK:2026-biosphere310",
+            "5e67ea7cd5fd633e04652149f6ca11d4"
+          ],
+          "type": "technosphere",
+          "amount": 0.008391189617880317,
+          "comment": "Argonne Matrl_per_MW data!G108, 58,518 L diesel/MW. Convert at 35.8 MJ/L lower heating value. UVEK mobile construction diesel combustion also includes fuel supply.",
+          "name": "Diesel, burned in building machine, with particle filter",
+          "reference product": "Diesel, burned in building machine, with particle filter",
+          "location": "GLO",
+          "unit": "megajoule"
+        },
+        {
+          "input": [
+            "UVEK:2026-biosphere310",
+            "3022509fdf9387b86997cee60b364ff1"
+          ],
+          "type": "technosphere",
+          "amount": 5.207081631018185e-06,
+          "comment": "Argonne Matrl_per_MW data!F108, 1.3 MWh construction electricity/MW. Generic UVEK medium-voltage supply.",
+          "name": "Electricity, medium voltage, at grid",
+          "reference product": "Electricity, medium voltage, at grid",
+          "location": "GLO",
+          "unit": "kilowatt hour"
+        },
+        {
+          "input": [
+            "ecoinvent-3.10-biosphere",
+            "aa7cac3a-3625-41d4-bc54-33e2cf11ec46"
+          ],
+          "type": "biosphere",
+          "amount": 0.122,
+          "comment": "NREL/TP-6A20-68474 p. 11 cites Bertani and Thain (2002): 122 g CO2/kWh weighted average for non-binary geothermal. Geogenic CO2 uses the non-biogenic carbon flow.",
+          "name": "Carbon dioxide, fossil",
+          "categories": [
+            "air",
+            "non-urban air or from high stacks"
+          ],
+          "unit": "kilogram"
+        },
+        {
+          "input": [
+            "ecoinvent-3.10-biosphere",
+            "70ef743b-3ed5-4a6d-b192-fb6d62378555"
+          ],
+          "type": "biosphere",
+          "amount": 0.0008714285714285714,
+          "comment": "Fridriksson et al. (2016), sec. 3.2, New Zealand 2012 operating fleet methane proxy. Recover physical CH4 from 18.3 g CO2e/kWh with the original Kyoto GWP100 of 21. This is a separate historical proxy.",
+          "name": "Methane, fossil",
+          "categories": [
+            "air",
+            "non-urban air or from high stacks"
+          ],
+          "unit": "kilogram"
+        },
+        {
+          "input": [
+            "ecoinvent-3.10-biosphere",
+            "67c40aae-d403-464d-9649-c12695e43ad8"
+          ],
+          "type": "biosphere",
+          "amount": 0.0001571195522778628,
+          "comment": "Construction and operation: Argonne Matrl_per_MW data!X105 and X107, drilling and connecting piping water. Construction-site consumption assumes fresh well water. Plant concrete mixing water is carried by the concrete supplier. Clark et al. (2013), Table 10, 0.04 US gal of operational freshwater consumed per kWh. Treat as net withdrawal. The separate 2.7 US gal/kWh geofluid loss is outside the freshwater scope.",
+          "name": "Water, well, in ground",
+          "categories": [
+            "natural resource",
+            "in water"
+          ],
+          "unit": "cubic meter"
+        },
+        {
+          "input": [
+            "ecoinvent-3.10-biosphere",
+            "fe9c3a98-a6d2-452d-a9a4-a13e64f1b95b"
+          ],
+          "type": "biosphere",
+          "amount": 0.0012949940551680002,
+          "comment": "Cruce et al. (2020), Table 2, direct flash facility land disturbance of 0.32 acres per GWh of annual generation. Use industrial land occupation, no pre-existing land-cover assumption.",
+          "name": "Occupation, industrial area",
+          "categories": [
+            "natural resource",
+            "land"
+          ],
+          "unit": "square meter-year"
+        },
+        {
+          "input": [
+            "ecoinvent-3.10-biosphere",
+            "78c3efe4-421c-4d30-82e4-b97ac5124993"
+          ],
+          "type": "biosphere",
+          "amount": 0.0001587573295,
+          "comment": "EPA eGRID2019 Appendix C, flash SO2 factor of 0.35 lb/MWh. Use as generic controlled-operation SO2; no separate H2S factor without a compatible abatement boundary.",
+          "name": "Sulfur dioxide",
+          "categories": [
+            "air",
+            "non-urban air or from high stacks"
+          ],
+          "unit": "kilogram"
+        }
+      ],
+      "comment": "Screening inventory per net kWh of hydrothermal flash electricity. Sources and conversions are recorded on the exchanges and in the supplementary inventory review.",
+      "premise supplementary inventory": {
+        "source": "https://www.nrel.gov/docs/fy17osti/68474.pdf",
+        "screening_only": true,
+        "limitations": [
+          "Generic hydrothermal flash electricity. No site-specific reservoir data or technology mix is implied.",
+          "Use the non-binary international CO2 survey quoted in the NREL review and a historical New Zealand methane estimate. Both vary by reservoir and abatement. No avoided natural-release credit.",
+          "Argonne construction totals include the power plant, well field and connecting pipework. UVEK material suppliers approximate the original specifications and geographies.",
+          "Include freshwater consumption separately from geothermal fluid. Geothermal brine losses, trace releases, maintenance, end-of-life, geothermal resource energy and land transformation lack a harmonized basis and are outside this screening inventory.",
+          "Preserve the measured or calculated exchanges per net kWh without IAM efficiency rescaling. No heat coproduct allocation."
+        ]
+      }
+    }
+  ]
+}

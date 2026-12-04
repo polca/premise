@@ -10,10 +10,11 @@ from premise.inventory.prepared_resources import prepare_inventory_resource
 from premise.core.filesystem_constants import DATA_DIR
 
 GEOTHERMAL_PATH = DATA_DIR / "clic/uvek_2026_geothermal_screening.json"
+GENERIC_GEOTHERMAL_PATH = DATA_DIR / "clic/uvek_2026_geothermal_flash.json"
 
 
-def background():
-    records = json.loads(GEOTHERMAL_PATH.read_text())["activities"]
+def background(path=GEOTHERMAL_PATH):
+    records = json.loads(path.read_text())["activities"]
     codes = {a["code"] for a in records}
     providers = {}
     for a in records:
@@ -31,13 +32,14 @@ def background():
     return list(providers.values()), records
 
 
-def test_supplement_relinks_owned_copy_and_keeps_complete_source_quantities():
-    database, template = background()
+@pytest.mark.parametrize("path", [GEOTHERMAL_PATH, GENERIC_GEOTHERMAL_PATH])
+def test_supplement_relinks_owned_copy_and_keeps_complete_source_quantities(path):
+    database, template = background(path)
     before = copy.deepcopy(database)
-    generated = prepare_inventory_resource(database, GEOTHERMAL_PATH)
+    generated = prepare_inventory_resource(database, path)
     assert database[: len(before)] == before
-    assert len(generated) == 3
-    assert prepare_inventory_resource(database, GEOTHERMAL_PATH) == []
+    assert len(generated) == len(template)
+    assert prepare_inventory_resource(database, path) == []
     for actual, source in zip(generated, template, strict=True):
         assert actual["premise supplementary inventory"]["screening_only"]
         for x, original in zip(actual["exchanges"], source["exchanges"], strict=True):
@@ -51,7 +53,34 @@ def test_supplement_relinks_owned_copy_and_keeps_complete_source_quantities():
                 else:
                     assert x[key] == value
     generated[0]["exchanges"][1]["amount"] = 999
-    assert json.loads(GEOTHERMAL_PATH.read_text())["activities"] == template
+    assert json.loads(path.read_text())["activities"] == template
+
+
+def test_generic_geothermal_resource_is_selected_only_for_uvek_electricity():
+    from premise.core.filesystem_constants import VARIABLES_DIR
+    from premise.inventory.activity_maps import get_mapping
+    from premise.inventory.prepared_resources import inventory_resource_paths
+
+    resource = GENERIC_GEOTHERMAL_PATH.relative_to(DATA_DIR).as_posix()
+    scenarios = [{"model": "tiam-ucl"}]
+    assert resource in inventory_resource_paths(["electricity"], scenarios, "uvek")
+    assert resource not in inventory_resource_paths(
+        ["electricity"], scenarios, "ecoinvent"
+    )
+
+    mapping = get_mapping(VARIABLES_DIR / "electricity.yaml", "uvek_aliases")
+    (activity,) = json.loads(GENERIC_GEOTHERMAL_PATH.read_text())["activities"]
+    assert activity_identity(activity) == activity_identity(
+        {**mapping["Geothermal"]["fltr"], "location": "GLO"}
+    )
+    assert activity["exchanges"][0]["amount"] == 1
+    emissions = {
+        exchange["name"]: exchange["amount"]
+        for exchange in activity["exchanges"]
+        if exchange["type"] == "biosphere"
+    }
+    assert emissions["Carbon dioxide, fossil"] == pytest.approx(0.122)
+    assert emissions["Methane, fossil"] == pytest.approx(0.0183 / 21)
 
 
 @pytest.mark.parametrize("change", ["absent", "ambiguous", "partial"])
