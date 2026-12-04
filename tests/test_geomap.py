@@ -99,6 +99,23 @@ class TestGeomap(unittest.TestCase):
         assert len(iam_locations) == 1, iam_locations
         assert iam_locations[0] == "BRA", iam_locations
 
+    def test_iam_to_ecoinvent_location_uses_only_current_model_and_deduplicates(self):
+        tiam = Geomap("tiam-ucl")
+        ind_locations = tiam.iam_to_ecoinvent_location("IND")
+        oda_locations = tiam.iam_to_ecoinvent_location("ODA")
+        self.assertEqual(tiam.ecoinvent_to_iam_location("IN-OR"), "ODA")
+        self.assertNotIn("IN-OR", ind_locations)
+        self.assertIn("IN-OR", oda_locations)
+
+        remind = Geomap("remind")
+        for region in ("USA", "LAM", "World"):
+            locations = remind.iam_to_ecoinvent_location(region)
+            self.assertEqual(len(locations), len(set(locations)))
+
+        usa = remind.iam_to_ecoinvent_location("USA")
+        self.assertEqual(usa.count("US-WECC"), 1)
+        self.assertEqual(usa.count("North America without Quebec"), 1)
+
 
 # This allows the test to be run from the command line via `python test_geomap.py`
 if __name__ == "__main__":
