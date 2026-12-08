@@ -124,11 +124,10 @@ Transport (two-wheelers) - eff:
   offset: 7
 Transport (cars):
   label: Passenger-kilometers (million)
-  expl_text: Number of vehicle-kilometers driven by passenger cars. Used to calculate fleet-average vehicles.
-  offset: 7
-Transport (cars) - stock:
-  label: In-use vehicles
-  expl_text: Reported vehicle stocks by powertrain. Stock shares weight the passenger car market under equal annual mileage per vehicle.
+  unit_labels:
+    vehicle: In-use vehicles
+    kilometer/yr: Vehicle-kilometers per year
+  expl_text: Reported vehicle stocks or travel by powertrain. Stock shares weight the fleet under equal annual mileage per vehicle.
   offset: 7
 Transport (cars) - eff:
   label: Efficiency gains (2020 = 1)

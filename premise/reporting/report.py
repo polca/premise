@@ -12,7 +12,6 @@ from openpyxl.utils import get_column_letter
 from openpyxl.utils.dataframe import dataframe_to_rows
 
 from ..core.filesystem_constants import DATA_DIR, VARIABLES_DIR
-from ..iam.fleet import select_vehicle_stock
 
 IAM_ELEC_VARS = VARIABLES_DIR / "electricity.yaml"
 IAM_FUELS_VARS = VARIABLES_DIR / "fuels.yaml"
@@ -67,7 +66,6 @@ _REPORT_DATA_FIELDS = {
     "Transport (two-wheelers)": ("production_volumes", "two_wheelers_fleet"),
     "Transport (two-wheelers) - eff": ("two_wheelers_efficiencies", None),
     "Transport (cars)": ("production_volumes", "passenger_car_fleet"),
-    "Transport (cars) - stock": ("production_volumes", "passenger_car_fleet"),
     "Transport (cars) - eff": ("passenger_car_efficiencies", None),
     "Transport (buses)": ("production_volumes", "bus_fleet"),
     "Transport (buses) - eff": ("bus_efficiencies", None),
@@ -117,13 +115,6 @@ def fetch_data(
         ) and not hasattr(iam_data, field):
             field = "production_volumes"
         data = getattr(iam_data, field, None)
-
-    if sector in ("Transport (cars)", "Transport (cars) - stock"):
-        stock = select_vehicle_stock(data, variable)
-        if sector == "Transport (cars) - stock":
-            return stock
-        if stock is not None:
-            return None
 
     if data is not None:
         iam_data = data
@@ -415,7 +406,6 @@ def generate_summary_report(
         "Transport (two-wheelers)": {"filepath": IAM_TRSPT_TWO_WHEELERS_VARS},
         "Transport (two-wheelers) - eff": {"filepath": IAM_TRSPT_TWO_WHEELERS_VARS},
         "Transport (cars)": {"filepath": IAM_TRSPT_CARS_VARS},
-        "Transport (cars) - stock": {"filepath": IAM_TRSPT_CARS_VARS},
         "Transport (cars) - eff": {"filepath": IAM_TRSPT_CARS_VARS},
         "Transport (buses)": {"filepath": IAM_TRSPT_BUSES_VARS},
         "Transport (buses) - eff": {"filepath": IAM_TRSPT_BUSES_VARS},
@@ -488,8 +478,9 @@ def generate_summary_report(
 
         worksheet = workbook.create_sheet(sector)
 
+        sector_metadata = metadata.get(sector, {})
         col, row = (1, 1)
-        expl_text = metadata.get(sector, {}).get("expl_text", "")
+        expl_text = sector_metadata.get("expl_text", "")
         worksheet.cell(column=col, row=row, value=expl_text)
 
         scenario_list = set()
@@ -508,7 +499,7 @@ def generate_summary_report(
 
             if scenario_idx > 0:
                 # Put some horizontal spacing between scenario blocks
-                col = last_col_used + metadata.get(sector, {}).get("offset", 2)
+                col = last_col_used + sector_metadata.get("offset", 2)
 
             row = 3
 
@@ -518,6 +509,15 @@ def generate_summary_report(
             worksheet.cell(column=col, row=row).font = Font(
                 bold=True, size=14, underline="single"
             )
+            unit_label = sector_metadata.get("label", "")
+            if unit_labels := sector_metadata.get("unit_labels"):
+                units = iam_da.attrs.get("unit", {})
+                reported = {
+                    units.get(role) for role in iam_da.coords["variables"].values
+                }
+                if len(reported) == 1 and (unit := reported.pop()):
+                    unit_label = unit_labels.get(unit, unit)
+                worksheet.cell(column=col, row=row + 1, value=unit_label)
             row += 2
 
             if sector in ("Battery (mobile)", "Battery (stationary)"):
@@ -543,7 +543,7 @@ def generate_summary_report(
                         start_col=col,
                         n_rows=n_rows,
                         n_cols=n_cols,
-                        y_axis_label=metadata.get(sector, {}).get("label"),
+                        y_axis_label=unit_label,
                         with_charts=with_charts,
                     )
 
@@ -612,7 +612,7 @@ def generate_summary_report(
                     _add_chart_if_data(
                         worksheet=worksheet,
                         sector=sector,
-                        title=f"{region} - {sector} ({metadata.get(sector, {}).get('label', '')})",
+                        title=f"{region} - {sector} ({unit_label})",
                         start_row=row,
                         start_col=col,
                         n_rows=n_rows,

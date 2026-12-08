@@ -70,16 +70,53 @@ def test_generation_availability_checks_presence(sector, gate):
     assert fetch_data(iam_data, sector, ["production"]).identical(production)
 
 
-def test_car_stocks_reported_separately_from_travel_service():
-    production = make_heat_layer("diesel car", [1.0, 2.0])
-    production.attrs["unit"] = {"diesel car": "vehicle"}
-    iam = SimpleNamespace(production_volumes=production, passenger_car_fleet=production)
-
-    assert fetch_data(iam, "Transport (cars)", ["diesel car"]) is None
-    assert fetch_data(iam, "Transport (cars) - stock", ["diesel car"]).identical(
-        production
+def test_car_stock_and_distance_use_the_same_sheet_with_scenario_units(tmp_path):
+    role = "passenger car, diesel, medium"
+    stock = make_heat_layer(role, [10.0, 20.0])
+    stock.attrs["unit"] = {role: "vehicle"}
+    distance = make_heat_layer(role, [100.0, 200.0])
+    distance.attrs["unit"] = {role: "kilometer/yr"}
+    stock_iam = SimpleNamespace(production_volumes=stock, passenger_car_fleet=stock)
+    distance_iam = SimpleNamespace(
+        production_volumes=distance, passenger_car_fleet=distance
     )
-    assert fetch_data(iam, "Transport (cars) - stock", ["different technology"]) is None
+
+    assert fetch_data(stock_iam, "Transport (cars)", [role]).identical(stock)
+    assert fetch_data(distance_iam, "Transport (cars)", [role]).identical(distance)
+
+    destination = tmp_path / "car-report.xlsx"
+    generate_summary_report(
+        [
+            {"model": "stock", "pathway": "test", "iam data": stock_iam},
+            {"model": "distance", "pathway": "test", "iam data": distance_iam},
+        ],
+        destination,
+    )
+    workbook = openpyxl.load_workbook(destination, data_only=True)
+    try:
+        assert [
+            name for name in workbook.sheetnames if name.startswith("Transport (cars)")
+        ] == ["Transport (cars)"]
+        sheet = workbook["Transport (cars)"]
+        blocks = {
+            cell.value: sheet.cell(row=4, column=cell.column).value
+            for cell in sheet[3]
+            if cell.value
+        }
+        assert blocks == {
+            "STOCK - TEST": "In-use vehicles",
+            "DISTANCE - TEST": "Vehicle-kilometers per year",
+        }
+        chart_titles = [
+            "".join(run.t for paragraph in chart.title.tx.rich.p for run in paragraph.r)
+            for chart in sheet._charts
+        ]
+        assert chart_titles == [
+            "World - Transport (cars) (In-use vehicles)",
+            "World - Transport (cars) (Vehicle-kilometers per year)",
+        ]
+    finally:
+        workbook.close()
 
 
 @pytest.mark.parametrize("kind", ["mobile", "stationary"])
