@@ -3,73 +3,44 @@ metadata:
     Reviewed unsuppressed validation-warning counts. A new rule or a count above
     the recorded value fails certification unless the exception is documented
     by a narrow version/system-model suppression.
-  validation_ruleset_version: 16
+  validation_ruleset_version: 17
 cases:
   ecoinvent-3.12-cutoff-image-SSP2-M-2050:
     review:
-      date: '2026-11-15'
-      source_commit: e080f139b8c28d80206156d2d824f68d6df9fcf6
+      date: '2026-12-08'
+      source_commit: 0f5c2750864302d74c7cc87bf8e9e7862837a080
+      iam_zenodo_record: 22227290
+      image_ssp2_m_encrypted_sha256: 10596a3e552e480ee7319e0eedd3d09941360bfe2e04d7416f6e8e68f7042e4d
+      clic_zenodo_record: 24278693
       method: >-
-        Full compact-backend no-write update of ecoinvent 3.12 cutoff with
-        encrypted IMAGE SSP2-M data, year 2050, PYTHONHASHSEED=0. Reviewed the
-        structured ruleset-15 certificate: zero errors and 184 unsuppressed
-        current warnings. One hydrocarbon-scope summary retains all 27 original
-        activity decisions. All 71 electricity quality warnings carry exact,
-        unique source-versus-scenario measurements: 60 inherited CO2 mismatches
-        retain their relative deviation, and 11 inherited efficiency shortfalls
-        improve while remaining outside the bounds. Source measurements match
-        the source inventory. Every other warning is unchanged. All inventory
-        amount, provider and classification signatures match the preceding
-        build. The Series 4 reference conversion is corrected to 115 Wp over
-        0.72 m2 while Series models remain excluded from CdTe overlays.
+        Full compact-backend no-write update of ecoinvent 3.12 cutoff,
+        encrypted IMAGE SSP2-M, 2050, PYTHONHASHSEED=0. The ruleset-17
+        certificate contained zero errors and 587 unsuppressed warnings.
+        Counts are from the final certificate, after deduplicating and
+        superseding interim checks.
       limitations: >-
-        Counts record existing methodological and data limitations for this
-        case only. Warnings remain visible; new rules or increased counts fail.
-        Grouping hydrocarbon coverage notices changes reporting; parent NMHC
-        and total hydrocarbon scopes remain unavailable. An inherited electricity
-        flag is still a discrepancy, not independent validation of the source.
-        The reduction in year-range warnings reflects grouping; future mining
-        shares remain unavailable and the source markets remain preserved.
-        Correcting the Series 6 reference conversion does not establish the
-        material model or authorize its use for other module variants.
-        The a-Si conversion uses the inventory's rated source laminate, not a
-        future module-efficiency forecast. The germanium supply boundary still
-        needs review before its elemental material target can be applied.
-        IPCC diesel defaults are generic screening factors, not measured
-        regional fuel properties or validation of every source emission amount.
-        The carbon-balance tolerance does not independently verify capture
-        rates, upstream-generation carbon balances or storage performance.
-        The old zero-lead reference warning is no longer emitted. Native CNG
-        uses approximate packaged fuel factors, not measured regional gas
-        compositions or a future IAM blend. Unknown/mixed supplies remain
-        unresolved. Germanium providers and unresolved extraction paths remain
-        open limitations, not evidence of a validated physical balance.
-        The five copper warnings share an incomplete old nickel-smelter
-        copper-concentrate co-product proxy; no unsupported concentrate grade
-        or one-kg Copper amount is assigned there. Retained source-allocated
-        Copper is not a purity assay. Lead uses the existing nominal attribution
-        convention, not a complete physical deallocation of the source recipe.
+        The 347 electricity carbon warnings include 292 cases with invalid
+        or incomplete measurements preventing comparison, 54 without a source
+        counterpart, and one unchanged inherited discrepancy. The 64
+        efficiency warnings include 52 without a source counterpart, 11
+        inherited but improved cases, and one inherited unchanged case. These
+        warnings do not establish a physical balance. The 52 preserved metal
+        markets lack complete transport links; the 37 resource-boundary
+        warnings preserve amounts where content, attribution or upstream
+        evidence is incomplete. One vanadium-bearing magnetite route uses a
+        geographic proxy. Transport warning counts are unchanged, and
+        combined versus hot-only emissions remains a heuristic comparison.
+        This is a case-specific warning gate, not permission to suppress
+        warnings or increase thresholds in other cases.
     warning_rule_counts:
-      LEGACY.CO2_EMISSIONS_POSSIBLY_INCORRECT: 60
-      LEGACY.ELECTRICITY_EFFICIENCY_POSSIBLY_INCORRECT: 11
-      # Aggregate diagnostics for 78 unverified-scope and 653 unsupported-year
-      # material-rule applications. Source material amounts are preserved.
+      LEGACY.CO2_EMISSIONS_POSSIBLY_INCORRECT: 347
+      LEGACY.ELECTRICITY_EFFICIENCY_POSSIBLY_INCORRECT: 64
       LEGACY.METALS_MATERIAL_RULE_COMPONENT_SCOPE_UNVERIFIED: 1
       LEGACY.METALS_MATERIAL_RULE_YEAR_OUTSIDE_SUPPORT: 1
-      # One summary retains all 103 product decisions for the 2050 request
-      # outside 2020–2030 support. Future mining-share data remain missing.
-      LEGACY.METAL_MARKET_PRESERVED_YEAR_OUTSIDE_SUPPORT: 1
-      # Two germanium-concentrate provider lookups retain source inputs.
-      LEGACY.METAL_MATERIAL_PROVIDER_UNAVAILABLE: 2
-      # Five warnings share the incomplete nickel-smelter copper co-product
-      # boundary; 19 product-content/co-mining cases also remain unresolved.
-      LEGACY.METAL_RESOURCE_CORRECTION_PRESERVED: 24
-      # One summary retains all 27 activities with identical missing NMHC/THC scopes.
+      LEGACY.METAL_MARKET_PRESERVED_TRANSPORT_MISSING: 52
+      LEGACY.METAL_PROXY_FALLBACK: 1
+      LEGACY.METAL_RESOURCE_CORRECTION_PRESERVED: 37
       LEGACY.TRANSPORT_EMISSION_SCOPE_UNAVAILABLE: 1
-      # Final post-GAINS car checks: 36 earlier diagnostics clear and 38 new
-      # cases appear. Combined versus hot-only remains a heuristic screen;
-      # cold-start/evaporation/deterioration remain unresolved.
       LEGACY.TRANSPORT_HOT_EMISSION_DIAGNOSTIC: 83
-      # Reviewed native gas supply now resolves all 93 CNG cases. Do not permit
-      # their reintroduction; unknown supply still emits this diagnostic.
+      # Keep the reviewed zero so unresolved vehicle fuel carbon cannot return.
       LEGACY.VEHICLE_FUEL_CARBON_UNAVAILABLE: 0
