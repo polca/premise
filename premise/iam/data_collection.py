@@ -53,6 +53,7 @@ IAM_HEATING_VARS = VARIABLES_DIR / "heat.yaml"
 IAM_FINAL_ENERGY_VARS = VARIABLES_DIR / "final_energy.yaml"
 IAM_OTHER_VARS = VARIABLES_DIR / "other.yaml"
 IAM_TRANS_ROADFREIGHT_VARS = VARIABLES_DIR / "transport_road_freight.yaml"
+IAM_TRANS_PASSENGER_RAIL_VARS = VARIABLES_DIR / "transport_passenger_rail.yaml"
 IAM_TRANS_RAILFREIGHT_VARS = VARIABLES_DIR / "transport_rail_freight.yaml"
 IAM_TRANS_SEAFREIGHT_VARS = VARIABLES_DIR / "transport_sea_freight.yaml"
 IAM_TRANS_PASS_CARS_VARS = VARIABLES_DIR / "transport_passenger_cars.yaml"
@@ -616,6 +617,14 @@ class IAMDataCollection:
             IAM_TRANS_RAILFREIGHT_VARS, variable="energy_use_aliases"
         )
 
+        passenger_rail_prod_vars = self.__get_iam_variable_labels(
+            IAM_TRANS_PASSENGER_RAIL_VARS, variable="iam_aliases"
+        )
+
+        passenger_rail_energy_vars = self.__get_iam_variable_labels(
+            IAM_TRANS_PASSENGER_RAIL_VARS, variable="energy_use_aliases"
+        )
+
         seafreight_prod_vars = self.__get_iam_variable_labels(
             IAM_TRANS_SEAFREIGHT_VARS, variable="iam_aliases"
         )
@@ -683,6 +692,8 @@ class IAMDataCollection:
                 roadfreight_intensity_vars.values(),
                 railfreight_prod_vars.values(),
                 railfreight_energy_vars.values(),
+                passenger_rail_prod_vars.values(),
+                passenger_rail_energy_vars.values(),
                 seafreight_prod_vars.values(),
                 seafreight_energy_vars.values(),
                 passenger_cars_prod_vars.values(),
@@ -911,6 +922,19 @@ class IAMDataCollection:
             sector="rail transport",
         )
 
+        # Keep the reported passenger-km and traction energy separate.
+        # There is no matching diesel-only passenger-km inventory yet.
+        self.passenger_rail_service = self.__fetch_market_data(
+            data=data,
+            input_vars=passenger_rail_prod_vars,
+            normalize=False,
+        )
+        self.passenger_rail_energy_use = self.__fetch_market_data(
+            data=data,
+            input_vars=passenger_rail_energy_vars,
+            normalize=False,
+        )
+
         self.sea_freight_fleet = self.__fetch_market_data(
             data=data,
             input_vars=seafreight_prod_vars,
@@ -1071,11 +1095,17 @@ class IAMDataCollection:
             reported_missing_variables=reported_cdr_gaps,
         )
 
-        self.road_freight_efficiencies = self.get_vehicle_efficiencies(
-            data=data,
-            production_labels=roadfreight_prod_vars,
-            energy_labels=roadfreight_energy_vars,
-            intensity_labels=roadfreight_intensity_vars,
+        # OPEN-PROM's carrier totals do not separate conventional diesel from
+        # hybrid diesel or provide size-resolved energy use.
+        self.road_freight_efficiencies = (
+            None
+            if self.model == "open-prom"
+            else self.get_vehicle_efficiencies(
+                data=data,
+                production_labels=roadfreight_prod_vars,
+                energy_labels=roadfreight_energy_vars,
+                intensity_labels=roadfreight_intensity_vars,
+            )
         )
         # we may want to limit the efficiency change for vehicles
         # as we know those won't improve a lot more in the future
@@ -1087,7 +1117,15 @@ class IAMDataCollection:
                 None, 1.25
             )
 
-        self.rail_freight_efficiencies = self.get_iam_efficiencies(
+        # OPEN-PROM's service and carrier-energy series are independent.
+        # A zero reference flow (e.g. hydrogen buses in 2020) must not borrow a
+        # different technology's trend or turn into an extreme scaling factor.
+        rail_and_bus_efficiencies = (
+            self.get_observed_transport_efficiencies
+            if self.model == "open-prom"
+            else self.get_iam_efficiencies
+        )
+        self.rail_freight_efficiencies = rail_and_bus_efficiencies(
             data=data,
             production_labels=railfreight_prod_vars,
             energy_labels=railfreight_energy_vars,
@@ -1125,7 +1163,7 @@ class IAMDataCollection:
                 None, 1.25
             )
 
-        self.bus_efficiencies = self.get_iam_efficiencies(
+        self.bus_efficiencies = rail_and_bus_efficiencies(
             data=data,
             production_labels=bus_prod_vars,
             energy_labels=bus_energy_vars,
@@ -2048,6 +2086,53 @@ class IAMDataCollection:
             return None
 
         return xr.concat(carrier_efficiencies, dim="carrier")
+
+    def get_observed_transport_efficiencies(
+        self, data: xr.DataArray, production_labels: dict, energy_labels: dict
+    ) -> Union[xr.DataArray, None]:
+        """Return 2020-relative service efficiency for observed energy/activity pairs.
+
+        :param data: IAM data indexed by region, variable and year.
+        :param production_labels: Service variables for each transport technology.
+        :param energy_labels: Corresponding energy variables, additive within a technology.
+        :return: Efficiency factors with neutral values on unsupported pairs or years.
+        """
+        available = set(data.variables.values)
+        results = []
+        for technology, labels in production_labels.items():
+            service_labels = self.__as_list(labels)
+            fuel_labels = self.__as_list(energy_labels.get(technology))
+            if not service_labels or not set(service_labels) <= available:
+                continue
+
+            values = data.sel(variables=service_labels).sum("variables", skipna=False)
+            relative = xr.ones_like(values)
+            if fuel_labels and set(fuel_labels) <= available and 2020 in data.year:
+                energy = data.sel(variables=fuel_labels).sum("variables", skipna=False)
+                usable = (
+                    np.isfinite(energy)
+                    & np.isfinite(values)
+                    & (energy > 0)
+                    & (values > 0)
+                )
+                intensity = energy.where(usable) / values.where(usable)
+                efficiency = intensity.sel(year=2020) / intensity
+                observed = np.isfinite(efficiency) & (efficiency > 0)
+                if observed.any().item():
+                    # Use the existing bounds and monotonic convention, but
+                    # condition only the observed years of this technology.
+                    adjusted = fix_efficiencies(
+                        efficiency.where(observed)
+                        .bfill("year")
+                        .ffill("year")
+                        .expand_dims(variables=[technology])
+                        .copy(deep=True),
+                        self.min_year,
+                    ).squeeze("variables", drop=True)
+                    relative = adjusted.where(observed, 1.0)
+            results.append(relative.expand_dims(variables=[technology]))
+
+        return xr.concat(results, dim="variables") if results else None
 
     def get_vehicle_efficiencies(
         self,

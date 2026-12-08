@@ -76,6 +76,17 @@ def expand_inventory_name_mapping(database, mapping):
     return result
 
 
+def open_prom_truck_provider_groups(technologies=None):
+    """Return reviewed size-specific providers' roles grouped by OPEN-PROM powertrain."""
+    if technologies is None:
+        technologies = _load_mapping_file(TRUCKS)
+    return {
+        role: powertrain
+        for powertrain, entry in technologies.items()
+        for role in entry.get("open_prom_provider_roles", ())
+    }
+
+
 @lru_cache(maxsize=64)
 def get_mapping(
     filepath: Path, var: str, model: Optional[str] = None
@@ -93,11 +104,22 @@ def get_mapping(
     """
 
     techs = _load_mapping_file(filepath)
+    aggregate_truck_groups = (
+        open_prom_truck_provider_groups(techs)
+        if model == "open-prom"
+        and var == "ecoinvent_aliases"
+        and Path(filepath).name == TRUCKS.name
+        else {}
+    )
 
     mapping: Dict[str, dict] = {}
     for key, val in techs.items():
         if var in val:
-            if model is None or model in val.get("iam_aliases", {}):
+            if (
+                model is None
+                or model in val.get("iam_aliases", {})
+                or key in aggregate_truck_groups
+            ):
                 entry = val[var]
                 if var == "ecoinvent_aliases" and isinstance(entry, dict):
                     from .clic_requirements import role_slugs
@@ -117,6 +139,11 @@ def get_mapping(
                         }
                         if role_key is not None:
                             entry["clic_role_key"] = role_key
+                if key in aggregate_truck_groups:
+                    entry = {
+                        **entry,
+                        "aggregate transport role": aggregate_truck_groups[key],
+                    }
                 mapping[key] = entry
 
     return mapping

@@ -1,9 +1,10 @@
 # mapping between premise and IAM terminology regarding rail freight transport
-# transport volumes (ES, in billion pkm/y) and energy use (FE)
+# transport volumes (OPEN-PROM annual tonne-km) and energy use (FE)
 ---
 
 train, electric:
   iam_aliases:
+    open-prom: Energy Service|Transportation|Goods Transport - Rail|Electricity
     remind: ES|Transport|Freight|Rail|Electric
     remind-eu: ES|Transport|Freight|Rail|Electric
     tiam-ucl: Distance|Transport|Rail|Freight|Electricity
@@ -30,6 +31,7 @@ train, electric:
 
 train, diesel-electric:
   iam_aliases:
+    open-prom: Energy Service|Transportation|Goods Transport - Rail|Diesel
     remind: ES|Transport|Freight|Rail|Liquids
     remind-eu: ES|Transport|Freight|Rail|Liquids
     tiam-ucl:
@@ -44,7 +46,9 @@ train, diesel-electric:
       - Distance|Transport|Freight|Rail|Freight Rail|Hybrid Liquids
       - Distance|Transport|Freight|Rail|Freight Rail|Coal
   energy_use_aliases:
-    open-prom: Final Energy|Transportation|Goods Transport - Rail|Fossil Diesel Oil
+    open-prom:
+      - Final Energy|Transportation|Goods Transport - Rail|Fossil Diesel Oil
+      - Final Energy|Transportation|Goods Transport - Rail|Biodiesel
     remind: 
       - FE|Transport|Freight|Rail|Liquids|Fossil
       - FE|Transport|Freight|Rail|Liquids|Biomass
@@ -75,6 +79,7 @@ train, diesel-electric:
 
 train, fuel cell:
   iam_aliases:
+    open-prom: Energy Service|Transportation|Goods Transport - Rail|Hydrogen
     remind: ES|Transport|Freight|Rail|Liquids|Hydrogen
     remind-eu: ES|Transport|Freight|Rail|Liquids|Hydrogen
     image: Energy Service|Transportation|Freight|Train|Hydrogen

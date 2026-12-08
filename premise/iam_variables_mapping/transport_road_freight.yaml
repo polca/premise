@@ -725,3 +725,70 @@ truck, diesel plugin hybrid, 40 metric ton:
     ecoinvent_fuel_aliases:
         fltr:
         - diesel
+
+truck, battery electric:
+  iam_aliases:
+    open-prom: Energy Service|Transportation|Goods Transport - Trucks|Electricity
+  open_prom_provider_roles:
+    - truck, battery electric, 3.5 metric ton
+    - truck, battery electric, 7.5 metric ton
+    - truck, battery electric, 18 metric ton
+    - truck, battery electric, 26 metric ton
+    - truck, battery electric, 40 metric ton
+
+truck, diesel:
+  iam_aliases:
+    open-prom: Energy Service|Transportation|Goods Transport - Trucks|Diesel
+  open_prom_provider_roles:
+    - truck, diesel, 3.5 metric ton
+    - truck, diesel, 7.5 metric ton
+    - truck, diesel, 18 metric ton
+    - truck, diesel, 26 metric ton
+    - truck, diesel, 40 metric ton
+
+truck, diesel hybrid:
+  iam_aliases:
+    open-prom: Energy Service|Transportation|Goods Transport - Trucks|Diesel Hybrid
+  open_prom_provider_roles:
+    - truck, diesel hybrid, 3.5 metric ton
+    - truck, diesel hybrid, 7.5 metric ton
+    - truck, diesel hybrid, 18 metric ton
+    - truck, diesel hybrid, 40 metric ton
+
+truck, gasoline:
+  iam_aliases:
+    open-prom: Energy Service|Transportation|Goods Transport - Trucks|Gasoline
+  open_prom_provider_roles:
+    - truck, gasoline, 3.5 metric ton
+    - truck, gasoline, 7.5 metric ton
+    - truck, gasoline, 18 metric ton
+    - truck, gasoline, 40 metric ton
+
+truck, compressed gas:
+  iam_aliases:
+    open-prom: Energy Service|Transportation|Goods Transport - Trucks|Natural Gas
+  open_prom_provider_roles:
+    - truck, compressed gas, 3.5 metric ton
+    - truck, compressed gas, 7.5 metric ton
+    - truck, compressed gas, 18 metric ton
+    - truck, compressed gas, 26 metric ton
+    - truck, compressed gas, 40 metric ton
+
+truck, liquefied petroleum gas:
+  iam_aliases:
+    open-prom: Energy Service|Transportation|Goods Transport - Trucks|Liquefied Petroleum Gas
+  open_prom_provider_roles:
+    - truck, liquefied petroleum gas, 3.5 metric ton
+    - truck, liquefied petroleum gas, 7.5 metric ton
+    - truck, liquefied petroleum gas, 18 metric ton
+    - truck, liquefied petroleum gas, 40 metric ton
+
+truck, fuel cell electric:
+  iam_aliases:
+    open-prom: Energy Service|Transportation|Goods Transport - Trucks|Hydrogen
+  open_prom_provider_roles:
+    - truck, fuel cell electric, 3.5 metric ton
+    - truck, fuel cell electric, 7.5 metric ton
+    - truck, fuel cell electric, 18 metric ton
+    - truck, fuel cell electric, 26 metric ton
+    - truck, fuel cell electric, 40 metric ton

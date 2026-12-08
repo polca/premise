@@ -3,6 +3,7 @@
 ---
 'bus, diesel':
   iam_aliases:
+    open-prom: Energy Service|Transportation|Passenger Transport - Busses|Diesel
     remind: ES|Transport|Pass|Road|Bus|Liquids
     remind-eu: ES|Transport|Pass|Road|Bus|Liquids
     tiam-ucl: Distance|Transport|Bus|Diesel|Diesel
@@ -11,7 +12,9 @@
       - Energy Service|Transportation|Passenger|Bus|Liquids|Fossil
     gcam: Distance|Transport|Pass|Road|Bus|Liquids
   energy_use_aliases:
-    open-prom: Final Energy|Transportation|Passenger Transport - Busses|Fossil Diesel Oil
+    open-prom:
+      - Final Energy|Transportation|Passenger Transport - Busses|Fossil Diesel Oil
+      - Final Energy|Transportation|Passenger Transport - Busses|Biodiesel
     remind: FE|Transport|Pass|Road|Bus|Liquids
     remind-eu: FE|Transport|Pass|Road|Bus|Liquids
     tiam-ucl: Final Energy|Transport|Bus|Diesel|Diesel
@@ -28,9 +31,12 @@
 
 'bus, gasoline':
   iam_aliases:
+    open-prom: Energy Service|Transportation|Passenger Transport - Busses|Gasoline
     tiam-ucl: Distance|Transport|Bus|Gasoline|Gasoline
   energy_use_aliases:
-    open-prom: Final Energy|Transportation|Passenger Transport - Busses|Fossil Gasoline
+    open-prom:
+      - Final Energy|Transportation|Passenger Transport - Busses|Fossil Gasoline
+      - Final Energy|Transportation|Passenger Transport - Busses|Biogasoline
     tiam-ucl: Final Energy|Transport|Bus|Gasoline|Gasoline
   ecoinvent_aliases:
     fltr:
@@ -55,13 +61,16 @@
 
 'bus, compressed gas':
   iam_aliases:
+    open-prom: Energy Service|Transportation|Passenger Transport - Busses|Natural Gas
     remind: ES|Transport|Pass|Road|Bus|Gases
     remind-eu: ES|Transport|Pass|Road|Bus|Gases
     tiam-ucl: Distance|Transport|Bus|Natural Gas|Natural Gas
     image: Energy Service|Transportation|Passenger|Bus|Gases
     gcam: Distance|Transport|Pass|Road|Bus|NG
   energy_use_aliases:
-    open-prom: Final Energy|Transportation|Passenger Transport - Busses|Natural Gas
+    open-prom:
+      - Final Energy|Transportation|Passenger Transport - Busses|Natural Gas
+      - Final Energy|Transportation|Passenger Transport - Busses|Biogas
     remind: FE|Transport|Pass|Road|Bus|Gases
     remind-eu: FE|Transport|Pass|Road|Bus|Gases
     tiam-ucl: Final Energy|Transport|Bus|Natural Gas|Natural Gas
@@ -76,6 +85,7 @@
 
 'bus, liquefied petroleum gas':
     iam_aliases:
+        open-prom: Energy Service|Transportation|Passenger Transport - Busses|Liquefied Petroleum Gas
         tiam-ucl: Distance|Transport|Bus|Liquefied Petroleum Gas|Liquefied Petroleum Gas
     energy_use_aliases:
         open-prom: Final Energy|Transportation|Passenger Transport - Busses|Liquefied Petroleum Gas
@@ -89,6 +99,7 @@
 
 'bus, fuel cell':
   iam_aliases:
+    open-prom: Energy Service|Transportation|Passenger Transport - Busses|Hydrogen
     remind: ES|Transport|Pass|Road|Bus|FCEV
     remind-eu: ES|Transport|Pass|Road|Bus|FCEV
     tiam-ucl: Distance|Transport|Bus|Hydrogen Fuel Cell|Bus Hydrogen
@@ -109,6 +120,7 @@
       - hydrogen
 'bus, battery electric':
   iam_aliases:
+    open-prom: Energy Service|Transportation|Passenger Transport - Busses|Electricity
     remind: ES|Transport|Pass|Road|Bus|BEV
     remind-eu: ES|Transport|Pass|Road|Bus|BEV
     image: Energy Service|Transportation|Passenger|Bus|Electricity

@@ -72,7 +72,7 @@
      - Yes
      - Yes
      - Yes
-     - No
+     - Yes
    * - Passenger cars
      - Yes
      - Yes
@@ -90,7 +90,7 @@
      - Yes
      - Yes
      - No
-     - No
+     - Yes
    * - Two-wheelers
      - Yes
      - Yes
@@ -108,7 +108,7 @@
      - Yes
      - Yes
      - No
-     - No
+     - Yes
    * - Sea freight
      - Yes
      - Yes

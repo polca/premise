@@ -1,10 +1,16 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+import xarray as xr
 import yaml
 
 import premise.transport.transport as transport_module
+from premise.iam.data_collection import IAMDataCollection
+from premise.inventory.activity_maps import get_mapping, open_prom_truck_provider_groups
+from premise.inventory.clic_requirements import applicable_roles
 from premise.transport import Transport
+from premise.transport.transport import get_vehicles_mapping
 
 MAPPING = (
     Path(__file__).parents[1]
@@ -165,3 +171,184 @@ def test_transport_relink_scans_legacy_market_names_by_membership():
     assert matching["product"] == "transport, freight, lorry"
     assert matching["location"] == "EUR"
     assert skipped_by_dataset_unit["name"] == "old freight market"
+
+
+@pytest.mark.parametrize(
+    ("mapping_file", "mode", "expected"),
+    [
+        (
+            "transport_rail_freight.yaml",
+            "Goods Transport - Rail",
+            {
+                "train, electric": ("Electricity", ["Electricity"]),
+                "train, diesel-electric": (
+                    "Diesel",
+                    ["Fossil Diesel Oil", "Biodiesel"],
+                ),
+                "train, fuel cell": ("Hydrogen", ["Hydrogen"]),
+            },
+        ),
+        (
+            "transport_passenger_rail.yaml",
+            "Passenger Transport - Rail",
+            {
+                "passenger train, electric": ("Electricity", ["Electricity"]),
+                "passenger train, diesel": (
+                    "Diesel",
+                    ["Fossil Diesel Oil", "Biodiesel"],
+                ),
+            },
+        ),
+        (
+            "transport_bus.yaml",
+            "Passenger Transport - Busses",
+            {
+                "bus, diesel": ("Diesel", ["Fossil Diesel Oil", "Biodiesel"]),
+                "bus, gasoline": ("Gasoline", ["Fossil Gasoline", "Biogasoline"]),
+                "bus, compressed gas": ("Natural Gas", ["Natural Gas", "Biogas"]),
+                "bus, liquefied petroleum gas": (
+                    "Liquefied Petroleum Gas",
+                    ["Liquefied Petroleum Gas"],
+                ),
+                "bus, fuel cell": ("Hydrogen", ["Hydrogen"]),
+                "bus, battery electric": ("Electricity", ["Electricity"]),
+            },
+        ),
+    ],
+)
+def test_open_prom_service_aliases_pair_activity_and_energy(
+    mapping_file, mode, expected
+):
+    """Activity and energy have different units and cannot stand in for each other."""
+    mapping = yaml.safe_load(
+        MAPPING.with_name(mapping_file).read_text(encoding="utf-8")
+    )
+    for technology, (service, fuels) in expected.items():
+        assert mapping[technology]["iam_aliases"]["open-prom"] == (
+            f"Energy Service|Transportation|{mode}|{service}"
+        )
+        energy = mapping[technology]["energy_use_aliases"]["open-prom"]
+        assert ([energy] if isinstance(energy, str) else energy) == [
+            f"Final Energy|Transportation|{mode}|{fuel}" for fuel in fuels
+        ]
+
+
+def test_open_prom_passenger_rail_loads_separate_service_and_energy(tmp_path):
+    (tmp_path / "open-prom_reference.csv").write_text(
+        "Model,Scenario,Region,Variable,Unit,2020,2050\n"
+        "OPEN-PROM,reference,DEU,Energy Service|Transportation|Passenger Transport - Rail|Electricity,person kilometer/yr,30e9,45e9\n"
+        "OPEN-PROM,reference,DEU,Energy Service|Transportation|Passenger Transport - Rail|Diesel,person kilometer/yr,10e9,5e9\n"
+        "OPEN-PROM,reference,DEU,Final Energy|Transportation|Passenger Transport - Rail|Electricity,EJ/yr,0.05,0.07\n"
+        "OPEN-PROM,reference,DEU,Final Energy|Transportation|Passenger Transport - Rail|Fossil Diesel Oil,EJ/yr,0.02,0.01\n"
+        "OPEN-PROM,reference,DEU,Final Energy|Transportation|Passenger Transport - Rail|Biodiesel,EJ/yr,0.001,0.003\n",
+        encoding="utf-8",
+    )
+
+    iam = IAMDataCollection(
+        model="open-prom",
+        pathway="reference",
+        year=2050,
+        filepath_iam_files=tmp_path,
+        key=None,
+    )
+
+    electric = "passenger train, electric"
+    diesel = "passenger train, diesel"
+    service = iam.passenger_rail_service.sel(region="DEU", year=2050)
+    energy = iam.passenger_rail_energy_use.sel(region="DEU", year=2050)
+    assert service.attrs["unit"] == dict.fromkeys(
+        (electric, diesel), "person kilometer/yr"
+    )
+    assert energy.attrs["unit"] == dict.fromkeys((electric, diesel), "EJ/yr")
+    assert service.sel(variables=electric).item() == 45e9
+    assert service.sel(variables=diesel).item() == 5e9
+    assert energy.sel(variables=electric).item() == pytest.approx(0.07)
+    assert energy.sel(variables=diesel).item() == pytest.approx(0.013)
+    assert iam.rail_freight_fleet is None
+
+
+def test_observed_transport_efficiency_requires_service_and_energy_in_2020():
+    """No other powertrain or year can stand in for missing 2020 fuel use."""
+    iam = object.__new__(IAMDataCollection)
+    iam.min_year = 2015
+    data = xr.DataArray(
+        [
+            [[0, 100, 100, 160], [100, 100, 100, 160]],  # diesel service
+            [[1, 3, 0, 2], [3, 3, 3, 2]],  # fossil diesel
+            [[0, 1, 0, 2], [1, 0, 1, 2]],  # biodiesel
+            [[0, 5, 10, 50], [0, 0, 20, 70]],  # emerging H2 service
+            [[0, 0, 2, 4], [0, 1, 2, 3]],  # emerging H2 fuel
+        ],
+        dims=("variables", "region", "year"),
+        coords={
+            "variables": [
+                "diesel service",
+                "fossil diesel",
+                "biodiesel",
+                "H2 service",
+                "H2",
+            ],
+            "region": ["DEU", "FRA"],
+            "year": [2015, 2020, 2030, 2050],
+        },
+    )
+    result = iam.get_observed_transport_efficiencies(
+        data,
+        production_labels={"diesel": "diesel service", "hydrogen": "H2 service"},
+        energy_labels={"diesel": ["fossil diesel", "biodiesel"], "hydrogen": "H2"},
+    )
+
+    assert result.sel(
+        variables="diesel", region="DEU"
+    ).values.tolist() == pytest.approx([1, 1, 1, 1.6])
+    assert result.sel(variables="hydrogen").values.tolist() == [
+        [1, 1, 1, 1],
+        [1, 1, 1, 1],
+    ]
+
+
+def test_open_prom_aggregate_truck_activity_selects_reviewed_sized_providers():
+    groups = open_prom_truck_provider_groups()
+    mapping = get_mapping(MAPPING, "ecoinvent_aliases", model="open-prom")
+    only_electric = xr.DataArray(
+        [[1.0, 0.0]],
+        dims=("year", "variables"),
+        coords={
+            "year": [2050],
+            "variables": ["truck, battery electric", "truck, diesel"],
+        },
+    )
+    scenario = {
+        "year": 2050,
+        "iam data": SimpleNamespace(road_freight_fleet=only_electric),
+    }
+
+    assert set(mapping) == set(groups)
+    assert set(applicable_roles("trucks", mapping, scenario)) == {
+        role
+        for role, powertrain in groups.items()
+        if powertrain == "truck, battery electric"
+    }
+    transport = object.__new__(Transport)
+    transport.vehicle_map = {
+        "truck, battery electric, 18 metric ton": [{"name": "18-ton BEV"}],
+        "truck, battery electric, 40 metric ton": [{"name": "40-ton BEV"}],
+        "truck, diesel, 40 metric ton": [{"name": "40-ton diesel"}],
+    }
+    providers = transport.aggregate_open_prom_truck_providers()
+    assert [provider["name"] for provider in providers["truck, battery electric"]] == [
+        "18-ton BEV",
+        "40-ton BEV",
+    ]
+    assert providers["truck, diesel"] == [{"name": "40-ton diesel"}]
+    assert not providers["truck, diesel hybrid"]
+
+
+def test_open_prom_truck_relink_only_targets_generic_markets():
+    legacy_markets = get_vehicles_mapping()["truck"]["old"]
+    assert {
+        name for name, labels in legacy_markets.items() if "open-prom" in labels
+    } == {
+        "market for transport, freight, lorry, unspecified",
+        "market group for transport, freight, lorry, unspecified",
+    }

@@ -107,7 +107,15 @@ def applicable_roles(sector, definitions, scenario):
             values = np.asarray(array.sel(variables=variable).values)
             if np.any(np.isfinite(values) & (values != 0)):
                 applicable.add(str(variable))
-    return tuple(role for role in definitions if role in applicable)
+    return tuple(
+        role
+        for role, entry in definitions.items()
+        if role in applicable
+        or (
+            isinstance(entry, dict)
+            and entry.get("aggregate transport role") in applicable
+        )
+    )
 
 
 def active_role_bindings(source_files):

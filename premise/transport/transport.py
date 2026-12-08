@@ -11,7 +11,7 @@ import numpy as np
 import yaml
 from wurst import searching as ws
 
-from ..inventory.activity_maps import InventorySet
+from ..inventory.activity_maps import InventorySet, open_prom_truck_provider_groups
 from ..core.filesystem_constants import DATA_DIR
 from ..core.logger import create_logger
 from ..reporting.provenance import record_change_event
@@ -249,6 +249,15 @@ class Transport(BaseTransformation):
         """Activate explicit static battery-mass contracts for this vehicle family."""
         return convert_battery_mass_inputs(self.database, self.vehicle_type)
 
+    def aggregate_open_prom_truck_providers(self) -> dict:
+        """Group the existing truck inventories without inventing IAM size shares."""
+        groups = open_prom_truck_provider_groups()
+        mapping = {powertrain: [] for powertrain in groups.values()}
+        for role, providers in self.vehicle_map.items():
+            if role in groups:
+                mapping[groups[role]].extend(providers)
+        return mapping
+
     def create_vehicle_markets(self) -> list:
         """
         Create vehicle market (fleet average) datasets.
@@ -258,17 +267,26 @@ class Transport(BaseTransformation):
         reference_product = self.mapping[self.vehicle_type]["name"]
         unit = self.mapping[self.vehicle_type]["unit"]
 
+        aggregate_open_prom_trucks = (
+            self.vehicle_type == "truck" and self.model == "open-prom"
+        )
+        fleet_mapping = (
+            self.aggregate_open_prom_truck_providers()
+            if aggregate_open_prom_trucks
+            else self.vehicle_map
+        )
+
         self.process_and_add_markets(
             name=name,
             reference_product=reference_product,
             unit=unit,
-            mapping=self.vehicle_map,
+            mapping=fleet_mapping,
             system_model=self.system_model,
             production_volumes=self.iam_data.production_volumes,
         )
 
-        # if trucks, build size-specific markets
-        if self.vehicle_type == "truck":
+        # OPEN-PROM reports no size-specific truck activity.
+        if self.vehicle_type == "truck" and not aggregate_open_prom_trucks:
             for size in self.mapping[self.vehicle_type]["sizes"]:
                 new_name = f"{name}, {size}"
                 production_volumes = self.iam_data.production_volumes.sel(
@@ -363,7 +381,9 @@ class Transport(BaseTransformation):
                     ):
                         continue
 
-                    new_name = legacy_markets[exc["name"]][self.model]
+                    new_name = legacy_markets[exc["name"]].get(self.model)
+                    if new_name is None:
+                        continue
                     resolved_name, resolved_location = (
                         self._find_available_transport_market(
                             dataset=dataset,

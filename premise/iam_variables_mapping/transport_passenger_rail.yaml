@@ -1,0 +1,14 @@
+# Reported passenger-km and final energy. No life-cycle inventory bindings.
+passenger train, electric:
+  iam_aliases:
+    open-prom: Energy Service|Transportation|Passenger Transport - Rail|Electricity
+  energy_use_aliases:
+    open-prom: Final Energy|Transportation|Passenger Transport - Rail|Electricity
+
+passenger train, diesel:
+  iam_aliases:
+    open-prom: Energy Service|Transportation|Passenger Transport - Rail|Diesel
+  energy_use_aliases:
+    open-prom:
+      - Final Energy|Transportation|Passenger Transport - Rail|Fossil Diesel Oil
+      - Final Energy|Transportation|Passenger Transport - Rail|Biodiesel

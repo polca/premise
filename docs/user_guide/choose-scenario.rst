@@ -38,6 +38,30 @@ types or adjusting their land use. Forest-residue and used-cooking-oil
 routes can still be regionalized, and the reported fuel mixes can still
 be used. Other sector updates depend on the variables in the export.
 
+For freight rail and buses, Premise uses technology-specific annual tonne-km
+and passenger-km from the adapter to weight the fleet. Final energy by fuel
+is used separately for efficiency trends. Fossil and biofuel blends are
+counted together for the relevant powertrain. Without positive activity and
+energy in both 2020 and the target year, the underlying efficiency is kept.
+No fleet mix is inferred from fuel use when service is unreported.
+
+For passenger rail, Premise reads absolute passenger-km for electric and
+diesel trains as ``passenger_rail_service`` and the corresponding traction
+energy as ``passenger_rail_energy_use`` on the IAM data. Diesel traction
+includes both fossil diesel and biodiesel. These data do not update
+passenger-train inventories or create a passenger rail market. The existing
+diesel freight inventory has a different service unit and is not used as a
+substitute for a diesel passenger train.
+
+OPEN-PROM also supplies one all-size truck market per region using reported
+tonne-km by powertrain. Existing inventory providers represent the mix within
+each powertrain, weighted by their source production volumes when available.
+OPEN-PROM does not supply a truck size split or separate conventional and
+hybrid diesel energy. Premise does not create size-specific truck markets
+or use these fuel totals to scale individual truck efficiencies. Only generic
+all-truck markets are relinked. Size-, fuel- and emission-standard-specific
+links retain their original markets.
+
 Battery technology assumptions
 -------------------------------
 

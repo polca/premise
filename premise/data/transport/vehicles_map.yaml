@@ -15,6 +15,7 @@ train:
       tiam-ucl: market for transport, freight, train
       witch: market for transport, freight, train
       gcam: market for transport, freight, train
+      open-prom: market for transport, freight, train
     market for transport, freight, train, fleet average:
       remind: market for transport, freight, train
       remind-eu: market for transport, freight, train
@@ -22,6 +23,7 @@ train:
       tiam-ucl: market for transport, freight, train
       witch: market for transport, freight, train
       gcam: market for transport, freight, train
+      open-prom: market for transport, freight, train
     market group for transport, freight, train, fleet average:
       remind: market for transport, freight, train
       remind-eu: market for transport, freight, train
@@ -29,6 +31,7 @@ train:
       tiam-ucl: market for transport, freight, train
       witch: market for transport, freight, train
       gcam: market for transport, freight, train
+      open-prom: market for transport, freight, train
     market group for transport, freight train:
       remind: market for transport, freight, train
       remind-eu: market for transport, freight, train
@@ -36,6 +39,7 @@ train:
       tiam-ucl: market for transport, freight, train
       witch: market for transport, freight, train
       gcam: market for transport, freight, train
+      open-prom: market for transport, freight, train
 two-wheeler:
   sizes:
     - motorbike
@@ -528,6 +532,7 @@ truck:
       tiam-ucl: market for transport, freight, lorry
       witch: market for transport, freight, lorry
       gcam: market for transport, freight, lorry
+      open-prom: market for transport, freight, lorry
     market group for transport, freight, lorry, diesel, unspecified:
       remind: market for transport, freight, lorry
       remind-eu: market for transport, freight, lorry
@@ -542,6 +547,7 @@ truck:
       tiam-ucl: market for transport, freight, lorry
       witch: market for transport, freight, lorry
       gcam: market for transport, freight, lorry
+      open-prom: market for transport, freight, lorry
 powertrain:
   fuel cell electric: FCEV
   battery electric - opportunity charging: BEV-opp
