@@ -16,6 +16,7 @@ from numpy import ndarray
 
 from ..inventory.activity_maps import GAINS_MAPPING, get_mapping
 from ..core.filesystem_constants import DATA_DIR
+from ..iam.data_collection import GAINS_SHARED_REGIONS_ATTR
 from ..iam.geomap import Geomap
 from ..core.logger import create_logger
 from ..reporting.provenance import record_change_event
@@ -266,9 +267,9 @@ class Emissions(BaseTransformation):
 
         has_world = "World" in data.coords["region"].values
         regional_data = data.drop_sel(region="World") if has_world else data
-        world_data = regional_data.sum(dim="region", skipna=True).expand_dims(
-            region=["World"]
-        )
+        world_data = regional_data.sum(
+            dim="region", skipna=True, min_count=1
+        ).expand_dims(region=["World"])
 
         if has_world:
             data = data.drop_sel(region="World")
@@ -280,6 +281,7 @@ class Emissions(BaseTransformation):
         def _safe_divide(x):
             return xr.where((np.isnan(x)) | (x == 0), 1, x)
 
+        shared_regions = data.attrs.get(GAINS_SHARED_REGIONS_ATTR, {})
         data = self.add_world_region(data)
         base = data.sel(year=2020, method="nearest")
 
@@ -292,6 +294,18 @@ class Emissions(BaseTransformation):
 
         # replace 0 values with 1
         data = xr.where((np.isnan(data)) | (data == 0), 1, data)
+
+        # Expand shared trends only after calculating the World factor from
+        # the original absolute emissions, with each source counted once.
+        if shared_regions:
+            groups, targets = zip(
+                *(
+                    (group, target)
+                    for group in data.region.values
+                    for target in shared_regions.get(group, (group,))
+                )
+            )
+            data = data.sel(region=list(groups)).assign_coords(region=list(targets))
 
         return data
 

@@ -62,6 +62,7 @@ IAM_TRANS_TWO_WHEELERS_VARS = VARIABLES_DIR / "transport_two_wheelers.yaml"
 VEHICLES_MAP = DATA_DIR / "transport" / "vehicles_map.yaml"
 CROPS_PROPERTIES = VARIABLES_DIR / "crops.yaml"
 GAINS_GEO_MAP = VARIABLES_DIR / "gains_regions.yaml"
+GAINS_SHARED_REGIONS_ATTR = "gains_shared_regions"
 COAL_POWER_PLANTS_DATA = DATA_DIR / "electricity" / "coal_power_emissions_2012_v1.csv"
 BATTERY_MOBILE_SCENARIO_DATA = DATA_DIR / "battery" / "mobile_scenarios.csv"
 BATTERY_STATIONARY_SCENARIO_DATA = DATA_DIR / "battery" / "stationary_scenarios.csv"
@@ -239,12 +240,44 @@ def get_gains_IAM_data(model, gains_scenario):
     # rather than relying on xarray's changing alignment defaults.
     arr = xr.concat(list_arrays, dim="pollutant", join="outer")
 
-    geo_map = load_yaml_cached(GAINS_GEO_MAP)
+    return _map_gains_regions(arr, load_yaml_cached(GAINS_GEO_MAP), model)
 
-    arr.coords["region"] = [geo_map[v][model] for v in arr.region.values]
-    arr = arr.drop_duplicates(dim="region")
 
-    return arr
+def _map_gains_regions(data: xr.DataArray, geo_map: dict, model: str) -> xr.DataArray:
+    """Sum absolute emissions for disjoint IAM region groups.
+
+    Keep each shared GAINS series in a single group until the emissions
+    transformation converts absolute totals to scaling factors.
+    """
+    sources_by_group = {}
+    group_by_target = {}
+    for source in data.region.values:
+        mapping = geo_map[source][model]
+        targets = (mapping,) if isinstance(mapping, str) else tuple(sorted(set(mapping)))
+        if not targets:
+            raise ValueError(f"No GAINS region targets for {source!r} in {model!r}.")
+        for target in targets:
+            if group_by_target.setdefault(target, targets) != targets:
+                raise ValueError(
+                    f"Overlapping GAINS region groups for {model!r}: {target!r}."
+                )
+        sources_by_group.setdefault(targets, []).append(source)
+
+    shared = {}
+    groups = []
+    for targets, sources in sources_by_group.items():
+        if len(targets) == 1:
+            group = targets[0]
+        else:
+            group = f"GAINS:{'+'.join(targets)}"
+            shared[group] = targets
+        values = data.sel(region=sources).sum("region", skipna=True, min_count=1)
+        groups.append(values.expand_dims(region=[group]))
+
+    result = xr.concat(groups, dim="region").transpose(*data.dims)
+    if shared:
+        result.attrs[GAINS_SHARED_REGIONS_ATTR] = shared
+    return result
 
 
 def fix_efficiencies(data: xr.DataArray, min_year: int) -> xr.DataArray:

@@ -2,6 +2,7 @@
 
 import json
 from contextlib import nullcontext
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -9,6 +10,7 @@ import pytest
 import xarray as xr
 
 from premise.iam import data_collection as module
+from premise.emissions.emissions import Emissions
 
 
 @pytest.fixture
@@ -83,3 +85,47 @@ def test_gains_outer_alignment_preserves_observations_and_missing_coverage(
                             pollutant=pollutant, region=region, sector=sector
                         ).values
                     ).all()
+
+
+def test_gains_merges_absolute_totals_and_shares_only_factors():
+    source = xr.DataArray(
+        [[100.0, 50.0], [300.0, 270.0], [500.0, 100.0]],
+        coords={"region": ["A", "B", "C"], "year": [2020, 2050]},
+        dims=("region", "year"),
+    )
+    geo_map = {
+        "A": {"model": "North"},
+        "B": {"model": "North"},
+        "C": {"model": ["West1", "West2"]},
+    }
+    mapped = module._map_gains_regions(source, geo_map, "model")
+
+    np.testing.assert_allclose(mapped.sel(region="North"), [400, 320])
+    assert not {"West1", "West2"}.intersection(mapped.region.values)
+    xr.testing.assert_allclose(mapped.sum("region"), source.sum("region"))
+
+    emissions = SimpleNamespace(year=2050, add_world_region=Emissions.add_world_region)
+    factors = Emissions.prepare_data(emissions, mapped)
+    assert set(factors.region.values) == {"North", "West1", "West2", "World"}
+    assert factors.sel(region="North").item() == pytest.approx(320 / 400)
+    assert factors.sel(region="West1").item() == pytest.approx(100 / 500)
+    assert factors.sel(region="West2").item() == pytest.approx(100 / 500)
+    assert factors.sel(region="World").item() == pytest.approx(420 / 900)
+
+
+def test_gains_group_totals_preserve_missing_coverage():
+    source = xr.DataArray(
+        [[np.nan, 10.0], [np.nan, np.nan]],
+        coords={"region": ["A", "B"], "year": [2020, 2050]},
+        dims=("region", "year"),
+    )
+    geo_map = {"A": {"model": "North"}, "B": {"model": "North"}}
+    mapped = module._map_gains_regions(source, geo_map, "model")
+    np.testing.assert_allclose(mapped.sel(region="North"), [np.nan, 10.0])
+
+
+def test_gains_rejects_overlapping_target_groups_without_allocation():
+    source = xr.DataArray([10, 20], coords={"region": ["A", "B"]}, dims="region")
+    geo_map = {"A": {"model": ["West1", "West2"]}, "B": {"model": "West2"}}
+    with pytest.raises(ValueError, match="Overlapping GAINS region groups.*West2"):
+        module._map_gains_regions(source, geo_map, "model")
