@@ -266,3 +266,27 @@ def test_fuel_carbon_update_can_use_marginal_technology_shares():
 
     assert fossil["amount"] == 10.0
     assert len(consumer["exchanges"]) == 2
+
+
+def test_open_prom_biofuels_keep_crop_background_and_regionalize_residues(capsys):
+    """A missing OPEN-PROM crop crosswalk must not imply a crop selection."""
+    crop = {"name": "farming and supply of rapeseed", "location": "RER"}
+    residue = {"name": "supply of forest residue", "location": "RER"}
+    waste_oil = {"name": "supply and refining of waste cooking oil", "location": "RER"}
+    fuels = object.__new__(Fuels)
+    fuels.model, fuels.regions = "open-prom", ["DEU", "World"]
+    fuels.database = [crop, residue, waste_oil]
+    fuels.iam_data = SimpleNamespace(production_volumes=object())
+    calls = []
+    fuels.process_and_add_activities = lambda **kwargs: calls.append(kwargs)
+
+    fuels.generate_biofuel_activities()
+
+    assert [call["mapping"] for call in calls] == [
+        {"forest residues": [residue]},
+        {"used cooking oil": [waste_oil]},
+    ]
+    assert all(call["regions"] == fuels.regions for call in calls)
+    assert all("efficiency_adjustment_fn" not in call for call in calls)
+    assert crop["location"] == "RER"
+    assert "Keeping background crop-based biofuel suppliers" in capsys.readouterr().out

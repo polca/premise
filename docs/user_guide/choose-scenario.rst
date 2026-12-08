@@ -21,6 +21,23 @@ Use :doc:`/getting_started/first-scenario` for a complete example. Differences
 between models can reflect sector coverage, resolution and assumptions;
 matching a scenario label does not guarantee equivalent modelling boundaries.
 
+Local OPEN-PROM scenarios
+-------------------------
+
+Use model identifier ``open-prom`` with a local postprom export prepared
+using the OPEN-PROM adapter of `iam-prep-for-premise
+<https://github.com/romainsacchi/iam-preprocessor>`_. The adapter normalizes annual
+energy flows to EJ/yr, retains reported carbon removal and removes the
+overlapping ``EU`` aggregate while preserving its member countries and
+``World``. Name the prepared scenario file ``open-prom_<pathway>.csv`` and
+set the scenario's ``filepath`` to the containing directory.
+
+Where an OPEN-PROM crop-to-region mapping is unavailable, Premise retains
+background crop-based biofuel suppliers rather than assuming regional crop
+types or adjusting their land use. Forest-residue and used-cooking-oil
+routes can still be regionalized, and the reported fuel mixes can still
+be used. Other sector updates depend on the variables in the export.
+
 Battery technology assumptions
 -------------------------------
 

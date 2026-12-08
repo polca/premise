@@ -1,6 +1,7 @@
 import pandas as pd
 import pytest
 
+from premise.database.new_database import check_scenarios
 from premise.iam.data_collection import IAMDataCollection
 
 
@@ -68,8 +69,22 @@ def test_iam_reader_accepts_optional_single_run_labels(tmp_path, extension, labe
 def test_iam_reader_rejects_multiple_run_labels(
     tmp_path, extension, labels, regions, conflict
 ):
-    with pytest.raises(ValueError, match="contains multiple models or scenarios") as error:
+    with pytest.raises(
+        ValueError, match="contains multiple models or scenarios"
+    ) as error:
         read_iam_file(tmp_path, extension, regions=regions, **labels)
     message = str(error.value)
     assert f"image_custom-filename.{extension}" in message
     assert conflict in message
+
+
+def test_open_prom_local_pathway_is_admitted(tmp_path):
+    (tmp_path / "open-prom_reference.csv").touch()
+    scenario = {
+        "model": "OPEN-PROM",
+        "pathway": "reference",
+        "year": 2050,
+        "filepath": tmp_path,
+    }
+
+    assert check_scenarios(scenario, key=None)["model"] == "open-prom"

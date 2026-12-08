@@ -18,23 +18,15 @@ class BiofuelsMixin:
         Create region-specific biofuel datasets.
         Update the conversion efficiency.
         """
-        region_to_climate = fetch_mapping(REGION_CLIMATE_MAP)[self.model]
-        region_to_oil_feedstock = fetch_mapping(REGION_BIODIESEL_FEEDSTOCK_MAP).get(
-            self.model, {}
+        climate_mapping = fetch_mapping(REGION_CLIMATE_MAP)
+        # OPEN-PROM reports biofuel production, but does not have a reviewed
+        # crop/climate crosswalk. Keep background crop suppliers rather than
+        # inferring feedstocks from another IAM's regions.
+        region_to_climate = (
+            climate_mapping.get(self.model)
+            if self.model == "open-prom"
+            else climate_mapping[self.model]
         )
-        region_to_bioethanol_feedstock = fetch_mapping(
-            REGION_BIOETHANOL_FEEDSTOCK_MAP
-        ).get(self.model, {})
-        crop_types = list(crops_props.keys())
-        climates = set(region_to_climate.values())
-
-        climate_to_crop_type = {
-            clim: {
-                crop_type: crops_props[crop_type]["crop_type"][self.model][clim]
-                for crop_type in crop_types
-            }
-            for clim in climates
-        }
 
         biofuel_activities = fetch_mapping(BIOFUEL_SOURCES)
 
@@ -68,6 +60,30 @@ class BiofuelsMixin:
             regions=self.regions,
             production_volumes=self.iam_data.production_volumes,
         )
+
+        if region_to_climate is None:
+            print(
+                "No OPEN-PROM biofuel crop/climate mapping is available. "
+                "Keeping background crop-based biofuel suppliers."
+            )
+            return
+
+        region_to_oil_feedstock = fetch_mapping(REGION_BIODIESEL_FEEDSTOCK_MAP).get(
+            self.model, {}
+        )
+        region_to_bioethanol_feedstock = fetch_mapping(
+            REGION_BIOETHANOL_FEEDSTOCK_MAP
+        ).get(self.model, {})
+        crop_types = list(crops_props.keys())
+        climates = set(region_to_climate.values())
+
+        climate_to_crop_type = {
+            clim: {
+                crop_type: crops_props[crop_type]["crop_type"][self.model][clim]
+                for crop_type in crop_types
+            }
+            for clim in climates
+        }
 
         skip_crop_types = {"oil"} | set(region_to_bioethanol_feedstock.keys())
 
