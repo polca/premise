@@ -268,26 +268,77 @@ def test_fuel_carbon_update_can_use_marginal_technology_shares():
     assert len(consumer["exchanges"]) == 2
 
 
-@pytest.mark.parametrize("model", ["open-prom", "synthetic-without-crop-crosswalk"])
-def test_biofuels_keep_crop_background_and_regionalize_residues(capsys, model):
-    """A missing crop crosswalk must not imply a crop selection."""
-    crop = {"name": "farming and supply of rapeseed", "location": "RER"}
-    residue = {"name": "supply of forest residue", "location": "RER"}
-    waste_oil = {"name": "supply and refining of waste cooking oil", "location": "RER"}
+def test_open_prom_biofuel_configuration_covers_reported_regions():
+    from premise.fuels.config import (
+        BIOFUEL_SOURCES,
+        REGION_BIODIESEL_FEEDSTOCK_MAP,
+        REGION_BIOETHANOL_FEEDSTOCK_MAP,
+        REGION_CLIMATE_MAP,
+    )
+    from premise.fuels.utils import fetch_mapping, get_crops_properties
+    from premise.geomap import Geomap
+
+    regions = set(Geomap.fetch_topology("open-prom")) - {"EU", "World"}
+    climates = fetch_mapping(REGION_CLIMATE_MAP)["open-prom"]
+    oil = fetch_mapping(REGION_BIODIESEL_FEEDSTOCK_MAP)["open-prom"]
+    ethanol = fetch_mapping(REGION_BIOETHANOL_FEEDSTOCK_MAP)["open-prom"]
+    activities = fetch_mapping(BIOFUEL_SOURCES)
+
+    assert set(climates) == regions
+    assert set(climates.values()) == {"temperate", "tropical"}
+    assert set(oil) <= regions
+    assert set(oil.values()) <= set(activities["oil"])
+    for family, mapping in ethanol.items():
+        options = set(activities[family])
+        if family == "grain":
+            options.add("wheat_rye")  # The existing inventory route uses wheat.
+        assert set(mapping) <= regions
+        assert set(mapping.values()) <= options
+    for family, properties in get_crops_properties().items():
+        defaults = properties["crop_type"]["open-prom"]
+        assert set(defaults) == set(climates.values())
+        assert set(defaults.values()) <= set(activities[family])
+        assert "open-prom" not in properties.get("land_use", {})
+        assert "open-prom" not in properties.get("land_use_change", {})
+
+
+def test_open_prom_biofuels_use_mapped_crop_and_residue_routes():
+    from premise.fuels.config import BIOFUEL_SOURCES, REGION_CLIMATE_MAP
+    from premise.fuels.utils import fetch_mapping
+
+    templates = fetch_mapping(BIOFUEL_SOURCES)
+    families = {
+        "oil": ["rapeseed", "soybean", "palm oil", "used cooking oil"],
+        "sugar": ["sugarbeet", "sugarcane"],
+        "wood": ["forest residues"],
+    }
     fuels = object.__new__(Fuels)
-    fuels.model, fuels.regions = model, ["DEU", "World"]
-    fuels.database = [crop, residue, waste_oil]
-    fuels.iam_data = SimpleNamespace(production_volumes=object())
+    fuels.model = "open-prom"
+    fuels.regions = [*fetch_mapping(REGION_CLIMATE_MAP)[fuels.model], "World"]
+    fuels.iam_data = SimpleNamespace(
+        production_volumes=object(), land_use=None, land_use_change=None
+    )
+    fuels.database = [
+        {"name": templates[family][role][0], "location": "RER"}
+        for family, roles in families.items()
+        for role in roles
+    ]
     calls = []
     fuels.process_and_add_activities = lambda **kwargs: calls.append(kwargs)
 
     fuels.generate_biofuel_activities()
 
-    assert [call["mapping"] for call in calls] == [
-        {"forest residues": [residue]},
-        {"used cooking oil": [waste_oil]},
-    ]
-    assert all(call["regions"] == fuels.regions for call in calls)
-    assert all("efficiency_adjustment_fn" not in call for call in calls)
-    assert crop["location"] == "RER"
-    assert "Keeping background crop-based biofuel suppliers" in capsys.readouterr().out
+    routes = {
+        role: set(call["regions"])
+        for call in calls
+        for role, datasets in call["mapping"].items()
+        if datasets
+    }
+    assert {"DEU", "FRA"} <= routes["rapeseed"]
+    assert {"CAZ", "CHA", "LAM", "USA"} <= routes["soybean"]
+    assert {"IND", "OAS", "SSA"} <= routes["palm oil"]
+    assert "DEU" in routes["sugarbeet"] and "LAM" in routes["sugarcane"]
+    assert routes["forest residues"] == routes["used cooking oil"] == set(fuels.regions)
+    crop = fuels.database[0]
+    assert not fuels.should_adjust_land_use(crop, "rapeseed")
+    assert not fuels.should_adjust_land_use_change_emissions(crop, "rapeseed")

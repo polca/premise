@@ -115,3 +115,12 @@ witch:
   indonesia: palm oil
   ssa: palm oil
   southafrica: palm oil
+
+# Representative oil-crop routes inherited from REMIND/REMIND-EU. The
+# other regions use the climate defaults in crops.yaml. This does not
+# identify the origin of imports or split fuel use between crops and waste.
+open-prom:
+  CAZ: soybean
+  CHA: soybean
+  LAM: soybean
+  USA: soybean

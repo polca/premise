@@ -153,3 +153,47 @@ witch:
   brazil: tropical
   sasia: tropical
   ccasia: temperate
+
+# Binary crop-suitability proxies, not area-weighted climates. Use REMIND for
+# matching macroregions and REMIND-EU or the European temperate convention
+# for separately reported European countries. EU and World are aggregates.
+open-prom:
+  AUT: temperate
+  BEL: temperate
+  BGR: temperate
+  CAZ: temperate
+  CHA: temperate
+  CYP: temperate
+  CZE: temperate
+  DEU: temperate
+  DNK: temperate
+  ESP: temperate
+  EST: temperate
+  FIN: temperate
+  FRA: temperate
+  GBR: temperate
+  GRC: temperate
+  HRV: temperate
+  HUN: temperate
+  IND: tropical
+  IRL: temperate
+  ITA: temperate
+  JPN: temperate
+  LAM: tropical
+  LTU: temperate
+  LUX: temperate
+  LVA: temperate
+  MEA: tropical
+  MLT: temperate
+  NEU: temperate
+  NLD: temperate
+  OAS: tropical
+  POL: temperate
+  PRT: temperate
+  REF: temperate
+  ROU: temperate
+  SSA: tropical
+  SVK: temperate
+  SVN: temperate
+  SWE: temperate
+  USA: temperate

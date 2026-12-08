@@ -597,3 +597,81 @@ witch:
     brazil: corn
     sasia: corn
     ccasia: wheat_rye
+
+# Sugar and grain proxies use the REMIND/REMIND-EU definitions for agreeing
+# regions and the REMIND-EU wheat/rye convention for European countries.
+# These choices do not define the share of sugar and grain in ethanol.
+open-prom:
+  grain:
+    AUT: wheat_rye
+    BEL: wheat_rye
+    BGR: wheat_rye
+    CAZ: wheat_rye
+    CYP: wheat_rye
+    CZE: wheat_rye
+    DEU: wheat_rye
+    DNK: wheat_rye
+    ESP: wheat_rye
+    EST: wheat_rye
+    FIN: wheat_rye
+    FRA: wheat_rye
+    GBR: wheat_rye
+    GRC: wheat_rye
+    HRV: wheat_rye
+    HUN: wheat_rye
+    IRL: wheat_rye
+    ITA: wheat_rye
+    JPN: wheat_rye
+    LTU: wheat_rye
+    LUX: wheat_rye
+    LVA: wheat_rye
+    MLT: wheat_rye
+    NEU: wheat_rye
+    NLD: wheat_rye
+    POL: wheat_rye
+    PRT: wheat_rye
+    REF: wheat_rye
+    ROU: wheat_rye
+    SVK: wheat_rye
+    SVN: wheat_rye
+    SWE: wheat_rye
+  sugar:
+    AUT: sugarbeet
+    BEL: sugarbeet
+    BGR: sugarbeet
+    CAZ: sugarbeet
+    CHA: sugarbeet
+    CYP: sugarbeet
+    CZE: sugarbeet
+    DEU: sugarbeet
+    DNK: sugarbeet
+    ESP: sugarbeet
+    EST: sugarbeet
+    FIN: sugarbeet
+    FRA: sugarbeet
+    GBR: sugarbeet
+    GRC: sugarbeet
+    HRV: sugarbeet
+    HUN: sugarbeet
+    IND: sugarcane
+    IRL: sugarbeet
+    ITA: sugarbeet
+    JPN: sugarbeet
+    LAM: sugarcane
+    LTU: sugarbeet
+    LUX: sugarbeet
+    LVA: sugarbeet
+    MEA: sugarcane
+    MLT: sugarbeet
+    NEU: sugarbeet
+    NLD: sugarbeet
+    OAS: sugarcane
+    POL: sugarbeet
+    PRT: sugarbeet
+    REF: sugarbeet
+    ROU: sugarbeet
+    SSA: sugarcane
+    SVK: sugarbeet
+    SVN: sugarbeet
+    SWE: sugarbeet
+    USA: sugarbeet

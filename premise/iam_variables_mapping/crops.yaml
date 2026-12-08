@@ -25,6 +25,9 @@ sugar:
     witch:
       temperate: sugarbeet
       tropical: sugarcane
+    open-prom:
+      temperate: sugarbeet
+      tropical: sugarcane
   land_use:
     image: Land Use|Marginal|Biomass|Sugar
     gcam: Land Use|Average|Biomass|Sugar
@@ -54,6 +57,9 @@ oil:
     witch:
       temperate: rapeseed
       tropical: palm oil
+    open-prom:
+      temperate: rapeseed
+      tropical: palm oil
   land_use:
     image: Land Use|Marginal|Biomass|OilCrop
     gcam: Land Use|Average|Biomass|Oilcrops
@@ -81,6 +87,9 @@ wood:
       temperate: poplar
       tropical: eucalyptus
     witch:
+      temperate: poplar
+      tropical: eucalyptus
+    open-prom:
       temperate: poplar
       tropical: eucalyptus
   land_use:
@@ -113,6 +122,9 @@ grass:
     witch:
       temperate: switchgrass
       tropical: miscanthus
+    open-prom:
+      temperate: switchgrass
+      tropical: miscanthus
   land_use:
     image: Land Use|Marginal|Biomass|Grassy
     gcam: Land Use|Average|Biomass|Grass
@@ -140,6 +152,9 @@ grain:
       temperate: corn
       tropical: corn
     witch:
+      temperate: corn
+      tropical: corn
+    open-prom:
       temperate: corn
       tropical: corn
   land_use:

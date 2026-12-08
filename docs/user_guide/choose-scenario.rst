@@ -32,11 +32,20 @@ overlapping ``EU`` aggregate while preserving its member countries and
 ``World``. Name the prepared scenario file ``open-prom_<pathway>.csv`` and
 set the scenario's ``filepath`` to the containing directory.
 
-Where an OPEN-PROM crop-to-region mapping is unavailable, Premise retains
-background crop-based biofuel suppliers rather than assuming regional crop
-types or adjusting their land use. Forest-residue and used-cooking-oil
-routes can still be regionalized, and the reported fuel mixes can still
-be used. Other sector updates depend on the variables in the export.
+OPEN-PROM reports aggregate biofuel use, not the crop or waste feedstock
+breakdown. Premise uses representative crop assignments in the same YAML
+mappings as other IAMs. The climate classes use the REMIND and REMIND-EU
+region definitions and the European temperate convention for individual
+European countries. Crop choices use the corresponding inventory proxies,
+such as rapeseed for temperate oil crops and soybean for the Latin American
+oil-crop route. For producer-level context, see the
+`OECD–FAO Agricultural Outlook biofuel chapter
+<https://www.oecd.org/en/publications/oecd-fao-agricultural-outlook-2026-2035_47874669-en/full-report/biofuels_2bb781ae.html>`_.
+These assumptions select a representative crop within an existing route.
+They do not estimate crop shares, waste shares, or sourcing of imports.
+The export does not provide crop-specific land-use or land-use-change
+factors, so these remain at background inventory values. Forest-residue
+and used-cooking-oil routes continue to be regionalized separately.
 
 For freight rail and buses, Premise uses technology-specific annual tonne-km
 and passenger-km from the adapter to weight the fleet. Final energy by fuel
