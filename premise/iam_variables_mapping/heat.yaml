@@ -449,6 +449,17 @@ heat, industrial, from light fuel oil boiler:
       - Final Energy|Industry|Other Industrial sectors|Fossil Diesel Oil
       - Final Energy|Industry|Paper and Pulp|Fossil Diesel Oil
       - Final Energy|Industry|Textiles|Fossil Diesel Oil
+    remind: FE|Industry|Liquids|+|Fossil
+    remind-eu: FE|Industry|Liquids|+|Fossil
+
+heat, industrial, from heavy fuel oil furnace:
+  layer: industrial_end_use
+  energy_basis: final_energy
+  conversion: combustion
+  ecoinvent_aliases:
+    fltr: heat production, heavy fuel oil, at industrial furnace 1MW
+  iam_aliases:
+    open-prom:
       - Final Energy|Industry|Chemicals|Residual Fuel Oil
       - Final Energy|Industry|Engineering|Residual Fuel Oil
       - Final Energy|Industry|Food Drink and Tobacco|Residual Fuel Oil
@@ -459,8 +470,6 @@ heat, industrial, from light fuel oil boiler:
       - Final Energy|Industry|Other Industrial sectors|Residual Fuel Oil
       - Final Energy|Industry|Paper and Pulp|Residual Fuel Oil
       - Final Energy|Industry|Textiles|Residual Fuel Oil
-    remind: FE|Industry|Liquids|+|Fossil
-    remind-eu: FE|Industry|Liquids|+|Fossil
 
 heat, industrial, from biofuel boiler:
   layer: industrial_end_use

@@ -77,6 +77,31 @@ def test_plain_aliases_are_normalized_to_linear_terms():
     assert "Secondary Energy|Heat|Nuclear" in heat_expression_variables(mapping)
 
 
+def test_open_prom_maps_industrial_fossil_diesel_and_residual_oil_separately():
+    mapping = load_heat_mapping(HEAT_MAPPING, "open-prom")
+    light = "heat, industrial, from light fuel oil boiler"
+    heavy = "heat, industrial, from heavy fuel oil furnace"
+    assert mapping[heavy]["ecoinvent_aliases"]["fltr"] == (
+        "heat production, heavy fuel oil, at industrial furnace 1MW"
+    )
+
+    variables = heat_expression_variables(mapping)
+    values = np.zeros((len(variables), 2))
+    values[variables.index("Final Energy|Industry|Chemicals|Fossil Diesel Oil")] = [2, 4]
+    values[variables.index("Final Energy|Industry|Chemicals|Residual Fuel Oil")] = [3, 6]
+
+    result, _ = evaluate_heat_layer(make_data(values, variables), mapping, "industrial_end_use")
+
+    assert result.sel(variables=light).values.tolist() == [[2, 4]]
+    assert result.sel(variables=heavy).values.tolist() == [[3, 6]]
+    assert all(
+        term["variable"].endswith("|Fossil Diesel Oil") for term in mapping[light]["terms"]
+    )
+    assert all(
+        term["variable"].endswith("|Residual Fuel Oil") for term in mapping[heavy]["terms"]
+    )
+
+
 def test_parent_minus_leaf_residual_and_structural_blanks():
     data = make_data([[10, np.nan], [3, np.nan]], ["parent", "leaf"])
     mapping = {

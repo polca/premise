@@ -275,6 +275,7 @@ heat, industrial, from biomass CHP: 20
 heat, industrial, from heat pump: 20
 heat, industrial, from geothermal: 20
 heat, industrial, from light fuel oil boiler: 20
+heat, industrial, from heavy fuel oil furnace: 20
 heat, industrial, from hydrogen: 20
 # Layered heat-market technologies. Keep these labels synchronized with
 # iam_variables_mapping/heat.yaml; heat technologies use the existing

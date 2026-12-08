@@ -17,6 +17,10 @@ def test_country_conversion_preserves_namibia_iso_code():
     assert convert("Namibia", to="ISO2") == "NA"
 
 
+def test_open_prom_maps_ecoinvent_middle_east_to_mea():
+    assert Geomap("open-prom").ecoinvent_to_iam_location("RME") == "MEA"
+
+
 class TestGeomap(unittest.TestCase):
     def setUp(self):
         # This is a setup function that runs before each test.
