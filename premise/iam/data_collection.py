@@ -942,12 +942,48 @@ class IAMDataCollection:
             sector="sea transport",
         )
 
-        self.passenger_car_fleet = self.__fetch_market_data(
-            data=data,
-            input_vars=passenger_cars_prod_vars,
-            system_model=self.system_model,
-            sector="passenger car",
-        )
+        self.passenger_car_stock = None
+        if self.model == "open-prom":
+            stock_rows = [
+                name
+                for name in data.variables.values
+                if name.startswith("Cap|Transportation|Passenger Cars|")
+            ]
+            stock_data = data.sel(variables=stock_rows)
+            unknown = sorted(set(stock_rows) - set(passenger_cars_prod_vars.values()))
+            if unknown:
+                positive = (stock_data.sel(variables=unknown) > 0).any(
+                    dim=("region", "year")
+                )
+                if positive.any().item():
+                    raise ValueError(
+                        "Unmapped positive OPEN-PROM passenger car stocks: "
+                        + ", ".join(positive.variables.values[positive.values])
+                    )
+            units = data.attrs.get("unit", {})
+            if any(units.get(name) != "vehicle" for name in stock_rows):
+                raise ValueError("OPEN-PROM passenger car stocks must be in vehicles.")
+            self.passenger_car_stock = self.__fetch_market_data(
+                data=data,
+                input_vars=passenger_cars_prod_vars,
+                normalize=False,
+            )
+            self.passenger_car_fleet = None
+            if self.passenger_car_stock is not None:
+                stock = self.passenger_car_stock
+                # Equal mileage per in-use car: vehicle shares are also km shares.
+                self.passenger_car_fleet = (
+                    (stock / stock.sum(dim="variables"))
+                    .fillna(0)
+                    .assign_attrs(unit=dict.fromkeys(stock.variables.values, "1"))
+                )
+        else:
+            self.passenger_car_fleet = self.__fetch_market_data(
+                data=data,
+                input_vars=passenger_cars_prod_vars,
+                system_model=self.system_model,
+                sector="passenger car",
+            )
 
         self.bus_fleet = self.__fetch_market_data(
             data=data,
@@ -1146,12 +1182,18 @@ class IAMDataCollection:
                 None, 1.25
             )
 
-        self.passenger_car_efficiencies = self.get_vehicle_efficiencies(
-            data=data,
-            production_labels=passenger_cars_prod_vars,
-            energy_labels=passenger_cars_energy_vars,
-            intensity_labels=passenger_cars_intensity_vars,
-            intensity_fallback_labels=passenger_cars_intensity_fallback_vars,
+        # OPEN-PROM final energy is by carrier, not by powertrain, and
+        # stock shares do not give absolute kilometres for intensity estimates.
+        self.passenger_car_efficiencies = (
+            None
+            if self.model == "open-prom"
+            else self.get_vehicle_efficiencies(
+                data=data,
+                production_labels=passenger_cars_prod_vars,
+                energy_labels=passenger_cars_energy_vars,
+                intensity_labels=passenger_cars_intensity_vars,
+                intensity_fallback_labels=passenger_cars_intensity_fallback_vars,
+            )
         )
         # we may want to limit the efficiency change for vehicles
         # as we know those won't improve a lot more in the future
@@ -1211,7 +1253,7 @@ class IAMDataCollection:
                 **roadfreight_prod_vars,
                 **railfreight_prod_vars,
                 **seafreight_prod_vars,
-                **passenger_cars_prod_vars,
+                **(passenger_cars_prod_vars if self.model != "open-prom" else {}),
                 **bus_prod_vars,
                 **two_wheelers_prod_vars,
                 **final_energy_vars,

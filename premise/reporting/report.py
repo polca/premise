@@ -66,6 +66,7 @@ _REPORT_DATA_FIELDS = {
     "Transport (two-wheelers)": ("production_volumes", "two_wheelers_fleet"),
     "Transport (two-wheelers) - eff": ("two_wheelers_efficiencies", None),
     "Transport (cars)": ("production_volumes", "passenger_car_fleet"),
+    "Transport (cars) - stock": ("passenger_car_stock", None),
     "Transport (cars) - eff": ("passenger_car_efficiencies", None),
     "Transport (buses)": ("production_volumes", "bus_fleet"),
     "Transport (buses) - eff": ("bus_efficiencies", None),
@@ -102,6 +103,11 @@ def fetch_data(
     Present fields set to None remain unavailable. Battery chemistry is exposed
     as variables; unmatched CDR requests retain all available CDR variables.
     """
+    if (
+        sector == "Transport (cars)"
+        and getattr(iam_data, "passenger_car_stock", None) is not None
+    ):
+        return None
     field, availability = _REPORT_DATA_FIELDS[sector]
     if availability is not None:
         if not hasattr(iam_data, availability):
@@ -406,6 +412,7 @@ def generate_summary_report(
         "Transport (two-wheelers)": {"filepath": IAM_TRSPT_TWO_WHEELERS_VARS},
         "Transport (two-wheelers) - eff": {"filepath": IAM_TRSPT_TWO_WHEELERS_VARS},
         "Transport (cars)": {"filepath": IAM_TRSPT_CARS_VARS},
+        "Transport (cars) - stock": {"filepath": IAM_TRSPT_CARS_VARS},
         "Transport (cars) - eff": {"filepath": IAM_TRSPT_CARS_VARS},
         "Transport (buses)": {"filepath": IAM_TRSPT_BUSES_VARS},
         "Transport (buses) - eff": {"filepath": IAM_TRSPT_BUSES_VARS},

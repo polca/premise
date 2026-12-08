@@ -1150,6 +1150,8 @@ class BaseTransformation:
         flip_treatment_supplier_sign=False,
         retain_validation_technology=False,
         normalize_before_conversion=False,
+        market_weights=None,
+        market_note="",
     ):
         """
         Generalized method to create and add regionalized market datasets.
@@ -1160,6 +1162,12 @@ class BaseTransformation:
             Absolute production volumes. These determine production-volume
             metadata and regional weights, and supply the technology shares
             unless ``technology_shares`` is provided.
+        market_weights : xarray.DataArray, optional
+            Weighting proxy used instead of production volumes, e.g., vehicle
+            stocks. Used for technology and regional shares without recording
+            the proxy as a physical market production volume.
+        market_note : str, optional
+            Assumptions to append to both regional and World market comments.
         technology_shares : xarray.DataArray, optional
             Separate technology mix used for the market's supplier shares.
             Consequential markets use this to retain marginal mixes while
@@ -1182,11 +1190,16 @@ class BaseTransformation:
             "cutoff" if system_model in ATTRIBUTIONAL_SYSTEM_MODELS else system_model
         )
 
-        if production_volumes is not None:
+        if market_weights is not None and production_volumes is not None:
+            raise ValueError("Provide either market weights or production volumes.")
+        market_quantities = (
+            production_volumes if market_weights is None else market_weights
+        )
+        if market_quantities is not None:
             regions = [region for region in self.regions if region != "World"]
-            production_volumes, technology_shares_dict, regional_shares_dict = (
+            market_quantities, technology_shares_dict, regional_shares_dict = (
                 self.get_technology_and_regional_production_shares(
-                    production_volumes=production_volumes,
+                    production_volumes=market_quantities,
                     mapping=mapping,
                 )
             )
@@ -1212,19 +1225,17 @@ class BaseTransformation:
         )
 
         for region in regions:
-            if production_volumes is not None:
-                production_volume = float(
-                    production_volumes.sel(
+            if market_quantities is not None:
+                market_quantity = float(
+                    market_quantities.sel(
                         region=region,
                     )
                     .sum(dim="variables")
                     .values.item(0)
                 )
 
-                if production_volume == 0:
+                if market_quantity == 0:
                     continue
-            else:
-                production_volume = 0.0
 
             production_exchange = {
                 "name": name,
@@ -1236,8 +1247,8 @@ class BaseTransformation:
                 "type": "production",
             }
 
-            if production_volumes is not None:
-                production_exchange["production volume"] = production_volume
+            if market_quantities is not None and production_volumes is not None:
+                production_exchange["production volume"] = market_quantity
 
             market_dataset = {
                 "name": name,
@@ -1247,7 +1258,7 @@ class BaseTransformation:
                 "regionalized": True,
                 "code": str(uuid.uuid4().hex),
                 "database": "",
-                "comment": f"Market dataset for {name} in {region} for {self.year}.",
+                "comment": f"Market dataset for {name} in {region} for {self.year}. {market_note}".rstrip(),
                 "exchanges": [
                     production_exchange,
                 ],
@@ -1393,10 +1404,10 @@ class BaseTransformation:
             self.add_to_index(market_dataset)
             self.write_log(market_dataset, "created")
 
-        if production_volumes is not None:
+        if market_quantities is not None:
             if (
                 "World" not in regions
-                and production_volumes.sel(
+                and market_quantities.sel(
                     region=[reg for reg in regions if reg != "World"]
                 )
                 .sum(dim="region")
@@ -1414,7 +1425,7 @@ class BaseTransformation:
                     "regionalized": True,
                     "code": str(uuid.uuid4().hex),
                     "database": "",
-                    "comment": f"Market dataset for {name} in World for {self.year}.",
+                    "comment": f"Market dataset for {name} in World for {self.year}. {market_note}".rstrip(),
                     "exchanges": [
                         {
                             "name": name,

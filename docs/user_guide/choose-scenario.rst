@@ -45,6 +45,16 @@ counted together for the relevant powertrain. Without positive activity and
 energy in both 2020 and the target year, the underlying efficiency is kept.
 No fleet mix is inferred from fuel use when service is unreported.
 
+The OPEN-PROM passenger-car market uses the reported in-use stock of each
+powertrain. Equal annual distance per car makes vehicle shares equal to
+vehicle-kilometre shares. Premise uses medium cars to represent each
+powertrain because OPEN-PROM does not provide a size split. The World
+market weights regions by their car stocks, which also assumes equal
+annual distance per vehicle across regions. These are average fleet
+weights, not marginal mixes. No annual distance or production volume is
+inferred, and registrations and carrier energy totals do not determine the
+shares or individual powertrain efficiencies.
+
 For passenger rail, Premise reads absolute passenger-km for electric and
 diesel trains as ``passenger_rail_service`` and the corresponding traction
 energy as ``passenger_rail_energy_use`` on the IAM data. Diesel traction

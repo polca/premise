@@ -126,6 +126,10 @@ Transport (cars):
   label: Passenger-kilometers (million)
   expl_text: Number of vehicle-kilometers driven by passenger cars. Used to calculate fleet-average vehicles.
   offset: 7
+Transport (cars) - stock:
+  label: In-use vehicles
+  expl_text: OPEN-PROM vehicle stocks by powertrain. Stock shares weight the passenger car market under equal annual mileage per vehicle.
+  offset: 7
 Transport (cars) - eff:
   label: Efficiency gains (2020 = 1)
   expl_text: Energy efficiency gains per technology relative to 2020. Used to calibrate the efficiency of the car-based transport datasets.

@@ -1,6 +1,7 @@
 # mapping between premise and IAM terminology regarding passenger cars
 # transport volumes (ES; units depend on IAM), energy use (FE), and optional
 # vehicle energy intensity (MJ/vehicle-km; distinct from fleet volumes)
+# OPEN-PROM uses vehicle stock as a mix weight, with medium cars as proxies.
 ---
 'passenger car, battery electric, large':
   iam_aliases:
@@ -128,6 +129,7 @@
       - gasoline
 'passenger car, battery electric, medium':
   iam_aliases:
+    open-prom: Cap|Transportation|Passenger Cars|EVs
     remind: ES|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|BEV
     remind-eu: ES|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|BEV
     tiam-ucl: Distance|Transport|Car|Electric|Electricity
@@ -155,6 +157,7 @@
       - electricity
 'passenger car, fuel cell electric, medium':
   iam_aliases:
+    open-prom: Cap|Transportation|Passenger Cars|Fuel Cells - Hydrogen
     remind: ES|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|FCEV
     remind-eu: ES|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|FCEV
     tiam-ucl: Distance|Transport|Car|Hydrogen Fuel Cell|Car Hydrogen
@@ -184,6 +187,7 @@
       - hydrogen
 'passenger car, compressed gas, medium':
   iam_aliases:
+    open-prom: Cap|Transportation|Passenger Cars|ICE Natural Gas
     remind: ES|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|Gases
     remind-eu: ES|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|Gases
     tiam-ucl: Distance|Transport|Car|Natural Gas|Natural Gas
@@ -210,6 +214,7 @@
       - natural gas
 'passenger car, liquefied petroleum gas, medium':
   iam_aliases:
+    open-prom: Cap|Transportation|Passenger Cars|ICE LPG
     tiam-ucl: Distance|Transport|Car|Liquefied Petroleum Gas|Liquefied Petroleum Gas
   energy_use_aliases:
     open-prom: Final Energy|Transportation|Passenger Transport - Cars|Liquefied Petroleum Gas
@@ -226,6 +231,7 @@
       - liquefied petroleum gas
 'passenger car, plugin gasoline hybrid, medium':
   iam_aliases:
+    open-prom: Cap|Transportation|Passenger Cars|Plug-in Hybrid Gasoline
     remind: ES|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|Hybrid electric
     remind-eu: ES|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|Hybrid electric
     tiam-ucl:
@@ -254,6 +260,7 @@
       - petrol, low-sulfur
 'passenger car, diesel hybrid, medium':
   iam_aliases:
+      open-prom: Cap|Transportation|Passenger Cars|Conventional Hybrid Diesel
       tiam-ucl: Distance|Transport|Car|Diesel Hybrid|Diesel
   energy_use_aliases:
       tiam-ucl: Final Energy|Transport|Car|Diesel Hybrid|Diesel
@@ -268,6 +275,7 @@
       - diesel
 'passenger car, plugin diesel hybrid, medium':
   iam_aliases:
+      open-prom: Cap|Transportation|Passenger Cars|Plug-in Hybrid Diesel
       tiam-ucl:
         - Distance|Transport|Car|Diesel Plug-in Hybrid|Diesel
         - Distance|Transport|Car|Diesel Plug-in Hybrid|Electricity
@@ -287,6 +295,7 @@
       - diesel
 'passenger car, diesel, medium':
   iam_aliases:
+      open-prom: Cap|Transportation|Passenger Cars|ICE Diesel
       tiam-ucl: Distance|Transport|Car|Diesel|Diesel
       witch: Energy Service|Transportation|Passenger|Light-Duty Vehicles|Internal Combustion
   energy_use_aliases:
@@ -306,6 +315,7 @@
       - diesel
 'passenger car, gasoline, medium':
   iam_aliases:
+    open-prom: Cap|Transportation|Passenger Cars|ICE Gasoline
     remind: ES|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|Liquids
     remind-eu: ES|Transport|Pass|Road|LDV|Four Wheelers|Medium|Midsize Car|Liquids
     tiam-ucl:
@@ -342,6 +352,7 @@
       - gasoline
 'passenger car, hybrid gasoline, medium':
   iam_aliases:
+      open-prom: Cap|Transportation|Passenger Cars|Conventional Hybrid Gasoline
       tiam-ucl: Distance|Transport|Car|Gasoline Hybrid|Gasoline
   energy_use_aliases:
       tiam-ucl: Final Energy|Transport|Car|Gasoline Hybrid|Gasoline

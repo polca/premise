@@ -276,13 +276,40 @@ class Transport(BaseTransformation):
             else self.vehicle_map
         )
 
+        market_inputs = {"production_volumes": self.iam_data.production_volumes}
+        if self.vehicle_type == "car" and self.model == "open-prom":
+            stock = self.iam_data.passenger_car_stock
+            target = (
+                stock.sel(year=self.year)
+                if self.year in stock.year.values
+                else stock.interp(year=self.year)
+            ).drop_sel(region="World", errors="ignore")
+            missing = sorted(
+                str(role)
+                for role in target.variables.values
+                if not fleet_mapping.get(role)
+                and (target.sel(variables=role) > 0).any().item()
+            )
+            if missing:
+                raise ValueError(
+                    f"No inventory for positive OPEN-PROM passenger car stock: {missing}"
+                )
+            market_inputs = {
+                "market_weights": stock,
+                "market_note": (
+                    "OPEN-PROM in-use vehicle stocks weight the market per vehicle-km "
+                    "assuming equal annual mileage across powertrains and regions. "
+                    "Medium cars represent each powertrain. No absolute mileage is inferred."
+                ),
+            }
+
         self.process_and_add_markets(
             name=name,
             reference_product=reference_product,
             unit=unit,
             mapping=fleet_mapping,
             system_model=self.system_model,
-            production_volumes=self.iam_data.production_volumes,
+            **market_inputs,
         )
 
         # OPEN-PROM reports no size-specific truck activity.

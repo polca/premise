@@ -1258,3 +1258,44 @@ def test_market_uses_explicit_technology_shares_and_keeps_absolute_volume(
         ]
         == "diesel"
     )
+
+
+def test_market_weights_do_not_become_production_volumes(monkeypatch):
+    transformation, _ = make_market_transformation(
+        monkeypatch, {"electric": 0.75, "diesel": 0.25}
+    )
+    monkeypatch.setattr(
+        transformation,
+        "get_technology_and_regional_production_shares",
+        lambda **kwargs: BaseTransformation.get_technology_and_regional_production_shares(
+            transformation, **kwargs
+        ),
+    )
+    stocks = xr.DataArray(
+        [[[750]], [[250]]],
+        dims=("variables", "region", "year"),
+        coords={"variables": ["electric", "diesel"], "region": ["WEU"], "year": [2050]},
+        attrs={"unit": "vehicles"},
+    )
+    transformation.process_and_add_markets(
+        name="market for car transport",
+        reference_product="car transport",
+        unit="kilometer",
+        mapping={
+            "electric": [dict(make_supplier("electric car"), unit="kilometer")],
+            "diesel": [dict(make_supplier("diesel car"), unit="kilometer")],
+        },
+        market_weights=stocks,
+        market_note="Equal annual mileage",
+    )
+    regional, world = transformation.database
+    assert regional["location"] == "WEU"
+    assert world["location"] == "World"
+    for dataset in (regional, world):
+        assert "Equal annual mileage" in dataset["comment"]
+        assert all("production volume" not in e for e in dataset["exchanges"])
+    assert {
+        e["name"]: e["amount"]
+        for e in regional["exchanges"]
+        if e["type"] == "technosphere"
+    } == {"electric car": 0.75, "diesel car": 0.25}

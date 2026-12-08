@@ -233,6 +233,53 @@ def test_open_prom_service_aliases_pair_activity_and_energy(
         ]
 
 
+@pytest.mark.parametrize(
+    "extra_stock",
+    [
+        "",
+        "OPEN-PROM,reference,DEU,Cap|Transportation|Passenger Cars|Other,vehicle,0,1\n",
+    ],
+)
+def test_open_prom_car_fleet_uses_stock_not_sales(tmp_path, extra_stock):
+    (tmp_path / "open-prom_reference.csv").write_text(
+        "Model,Scenario,Region,Variable,Unit,2020,2050\n"
+        "OPEN-PROM,reference,DEU,Cap|Transportation|Passenger Cars|EVs,vehicle,100,750\n"
+        "OPEN-PROM,reference,DEU,Cap|Transportation|Passenger Cars|ICE Diesel,vehicle,400,250\n"
+        "OPEN-PROM,reference,DEU,Sales|Transportation|Passenger Cars|EVs,vehicle/yr,0,1\n"
+        "OPEN-PROM,reference,DEU,Sales|Transportation|Passenger Cars|ICE Diesel,vehicle/yr,0,99\n"
+        "OPEN-PROM,reference,DEU,Final Energy|Transportation|Passenger Transport - Cars|Electricity,EJ/yr,0.05,0.07\n"
+        + extra_stock,
+        encoding="utf-8",
+    )
+    config = dict(
+        model="open-prom",
+        pathway="reference",
+        year=2050,
+        filepath_iam_files=tmp_path,
+        key=None,
+    )
+    if extra_stock:
+        with pytest.raises(
+            ValueError, match="Unmapped positive OPEN-PROM passenger car stocks"
+        ):
+            IAMDataCollection(**config)
+        return
+
+    iam = IAMDataCollection(**config)
+    bev = "passenger car, battery electric, medium"
+    diesel = "passenger car, diesel, medium"
+    stock = iam.passenger_car_stock.sel(region="DEU", year=2050)
+    shares = iam.passenger_car_fleet.sel(region="DEU", year=2050)
+    assert stock.sel(variables=bev).item() == 750
+    assert shares.sel(variables=bev).item() == pytest.approx(0.75)
+    assert shares.sel(variables=diesel).item() == pytest.approx(0.25)
+    assert iam.passenger_car_efficiencies is None
+    assert (
+        iam.production_volumes is None
+        or bev not in iam.production_volumes.variables.values
+    )
+
+
 def test_open_prom_passenger_rail_loads_separate_service_and_energy(tmp_path):
     (tmp_path / "open-prom_reference.csv").write_text(
         "Model,Scenario,Region,Variable,Unit,2020,2050\n"
