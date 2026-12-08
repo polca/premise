@@ -1680,6 +1680,21 @@ class IAMDataCollection:
         else:
             raise ValueError(f"Unsupported file extension: {file_path.suffix}")
 
+        # Validate native IAM region names before reshaping or aggregating rows.
+        known_regions = list(Geomap.fetch_topology(self.model))
+        regions = dataframe[region_col]
+        unknown_regions = regions.loc[~regions.isin(known_regions)].unique()
+        if len(unknown_regions):
+            labels = sorted(
+                "<missing>" if pd.isna(region) else repr(region)
+                for region in unknown_regions
+            )
+            raise ValueError(
+                f"IAM file {file_path.name!r} contains unknown regions for model "
+                f"{self.model!r}: {', '.join(labels)}. "
+                f"Expected region names defined in {self.model.lower()}-topology.json."
+            )
+
         # if a column name can be an integer
         # we convert it to an integer
         new_cols = {

@@ -182,5 +182,6 @@
     "PAO": ["AU", "JP", "NZ"],
     "RCPA": ["KH", "KP", "LA", "MN", "VN"],
     "NAM": ["CA", "GU", "PR", "US", "VI"],
-    "CHN": ["CN", "HK", "MO"]
+    "CHN": ["CN", "HK", "MO"],
+    "World": ["GLO", "RoW"]
 }
