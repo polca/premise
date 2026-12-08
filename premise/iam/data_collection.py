@@ -943,44 +943,26 @@ class IAMDataCollection:
         )
 
         self.passenger_car_stock = None
-        if self.model == "open-prom":
-            stock_rows = [
-                name
-                for name in data.variables.values
-                if name.startswith("Cap|Transportation|Passenger Cars|")
-            ]
-            stock_data = data.sel(variables=stock_rows)
-            unknown = sorted(set(stock_rows) - set(passenger_cars_prod_vars.values()))
-            if unknown:
-                positive = (stock_data.sel(variables=unknown) > 0).any(
-                    dim=("region", "year")
-                )
-                if positive.any().item():
-                    raise ValueError(
-                        "Unmapped positive OPEN-PROM passenger car stocks: "
-                        + ", ".join(positive.variables.values[positive.values])
-                    )
-            units = data.attrs.get("unit", {})
-            if any(units.get(name) != "vehicle" for name in stock_rows):
-                raise ValueError("OPEN-PROM passenger car stocks must be in vehicles.")
+        car_service_vars = passenger_cars_prod_vars
+        car_stock_vars = self.get_vehicle_stock_labels(data, passenger_cars_prod_vars)
+        if car_stock_vars:
             self.passenger_car_stock = self.__fetch_market_data(
                 data=data,
-                input_vars=passenger_cars_prod_vars,
+                input_vars=car_stock_vars,
                 normalize=False,
             )
-            self.passenger_car_fleet = None
-            if self.passenger_car_stock is not None:
-                stock = self.passenger_car_stock
-                # Equal mileage per in-use car: vehicle shares are also km shares.
-                self.passenger_car_fleet = (
-                    (stock / stock.sum(dim="variables"))
-                    .fillna(0)
-                    .assign_attrs(unit=dict.fromkeys(stock.variables.values, "1"))
-                )
+            stock = self.passenger_car_stock
+            # Equal mileage per in-use car: vehicle shares are also km shares.
+            self.passenger_car_fleet = (
+                (stock / stock.sum(dim="variables"))
+                .fillna(0)
+                .assign_attrs(unit=dict.fromkeys(stock.variables.values, "1"))
+            )
+            car_service_vars = {}
         else:
             self.passenger_car_fleet = self.__fetch_market_data(
                 data=data,
-                input_vars=passenger_cars_prod_vars,
+                input_vars=car_service_vars,
                 system_model=self.system_model,
                 sector="passenger car",
             )
@@ -1131,17 +1113,11 @@ class IAMDataCollection:
             reported_missing_variables=reported_cdr_gaps,
         )
 
-        # OPEN-PROM's carrier totals do not separate conventional diesel from
-        # hybrid diesel or provide size-resolved energy use.
-        self.road_freight_efficiencies = (
-            None
-            if self.model == "open-prom"
-            else self.get_vehicle_efficiencies(
-                data=data,
-                production_labels=roadfreight_prod_vars,
-                energy_labels=roadfreight_energy_vars,
-                intensity_labels=roadfreight_intensity_vars,
-            )
+        self.road_freight_efficiencies = self.get_vehicle_efficiencies(
+            data=data,
+            production_labels=roadfreight_prod_vars,
+            energy_labels=roadfreight_energy_vars,
+            intensity_labels=roadfreight_intensity_vars,
         )
         # we may want to limit the efficiency change for vehicles
         # as we know those won't improve a lot more in the future
@@ -1153,15 +1129,7 @@ class IAMDataCollection:
                 None, 1.25
             )
 
-        # OPEN-PROM's service and carrier-energy series are independent.
-        # A zero reference flow (e.g. hydrogen buses in 2020) must not borrow a
-        # different technology's trend or turn into an extreme scaling factor.
-        rail_and_bus_efficiencies = (
-            self.get_observed_transport_efficiencies
-            if self.model == "open-prom"
-            else self.get_iam_efficiencies
-        )
-        self.rail_freight_efficiencies = rail_and_bus_efficiencies(
+        self.rail_freight_efficiencies = self.get_transport_efficiencies(
             data=data,
             production_labels=railfreight_prod_vars,
             energy_labels=railfreight_energy_vars,
@@ -1182,18 +1150,12 @@ class IAMDataCollection:
                 None, 1.25
             )
 
-        # OPEN-PROM final energy is by carrier, not by powertrain, and
-        # stock shares do not give absolute kilometres for intensity estimates.
-        self.passenger_car_efficiencies = (
-            None
-            if self.model == "open-prom"
-            else self.get_vehicle_efficiencies(
-                data=data,
-                production_labels=passenger_cars_prod_vars,
-                energy_labels=passenger_cars_energy_vars,
-                intensity_labels=passenger_cars_intensity_vars,
-                intensity_fallback_labels=passenger_cars_intensity_fallback_vars,
-            )
+        self.passenger_car_efficiencies = self.get_vehicle_efficiencies(
+            data=data,
+            production_labels=car_service_vars,
+            energy_labels=passenger_cars_energy_vars,
+            intensity_labels=passenger_cars_intensity_vars,
+            intensity_fallback_labels=passenger_cars_intensity_fallback_vars,
         )
         # we may want to limit the efficiency change for vehicles
         # as we know those won't improve a lot more in the future
@@ -1205,7 +1167,7 @@ class IAMDataCollection:
                 None, 1.25
             )
 
-        self.bus_efficiencies = rail_and_bus_efficiencies(
+        self.bus_efficiencies = self.get_transport_efficiencies(
             data=data,
             production_labels=bus_prod_vars,
             energy_labels=bus_energy_vars,
@@ -1253,7 +1215,7 @@ class IAMDataCollection:
                 **roadfreight_prod_vars,
                 **railfreight_prod_vars,
                 **seafreight_prod_vars,
-                **(passenger_cars_prod_vars if self.model != "open-prom" else {}),
+                **car_service_vars,
                 **bus_prod_vars,
                 **two_wheelers_prod_vars,
                 **final_energy_vars,
@@ -2128,6 +2090,86 @@ class IAMDataCollection:
             return None
 
         return xr.concat(carrier_efficiencies, dim="carrier")
+
+    def get_vehicle_stock_labels(self, data: xr.DataArray, labels: dict) -> dict:
+        """Identify vehicle-count inputs without treating them as travel service.
+
+        :param data: IAM inputs with units keyed by variable.
+        :param labels: Vehicle fleet aliases keyed by technology.
+        :return: Present fleet aliases when all inputs are vehicle counts.
+        """
+        available = set(data.variables.values)
+        units = data.attrs.get("unit", {})
+        names = {
+            name
+            for aliases in labels.values()
+            for name in self.__as_list(aliases)
+            if name in available
+        }
+        if not any(units.get(name) == "vehicle" for name in names):
+            return {}
+        if any(units.get(name) != "vehicle" for name in names):
+            raise ValueError(
+                "Vehicle stocks and travel service cannot use the same fleet mix."
+            )
+
+        prefixes = {name.rsplit("|", 1)[0] + "|" for name in names if "|" in name}
+        unknown = sorted(
+            name
+            for name in available - names
+            if units.get(name) == "vehicle" and name.startswith(tuple(prefixes))
+        )
+        if unknown:
+            positive = (data.sel(variables=unknown) > 0).any(dim=("region", "year"))
+            if positive.any().item():
+                raise ValueError(
+                    "Unmapped positive passenger car stocks: "
+                    + ", ".join(positive.variables.values[positive.values])
+                )
+        return {
+            role: aliases
+            for role, aliases in labels.items()
+            if names.intersection(self.__as_list(aliases))
+        }
+
+    def get_transport_efficiencies(
+        self, data: xr.DataArray, production_labels: dict, energy_labels: dict
+    ) -> Union[xr.DataArray, None]:
+        """Require paired observations for explicitly annual physical travel.
+
+        Keep the conventional efficiency interpretation for legacy service
+        inputs without an explicit annual distance unit. The distinction is
+        based on the units of the reported service, not its source.
+        """
+        units = data.attrs.get("unit", {})
+        annual_units = {"person kilometer/yr", "ton kilometer/yr", "kilometer/yr"}
+        observed = {
+            role: aliases
+            for role, aliases in production_labels.items()
+            if set(units.get(name) for name in self.__as_list(aliases)) <= annual_units
+        }
+        legacy = {
+            role: aliases
+            for role, aliases in production_labels.items()
+            if role not in observed
+        }
+        results = [
+            arr
+            for arr in (
+                self.get_observed_transport_efficiencies(
+                    data=data, production_labels=observed, energy_labels=energy_labels
+                ),
+                self.get_iam_efficiencies(
+                    data=data, production_labels=legacy, energy_labels=energy_labels
+                ),
+            )
+            if arr is not None
+        ]
+        return (
+            xr.concat(results, dim="variables")
+            if len(results) == 2
+            else next(iter(results), None)
+        )
 
     def get_observed_transport_efficiencies(
         self, data: xr.DataArray, production_labels: dict, energy_labels: dict

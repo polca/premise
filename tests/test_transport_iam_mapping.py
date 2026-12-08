@@ -7,7 +7,11 @@ import yaml
 
 import premise.transport.transport as transport_module
 from premise.iam.data_collection import IAMDataCollection
-from premise.inventory.activity_maps import get_mapping, open_prom_truck_provider_groups
+from premise.inventory.activity_maps import (
+    aggregate_provider_roles,
+    get_mapping,
+    group_transport_providers,
+)
 from premise.inventory.clic_requirements import applicable_roles
 from premise.transport import Transport
 from premise.transport.transport import get_vehicles_mapping
@@ -259,9 +263,7 @@ def test_open_prom_car_fleet_uses_stock_not_sales(tmp_path, extra_stock):
         key=None,
     )
     if extra_stock:
-        with pytest.raises(
-            ValueError, match="Unmapped positive OPEN-PROM passenger car stocks"
-        ):
+        with pytest.raises(ValueError, match="Unmapped positive passenger car stocks"):
             IAMDataCollection(**config)
         return
 
@@ -354,8 +356,45 @@ def test_observed_transport_efficiency_requires_service_and_energy_in_2020():
     ]
 
 
+def test_aggregate_provider_roles_follow_reported_roles_not_the_model_name():
+    inventory = {
+        "sized vehicle": {"iam_aliases": {"synthetic-a": "sized demand"}},
+        "fleet": {
+            "iam_aliases": {"synthetic-b": "fleet demand", "synthetic-c": "mobility"},
+            "provider_roles": ["sized vehicle"],
+        },
+    }
+    assert aggregate_provider_roles(inventory, "synthetic-a") == {}
+    assert aggregate_provider_roles(inventory, "synthetic-b") == {
+        "sized vehicle": ["fleet"]
+    }
+    assert aggregate_provider_roles(inventory, "synthetic-c") == {
+        "sized vehicle": ["fleet"]
+    }
+
+
+def test_stock_basis_is_detected_from_units_without_a_model():
+    iam = object.__new__(IAMDataCollection)
+    data = xr.DataArray(
+        [[[12]], [[8]]],
+        dims=("variables", "region", "year"),
+        coords={
+            "variables": ["Fleet|EV", "Fleet|diesel"],
+            "region": ["R"],
+            "year": [2050],
+        },
+    )
+    aliases = {"ev": "Fleet|EV", "diesel": "Fleet|diesel"}
+    data.attrs["unit"] = {"Fleet|EV": "vehicle", "Fleet|diesel": "vehicle"}
+    assert iam.get_vehicle_stock_labels(data, aliases) == aliases
+    data.attrs["unit"]["Fleet|diesel"] = "kilometer/yr"
+    with pytest.raises(ValueError, match="stocks and travel service"):
+        iam.get_vehicle_stock_labels(data, aliases)
+
+
 def test_open_prom_aggregate_truck_activity_selects_reviewed_sized_providers():
-    groups = open_prom_truck_provider_groups()
+    config = yaml.safe_load(MAPPING.read_text(encoding="utf-8"))
+    groups = aggregate_provider_roles(config, "open-prom")
     mapping = get_mapping(MAPPING, "ecoinvent_aliases", model="open-prom")
     only_electric = xr.DataArray(
         [[1.0, 0.0]],
@@ -373,16 +412,15 @@ def test_open_prom_aggregate_truck_activity_selects_reviewed_sized_providers():
     assert set(mapping) == set(groups)
     assert set(applicable_roles("trucks", mapping, scenario)) == {
         role
-        for role, powertrain in groups.items()
-        if powertrain == "truck, battery electric"
+        for role, powertrains in groups.items()
+        if "truck, battery electric" in powertrains
     }
-    transport = object.__new__(Transport)
-    transport.vehicle_map = {
+    vehicle_map = {
         "truck, battery electric, 18 metric ton": [{"name": "18-ton BEV"}],
         "truck, battery electric, 40 metric ton": [{"name": "40-ton BEV"}],
         "truck, diesel, 40 metric ton": [{"name": "40-ton diesel"}],
     }
-    providers = transport.aggregate_open_prom_truck_providers()
+    providers = group_transport_providers("truck", "open-prom", vehicle_map)
     assert [provider["name"] for provider in providers["truck, battery electric"]] == [
         "18-ton BEV",
         "40-ton BEV",

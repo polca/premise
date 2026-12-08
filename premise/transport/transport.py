@@ -11,7 +11,7 @@ import numpy as np
 import yaml
 from wurst import searching as ws
 
-from ..inventory.activity_maps import InventorySet, open_prom_truck_provider_groups
+from ..inventory.activity_maps import InventorySet, group_transport_providers
 from ..core.filesystem_constants import DATA_DIR
 from ..core.logger import create_logger
 from ..reporting.provenance import record_change_event
@@ -249,15 +249,6 @@ class Transport(BaseTransformation):
         """Activate explicit static battery-mass contracts for this vehicle family."""
         return convert_battery_mass_inputs(self.database, self.vehicle_type)
 
-    def aggregate_open_prom_truck_providers(self) -> dict:
-        """Group the existing truck inventories without inventing IAM size shares."""
-        groups = open_prom_truck_provider_groups()
-        mapping = {powertrain: [] for powertrain in groups.values()}
-        for role, providers in self.vehicle_map.items():
-            if role in groups:
-                mapping[groups[role]].extend(providers)
-        return mapping
-
     def create_vehicle_markets(self) -> list:
         """
         Create vehicle market (fleet average) datasets.
@@ -267,18 +258,16 @@ class Transport(BaseTransformation):
         reference_product = self.mapping[self.vehicle_type]["name"]
         unit = self.mapping[self.vehicle_type]["unit"]
 
-        aggregate_open_prom_trucks = (
-            self.vehicle_type == "truck" and self.model == "open-prom"
+        fleet_mapping = group_transport_providers(
+            self.vehicle_type, self.model, self.vehicle_map
         )
-        fleet_mapping = (
-            self.aggregate_open_prom_truck_providers()
-            if aggregate_open_prom_trucks
-            else self.vehicle_map
-        )
-
         market_inputs = {"production_volumes": self.iam_data.production_volumes}
-        if self.vehicle_type == "car" and self.model == "open-prom":
-            stock = self.iam_data.passenger_car_stock
+        stock = (
+            getattr(self.iam_data, "passenger_car_stock", None)
+            if self.vehicle_type == "car"
+            else None
+        )
+        if stock is not None:
             target = (
                 stock.sel(year=self.year)
                 if self.year in stock.year.values
@@ -292,14 +281,14 @@ class Transport(BaseTransformation):
             )
             if missing:
                 raise ValueError(
-                    f"No inventory for positive OPEN-PROM passenger car stock: {missing}"
+                    f"No inventory for positive passenger car stock: {missing}"
                 )
             market_inputs = {
                 "market_weights": stock,
                 "market_note": (
-                    "OPEN-PROM in-use vehicle stocks weight the market per vehicle-km "
+                    "In-use vehicle stocks weight the market per vehicle-km "
                     "assuming equal annual mileage across powertrains and regions. "
-                    "Medium cars represent each powertrain. No absolute mileage is inferred."
+                    "No absolute mileage is inferred."
                 ),
             }
 
@@ -312,8 +301,7 @@ class Transport(BaseTransformation):
             **market_inputs,
         )
 
-        # OPEN-PROM reports no size-specific truck activity.
-        if self.vehicle_type == "truck" and not aggregate_open_prom_trucks:
+        if self.vehicle_type == "truck":
             for size in self.mapping[self.vehicle_type]["sizes"]:
                 new_name = f"{name}, {size}"
                 production_volumes = self.iam_data.production_volumes.sel(
@@ -322,7 +310,7 @@ class Transport(BaseTransformation):
                         for v in self.iam_data.production_volumes.coords[
                             "variables"
                         ].values
-                        if size in v
+                        if size in v and v in fleet_mapping
                     ]
                 )
 

@@ -113,7 +113,10 @@ def applicable_roles(sector, definitions, scenario):
         if role in applicable
         or (
             isinstance(entry, dict)
-            and entry.get("aggregate transport role") in applicable
+            and any(
+                role in applicable
+                for role in entry.get("aggregate transport roles", ())
+            )
         )
     )
 

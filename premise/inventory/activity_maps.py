@@ -36,6 +36,14 @@ BUSES = VARIABLES_DIR / "transport_bus.yaml"
 TRUCKS = VARIABLES_DIR / "transport_road_freight.yaml"
 TRAINS = VARIABLES_DIR / "transport_rail_freight.yaml"
 SHIPS = VARIABLES_DIR / "transport_sea_freight.yaml"
+TRANSPORT_MAPPINGS = {
+    "car": PASSENGER_CARS,
+    "two-wheeler": TWO_WHEELERS,
+    "bus": BUSES,
+    "truck": TRUCKS,
+    "train": TRAINS,
+    "ship": SHIPS,
+}
 FINAL_ENERGY = VARIABLES_DIR / "final_energy.yaml"
 MINING_WASTE = DATA_DIR / "mining" / "tailings_activities.yaml"
 CARBON_STORAGE_TECHS = VARIABLES_DIR / "carbon_dioxide_removal.yaml"
@@ -76,15 +84,16 @@ def expand_inventory_name_mapping(database, mapping):
     return result
 
 
-def open_prom_truck_provider_groups(technologies=None):
-    """Return reviewed size-specific providers' roles grouped by OPEN-PROM powertrain."""
-    if technologies is None:
-        technologies = _load_mapping_file(TRUCKS)
-    return {
-        role: powertrain
-        for powertrain, entry in technologies.items()
-        for role in entry.get("open_prom_provider_roles", ())
-    }
+def aggregate_provider_roles(technologies: dict, model: Optional[str]) -> dict:
+    """Map inventory roles to the aggregate IAM roles whose aliases are defined."""
+    if model is None:
+        return {}
+    groups = {}
+    for role, entry in technologies.items():
+        if entry.get("iam_aliases", {}).get(model) is not None:
+            for provider in entry.get("provider_roles", ()):
+                groups.setdefault(provider, []).append(role)
+    return groups
 
 
 @lru_cache(maxsize=64)
@@ -104,12 +113,8 @@ def get_mapping(
     """
 
     techs = _load_mapping_file(filepath)
-    aggregate_truck_groups = (
-        open_prom_truck_provider_groups(techs)
-        if model == "open-prom"
-        and var == "ecoinvent_aliases"
-        and Path(filepath).name == TRUCKS.name
-        else {}
+    provider_groups = (
+        aggregate_provider_roles(techs, model) if var == "ecoinvent_aliases" else {}
     )
 
     mapping: Dict[str, dict] = {}
@@ -118,7 +123,7 @@ def get_mapping(
             if (
                 model is None
                 or model in val.get("iam_aliases", {})
-                or key in aggregate_truck_groups
+                or key in provider_groups
             ):
                 entry = val[var]
                 if var == "ecoinvent_aliases" and isinstance(entry, dict):
@@ -139,10 +144,10 @@ def get_mapping(
                         }
                         if role_key is not None:
                             entry["clic_role_key"] = role_key
-                if key in aggregate_truck_groups:
+                if key in provider_groups:
                     entry = {
                         **entry,
-                        "aggregate transport role": aggregate_truck_groups[key],
+                        "aggregate transport roles": provider_groups[key],
                     }
                 mapping[key] = entry
 
@@ -151,6 +156,23 @@ def get_mapping(
 
 FilterType = Union[str, List[str], Dict[str, Union[str, List[str]]]]
 ActivityMapping = Dict[str, List[dict]]
+
+
+def group_transport_providers(
+    transport_type: str, model: str, providers: ActivityMapping
+) -> ActivityMapping:
+    """Expose providers under their own roles and any declared aggregate roles."""
+    path = TRANSPORT_MAPPINGS.get(transport_type)
+    if path is None:
+        return providers
+    groups = aggregate_provider_roles(_load_mapping_file(path), model)
+    if not groups:
+        return providers
+    grouped = {**providers, **{role: [] for roles in groups.values() for role in roles}}
+    for provider, roles in groups.items():
+        for role in roles:
+            grouped[role].extend(providers.get(provider, ()))
+    return grouped
 
 
 def act_fltr(
@@ -546,40 +568,13 @@ class InventorySet:
         :rtype: ActivityMapping
         """
 
-        mapping: ActivityMapping = {}
-        if transport_type == "car":
-            mapping = self.generate_sets_from_filters(
-                get_mapping(
-                    filepath=PASSENGER_CARS, var="ecoinvent_aliases", model=self.model
-                )
-            )
-        elif transport_type == "two-wheeler":
-            mapping = self.generate_sets_from_filters(
-                get_mapping(
-                    filepath=TWO_WHEELERS, var="ecoinvent_aliases", model=self.model
-                )
-            )
-        elif transport_type == "bus":
-            mapping = self.generate_sets_from_filters(
-                get_mapping(filepath=BUSES, var="ecoinvent_aliases", model=self.model)
-            )
-        elif transport_type == "truck":
-            mapping = self.generate_sets_from_filters(
-                get_mapping(filepath=TRUCKS, var="ecoinvent_aliases", model=self.model)
-            )
-        elif transport_type == "train":
-            mapping = self.generate_sets_from_filters(
-                get_mapping(filepath=TRAINS, var="ecoinvent_aliases", model=self.model)
-            )
-        elif transport_type == "ship":
-            mapping = self.generate_sets_from_filters(
-                get_mapping(filepath=SHIPS, var="ecoinvent_aliases", model=self.model)
-            )
-
-        # remove empty values
-        mapping = {key: val for key, val in mapping.items() if len(val) > 0}
-
-        return mapping
+        filepath = TRANSPORT_MAPPINGS.get(transport_type)
+        if filepath is None:
+            return {}
+        mapping = self.generate_sets_from_filters(
+            get_mapping(filepath=filepath, var="ecoinvent_aliases", model=self.model)
+        )
+        return {key: activities for key, activities in mapping.items() if activities}
 
     def generate_vehicle_fuel_map(self, transport_type: str) -> ActivityMapping:
         """Return mapping of transport fuel supply chains to activities.
@@ -686,7 +681,10 @@ class InventorySet:
 
         techs = {
             tech: act_fltr(
-                subset, fltr.get("fltr"), fltr.get("mask"), exact=fltr.get("exact", False)
+                subset,
+                fltr.get("fltr"),
+                fltr.get("mask"),
+                exact=fltr.get("exact", False),
             )
             for tech, fltr in filtr.items()
         }

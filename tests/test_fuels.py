@@ -268,13 +268,14 @@ def test_fuel_carbon_update_can_use_marginal_technology_shares():
     assert len(consumer["exchanges"]) == 2
 
 
-def test_open_prom_biofuels_keep_crop_background_and_regionalize_residues(capsys):
-    """A missing OPEN-PROM crop crosswalk must not imply a crop selection."""
+@pytest.mark.parametrize("model", ["open-prom", "synthetic-without-crop-crosswalk"])
+def test_biofuels_keep_crop_background_and_regionalize_residues(capsys, model):
+    """A missing crop crosswalk must not imply a crop selection."""
     crop = {"name": "farming and supply of rapeseed", "location": "RER"}
     residue = {"name": "supply of forest residue", "location": "RER"}
     waste_oil = {"name": "supply and refining of waste cooking oil", "location": "RER"}
     fuels = object.__new__(Fuels)
-    fuels.model, fuels.regions = "open-prom", ["DEU", "World"]
+    fuels.model, fuels.regions = model, ["DEU", "World"]
     fuels.database = [crop, residue, waste_oil]
     fuels.iam_data = SimpleNamespace(production_volumes=object())
     calls = []

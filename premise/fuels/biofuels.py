@@ -18,15 +18,7 @@ class BiofuelsMixin:
         Create region-specific biofuel datasets.
         Update the conversion efficiency.
         """
-        climate_mapping = fetch_mapping(REGION_CLIMATE_MAP)
-        # OPEN-PROM reports biofuel production, but does not have a reviewed
-        # crop/climate crosswalk. Keep background crop suppliers rather than
-        # inferring feedstocks from another IAM's regions.
-        region_to_climate = (
-            climate_mapping.get(self.model)
-            if self.model == "open-prom"
-            else climate_mapping[self.model]
-        )
+        region_to_climate = fetch_mapping(REGION_CLIMATE_MAP).get(self.model)
 
         biofuel_activities = fetch_mapping(BIOFUEL_SOURCES)
 
@@ -63,7 +55,7 @@ class BiofuelsMixin:
 
         if region_to_climate is None:
             print(
-                "No OPEN-PROM biofuel crop/climate mapping is available. "
+                f"No biofuel crop/climate mapping is available for {self.model}. "
                 "Keeping background crop-based biofuel suppliers."
             )
             return
