@@ -1673,17 +1673,21 @@ class IAMDataCollection:
                 col_map.get("variable") or col_map.get("variables") or "Variable"
             )
             unit_col = col_map.get("unit", "Unit")
+            identity_cols = [
+                col_map[name] for name in ("model", "scenario") if name in col_map
+            ]
             year_cols = [
                 c
                 for c in header_cols
                 if (y := _year_from_col(c)) is not None and 2005 <= y <= 2100
             ]
-            usecols = [region_col, variable_col, unit_col] + year_cols
+            usecols = [region_col, variable_col, unit_col] + identity_cols + year_cols
             dataframe = pd.read_csv(
                 data,
                 sep=delimiter,
                 encoding="latin-1",
                 usecols=usecols,
+                dtype={column: str for column in identity_cols},
             )
         elif file_path.suffix in [".xls", ".xlsx"]:
             print(f"Reading {file_path.stem} as Excel file")
@@ -1695,6 +1699,9 @@ class IAMDataCollection:
                 col_map.get("variable") or col_map.get("variables") or "Variable"
             )
             unit_col = col_map.get("unit", "Unit")
+            identity_cols = [
+                col_map[name] for name in ("model", "scenario") if name in col_map
+            ]
             year_cols = [
                 c
                 for c in header_cols
@@ -1703,15 +1710,30 @@ class IAMDataCollection:
             # Excel IAM files can mix string metadata headers with integer year
             # headers (TIAM-UCL does this). Pandas rejects a mixed-type usecols
             # list, while a callable preserves the original column labels.
-            metadata_cols = {region_col, variable_col, unit_col}
+            metadata_cols = {region_col, variable_col, unit_col, *identity_cols}
             year_cols_set = set(year_cols)
             dataframe = pd.read_excel(
                 file_path,
                 usecols=lambda column: column in metadata_cols
                 or column in year_cols_set,
+                dtype={column: str for column in identity_cols},
             )
         else:
             raise ValueError(f"Unsupported file extension: {file_path.suffix}")
+
+        # IAM files may omit these columns, but must not combine distinct runs.
+        conflicts = []
+        for column in identity_cols:
+            labels = dataframe[column].dropna().unique()
+            if len(labels) > 1:
+                conflicts.append(
+                    f"{column}: {', '.join(repr(label) for label in sorted(labels))}"
+                )
+        if conflicts:
+            raise ValueError(
+                f"IAM file {file_path.name!r} contains multiple models or scenarios "
+                f"({'; '.join(conflicts)}). Use one model and one scenario per file."
+            )
 
         # Validate native IAM region names before reshaping or aggregating rows.
         known_regions = list(Geomap.fetch_topology(self.model))
