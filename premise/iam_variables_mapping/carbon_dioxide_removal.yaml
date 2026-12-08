@@ -8,6 +8,7 @@
 
 direct air capture (solvent, high-temp, gas heat) with storage:
   iam_aliases:
+    open-prom: Carbon Removal|Geological Storage|Direct Air Capture|Gas-heated Solvent
     remind: Emi|CO2|CDR|+|DACCS
     remind-eu: Emi|CO2|CDR|+|DACCS
     image:
@@ -15,11 +16,14 @@ direct air capture (solvent, high-temp, gas heat) with storage:
         - Carbon Removal|Geological Storage|Direct Air Capture|Liquid Solvent
         - Carbon Capture|Geological Storage|Direct Air Capture
   energy_use_aliases:
+    electricity:
+      open-prom: Final Energy|Carbon Management|Direct Air Capture|Gas-heated Solvent|Electricity
     gases:
       image:
         fallback:
           - Final Energy|Carbon Management|Direct Air Capture|Liquid Solvent|Gases
           - Final Energy|Carbon Management|Direct Air Capture|Gases
+      open-prom: Final Energy|Carbon Management|Direct Air Capture|Gas-heated Solvent|Natural Gas
       remind: FE|CDR|DAC|+|Gases
       remind-eu: FE|CDR|DAC|+|Gases
   ecoinvent_aliases:
@@ -59,12 +63,16 @@ direct air capture (solvent, high-temp, heat pump) with storage:
 
 direct air capture (solvent, high-temp, hydrogen heat) with storage:
   iam_aliases:
+    open-prom: Carbon Removal|Geological Storage|Direct Air Capture|Hydrogen-heated Solvent
     remind: Emi|CO2|CDR|+|DACCS
     remind-eu: Emi|CO2|CDR|+|DACCS
   energy_use_aliases:
     hydrogen:
+      open-prom: Final Energy|Carbon Management|Direct Air Capture|Hydrogen-heated Solvent|Hydrogen
       remind: FE|CDR|DAC|+|Hydrogen
       remind-eu: FE|CDR|DAC|+|Hydrogen
+    electricity:
+      open-prom: Final Energy|Carbon Management|Direct Air Capture|Hydrogen-heated Solvent|Electricity
   ecoinvent_aliases:
     fltr:
       - carbon dioxide, captured and stored, with a solvent-based direct air capture system, 1MtCO2, with hydrogen heat, and grid electricity
@@ -92,6 +100,7 @@ direct air capture (sorbent, low-temp, heat pump) with storage:
         or its electricity use. Aggregate DAC is already mapped to the solvent
         route; assigning it again would overlap that production.
   iam_aliases:
+    open-prom: Carbon Removal|Geological Storage|Direct Air Capture|Solid Sorbent
     remind: Emi|CO2|CDR|+|DACCS
     remind-eu: Emi|CO2|CDR|+|DACCS
     tiam-ucl: Carbon Capture|Storage|Direct Air Capture
@@ -100,6 +109,7 @@ direct air capture (sorbent, low-temp, heat pump) with storage:
     image: Carbon Removal|Geological Storage|Direct Air Capture|Solid Sorbent
   energy_use_aliases:
     electricity:
+      open-prom: Final Energy|Carbon Management|Direct Air Capture|Solid Sorbent|Electricity
       remind: FE|CDR|DAC|+|Electricity
       remind-eu: FE|CDR|DAC|+|Electricity
       tiam-ucl: Secondary Energy|Consumption|Direct Air Capture|Electricity
@@ -144,15 +154,18 @@ enhanced rock weathering:
         Weathering removal and electricity require their own scenario outputs;
         missing exports do not demonstrate zero deployment.
   iam_aliases:
+    open-prom: Carbon Removal|Enhanced Weathering
     remind: Emi|CO2|CDR|+|EW
     remind-eu: Emi|CO2|CDR|+|EW
     image: Carbon Removal|Enhanced Weathering
   energy_use_aliases:
     electricity:
+      open-prom: Final Energy|Carbon Management|Enhanced Weathering|Electricity
       remind: FE|CDR|EW|+|Electricity
       remind-eu: FE|CDR|EW|+|Electricity
       image: Final Energy|Carbon Management|Enhanced Weathering|Electricity
     diesel:
+      open-prom: Final Energy|Carbon Management|Enhanced Weathering|Fossil Diesel Oil
       remind: FE|CDR|EW|+|Diesel
       remind-eu: FE|CDR|EW|+|Diesel
   ecoinvent_aliases:
