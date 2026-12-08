@@ -70,6 +70,18 @@ def test_generation_availability_checks_presence(sector, gate):
     assert fetch_data(iam_data, sector, ["production"]).identical(production)
 
 
+def test_car_stocks_reported_separately_from_travel_service():
+    production = make_heat_layer("diesel car", [1.0, 2.0])
+    production.attrs["unit"] = {"diesel car": "vehicle"}
+    iam = SimpleNamespace(production_volumes=production, passenger_car_fleet=production)
+
+    assert fetch_data(iam, "Transport (cars)", ["diesel car"]) is None
+    assert fetch_data(iam, "Transport (cars) - stock", ["diesel car"]).identical(
+        production
+    )
+    assert fetch_data(iam, "Transport (cars) - stock", ["different technology"]) is None
+
+
 @pytest.mark.parametrize("kind", ["mobile", "stationary"])
 def test_battery_selection_renames_chemistry_without_changing_source(kind):
     battery = make_heat_layer("LFP", [1.0, 2.0]).rename({"variables": "chemistry"})

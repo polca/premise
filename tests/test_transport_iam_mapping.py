@@ -7,6 +7,7 @@ import yaml
 
 import premise.transport.transport as transport_module
 from premise.iam.data_collection import IAMDataCollection
+from premise.iam.fleet import select_vehicle_stock
 from premise.inventory.activity_maps import (
     aggregate_provider_roles,
     get_mapping,
@@ -237,49 +238,34 @@ def test_open_prom_service_aliases_pair_activity_and_energy(
         ]
 
 
-@pytest.mark.parametrize(
-    "extra_stock",
-    [
-        "",
-        "OPEN-PROM,reference,DEU,Cap|Transportation|Passenger Cars|Other,vehicle,0,1\n",
-    ],
-)
-def test_open_prom_car_fleet_uses_stock_not_sales(tmp_path, extra_stock):
+def test_open_prom_car_fleet_uses_stock_not_sales(tmp_path):
     (tmp_path / "open-prom_reference.csv").write_text(
         "Model,Scenario,Region,Variable,Unit,2020,2050\n"
         "OPEN-PROM,reference,DEU,Cap|Transportation|Passenger Cars|EVs,vehicle,100,750\n"
         "OPEN-PROM,reference,DEU,Cap|Transportation|Passenger Cars|ICE Diesel,vehicle,400,250\n"
         "OPEN-PROM,reference,DEU,Sales|Transportation|Passenger Cars|EVs,vehicle/yr,0,1\n"
         "OPEN-PROM,reference,DEU,Sales|Transportation|Passenger Cars|ICE Diesel,vehicle/yr,0,99\n"
-        "OPEN-PROM,reference,DEU,Final Energy|Transportation|Passenger Transport - Cars|Electricity,EJ/yr,0.05,0.07\n"
-        + extra_stock,
+        "OPEN-PROM,reference,DEU,Final Energy|Transportation|Passenger Transport - Cars|Electricity,EJ/yr,0.05,0.07\n",
         encoding="utf-8",
     )
-    config = dict(
+    iam = IAMDataCollection(
         model="open-prom",
         pathway="reference",
         year=2050,
         filepath_iam_files=tmp_path,
         key=None,
     )
-    if extra_stock:
-        with pytest.raises(ValueError, match="Unmapped positive passenger car stocks"):
-            IAMDataCollection(**config)
-        return
-
-    iam = IAMDataCollection(**config)
     bev = "passenger car, battery electric, medium"
     diesel = "passenger car, diesel, medium"
-    stock = iam.passenger_car_stock.sel(region="DEU", year=2050)
+    stock = select_vehicle_stock(
+        iam.production_volumes, iam.passenger_car_fleet.variables.values
+    ).sel(region="DEU", year=2050)
     shares = iam.passenger_car_fleet.sel(region="DEU", year=2050)
     assert stock.sel(variables=bev).item() == 750
+    assert stock.sel(variables=diesel).item() == 250
     assert shares.sel(variables=bev).item() == pytest.approx(0.75)
     assert shares.sel(variables=diesel).item() == pytest.approx(0.25)
     assert iam.passenger_car_efficiencies is None
-    assert (
-        iam.production_volumes is None
-        or bev not in iam.production_volumes.variables.values
-    )
 
 
 def test_open_prom_passenger_rail_loads_separate_service_and_energy(tmp_path):
@@ -373,23 +359,24 @@ def test_aggregate_provider_roles_follow_reported_roles_not_the_model_name():
     }
 
 
-def test_stock_basis_is_detected_from_units_without_a_model():
-    iam = object.__new__(IAMDataCollection)
-    data = xr.DataArray(
-        [[[12]], [[8]]],
+def test_stock_selection_uses_only_mapped_technologies():
+    roles = ["electric car", "diesel car"]
+    quantities = xr.DataArray(
+        [[[12]], [[8]], [[42]]],
         dims=("variables", "region", "year"),
         coords={
-            "variables": ["Fleet|EV", "Fleet|diesel"],
+            "variables": [*roles, "other vehicle"],
             "region": ["R"],
             "year": [2050],
         },
+        attrs={"unit": dict.fromkeys([*roles, "other vehicle"], "vehicle")},
     )
-    aliases = {"ev": "Fleet|EV", "diesel": "Fleet|diesel"}
-    data.attrs["unit"] = {"Fleet|EV": "vehicle", "Fleet|diesel": "vehicle"}
-    assert iam.get_vehicle_stock_labels(data, aliases) == aliases
-    data.attrs["unit"]["Fleet|diesel"] = "kilometer/yr"
+    stock = select_vehicle_stock(quantities, roles)
+    assert stock.variables.values.tolist() == roles
+    assert stock.sel(variables="electric car").item() == 12
+    quantities.attrs["unit"]["diesel car"] = "kilometer/yr"
     with pytest.raises(ValueError, match="stocks and travel service"):
-        iam.get_vehicle_stock_labels(data, aliases)
+        select_vehicle_stock(quantities, roles)
 
 
 def test_open_prom_aggregate_truck_activity_selects_reviewed_sized_providers():

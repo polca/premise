@@ -942,30 +942,12 @@ class IAMDataCollection:
             sector="sea transport",
         )
 
-        self.passenger_car_stock = None
-        car_service_vars = passenger_cars_prod_vars
-        car_stock_vars = self.get_vehicle_stock_labels(data, passenger_cars_prod_vars)
-        if car_stock_vars:
-            self.passenger_car_stock = self.__fetch_market_data(
-                data=data,
-                input_vars=car_stock_vars,
-                normalize=False,
-            )
-            stock = self.passenger_car_stock
-            # Equal mileage per in-use car: vehicle shares are also km shares.
-            self.passenger_car_fleet = (
-                (stock / stock.sum(dim="variables"))
-                .fillna(0)
-                .assign_attrs(unit=dict.fromkeys(stock.variables.values, "1"))
-            )
-            car_service_vars = {}
-        else:
-            self.passenger_car_fleet = self.__fetch_market_data(
-                data=data,
-                input_vars=car_service_vars,
-                system_model=self.system_model,
-                sector="passenger car",
-            )
+        self.passenger_car_fleet = self.__fetch_market_data(
+            data=data,
+            input_vars=passenger_cars_prod_vars,
+            system_model=self.system_model,
+            sector="passenger car",
+        )
 
         self.bus_fleet = self.__fetch_market_data(
             data=data,
@@ -1152,7 +1134,7 @@ class IAMDataCollection:
 
         self.passenger_car_efficiencies = self.get_vehicle_efficiencies(
             data=data,
-            production_labels=car_service_vars,
+            production_labels=passenger_cars_prod_vars,
             energy_labels=passenger_cars_energy_vars,
             intensity_labels=passenger_cars_intensity_vars,
             intensity_fallback_labels=passenger_cars_intensity_fallback_vars,
@@ -1215,7 +1197,7 @@ class IAMDataCollection:
                 **roadfreight_prod_vars,
                 **railfreight_prod_vars,
                 **seafreight_prod_vars,
-                **car_service_vars,
+                **passenger_cars_prod_vars,
                 **bus_prod_vars,
                 **two_wheelers_prod_vars,
                 **final_energy_vars,
@@ -2090,47 +2072,6 @@ class IAMDataCollection:
             return None
 
         return xr.concat(carrier_efficiencies, dim="carrier")
-
-    def get_vehicle_stock_labels(self, data: xr.DataArray, labels: dict) -> dict:
-        """Identify vehicle-count inputs without treating them as travel service.
-
-        :param data: IAM inputs with units keyed by variable.
-        :param labels: Vehicle fleet aliases keyed by technology.
-        :return: Present fleet aliases when all inputs are vehicle counts.
-        """
-        available = set(data.variables.values)
-        units = data.attrs.get("unit", {})
-        names = {
-            name
-            for aliases in labels.values()
-            for name in self.__as_list(aliases)
-            if name in available
-        }
-        if not any(units.get(name) == "vehicle" for name in names):
-            return {}
-        if any(units.get(name) != "vehicle" for name in names):
-            raise ValueError(
-                "Vehicle stocks and travel service cannot use the same fleet mix."
-            )
-
-        prefixes = {name.rsplit("|", 1)[0] + "|" for name in names if "|" in name}
-        unknown = sorted(
-            name
-            for name in available - names
-            if units.get(name) == "vehicle" and name.startswith(tuple(prefixes))
-        )
-        if unknown:
-            positive = (data.sel(variables=unknown) > 0).any(dim=("region", "year"))
-            if positive.any().item():
-                raise ValueError(
-                    "Unmapped positive passenger car stocks: "
-                    + ", ".join(positive.variables.values[positive.values])
-                )
-        return {
-            role: aliases
-            for role, aliases in labels.items()
-            if names.intersection(self.__as_list(aliases))
-        }
 
     def get_transport_efficiencies(
         self, data: xr.DataArray, production_labels: dict, energy_labels: dict

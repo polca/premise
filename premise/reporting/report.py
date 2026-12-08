@@ -12,6 +12,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.utils.dataframe import dataframe_to_rows
 
 from ..core.filesystem_constants import DATA_DIR, VARIABLES_DIR
+from ..iam.fleet import select_vehicle_stock
 
 IAM_ELEC_VARS = VARIABLES_DIR / "electricity.yaml"
 IAM_FUELS_VARS = VARIABLES_DIR / "fuels.yaml"
@@ -66,7 +67,7 @@ _REPORT_DATA_FIELDS = {
     "Transport (two-wheelers)": ("production_volumes", "two_wheelers_fleet"),
     "Transport (two-wheelers) - eff": ("two_wheelers_efficiencies", None),
     "Transport (cars)": ("production_volumes", "passenger_car_fleet"),
-    "Transport (cars) - stock": ("passenger_car_stock", None),
+    "Transport (cars) - stock": ("production_volumes", "passenger_car_fleet"),
     "Transport (cars) - eff": ("passenger_car_efficiencies", None),
     "Transport (buses)": ("production_volumes", "bus_fleet"),
     "Transport (buses) - eff": ("bus_efficiencies", None),
@@ -103,11 +104,6 @@ def fetch_data(
     Present fields set to None remain unavailable. Battery chemistry is exposed
     as variables; unmatched CDR requests retain all available CDR variables.
     """
-    if (
-        sector == "Transport (cars)"
-        and getattr(iam_data, "passenger_car_stock", None) is not None
-    ):
-        return None
     field, availability = _REPORT_DATA_FIELDS[sector]
     if availability is not None:
         if not hasattr(iam_data, availability):
@@ -121,6 +117,13 @@ def fetch_data(
         ) and not hasattr(iam_data, field):
             field = "production_volumes"
         data = getattr(iam_data, field, None)
+
+    if sector in ("Transport (cars)", "Transport (cars) - stock"):
+        stock = select_vehicle_stock(data, variable)
+        if sector == "Transport (cars) - stock":
+            return stock
+        if stock is not None:
+            return None
 
     if data is not None:
         iam_data = data

@@ -11,6 +11,7 @@ import numpy as np
 import yaml
 from wurst import searching as ws
 
+from ..iam.fleet import select_vehicle_stock
 from ..inventory.activity_maps import InventorySet, group_transport_providers
 from ..core.filesystem_constants import DATA_DIR
 from ..core.logger import create_logger
@@ -261,12 +262,13 @@ class Transport(BaseTransformation):
         fleet_mapping = group_transport_providers(
             self.vehicle_type, self.model, self.vehicle_map
         )
-        market_inputs = {"production_volumes": self.iam_data.production_volumes}
-        stock = (
-            getattr(self.iam_data, "passenger_car_stock", None)
-            if self.vehicle_type == "car"
-            else None
-        )
+        volumes = self.iam_data.production_volumes
+        market_inputs = {"production_volumes": volumes}
+        stock = None
+        if self.vehicle_type == "car" and self.iam_data.passenger_car_fleet is not None:
+            stock = select_vehicle_stock(
+                volumes, self.iam_data.passenger_car_fleet.variables.values
+            )
         if stock is not None:
             target = (
                 stock.sel(year=self.year)
