@@ -8,6 +8,7 @@ import copy
 import csv
 import os
 from functools import lru_cache
+from hashlib import sha256
 from io import BytesIO, StringIO
 from itertools import chain
 from pathlib import Path
@@ -68,6 +69,12 @@ COAL_POWER_PLANTS_DATA = DATA_DIR / "electricity" / "coal_power_emissions_2012_v
 BATTERY_MOBILE_SCENARIO_DATA = DATA_DIR / "battery" / "mobile_scenarios.csv"
 BATTERY_STATIONARY_SCENARIO_DATA = DATA_DIR / "battery" / "stationary_scenarios.csv"
 CDRAliasSpec = Union[str, List[str], Dict[str, List[str]]]
+
+# Zenodo record 22227290, image_SSP2_VLHO.csv. The published encrypted file
+# includes one aggregate emissions series from SSP2_VLLO, outside the VLHO run.
+_IMAGE_VLHO_ARCHIVE_SHA256 = (
+    "80067a84c68defb61bd03b7cb82247c6fcb0af5500d8e535c3a9e6e99300b492"
+)
 
 
 def print_missing_variables(missing_vars, file_name: str = None):
@@ -254,7 +261,9 @@ def _map_gains_regions(data: xr.DataArray, geo_map: dict, model: str) -> xr.Data
     group_by_target = {}
     for source in data.region.values:
         mapping = geo_map[source][model]
-        targets = (mapping,) if isinstance(mapping, str) else tuple(sorted(set(mapping)))
+        targets = (
+            (mapping,) if isinstance(mapping, str) else tuple(sorted(set(mapping)))
+        )
         if not targets:
             raise ValueError(f"No GAINS region targets for {source!r} in {model!r}.")
         for target in targets:
@@ -1744,6 +1753,24 @@ class IAMDataCollection:
             )
         else:
             raise ValueError(f"Unsupported file extension: {file_path.suffix}")
+
+        # Exclude the foreign series only from this known archive payload. Local
+        # files and new archive revisions still get strict identity validation.
+        if (
+            key is not None
+            and (self.model, self.pathway, file_path.suffix)
+            == ("image", "SSP2-VLHO", ".csv")
+            and sha256(encrypted_data).hexdigest() == _IMAGE_VLHO_ARCHIVE_SHA256
+        ):
+            foreign_series = dataframe[col_map["scenario"]].eq("SSP2_VLLO") & dataframe[
+                variable_col
+            ].eq("Emissions|Kyoto Gases")
+            if foreign_series.any():
+                print(
+                    f"Ignoring {foreign_series.sum()} SSP2_VLLO aggregate emissions "
+                    f"rows in the published IMAGE SSP2-VLHO archive."
+                )
+                dataframe = dataframe.loc[~foreign_series]
 
         # IAM files may omit these columns, but must not combine distinct runs.
         conflicts = []
