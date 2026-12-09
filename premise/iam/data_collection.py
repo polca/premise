@@ -254,7 +254,9 @@ def _map_gains_regions(data: xr.DataArray, geo_map: dict, model: str) -> xr.Data
     group_by_target = {}
     for source in data.region.values:
         mapping = geo_map[source][model]
-        targets = (mapping,) if isinstance(mapping, str) else tuple(sorted(set(mapping)))
+        targets = (
+            (mapping,) if isinstance(mapping, str) else tuple(sorted(set(mapping)))
+        )
         if not targets:
             raise ValueError(f"No GAINS region targets for {source!r} in {model!r}.")
         for target in targets:
