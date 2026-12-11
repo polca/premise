@@ -139,6 +139,17 @@ def _sector_applicable(scenario: Mapping[str, Any], sector: str) -> bool:
     )
 
 
+def _has_active_cdr_roles(scenario: Mapping[str, Any]) -> bool:
+    """Use the same scenario-year role selection as CLIC inventory planning."""
+    from ..inventory.activity_maps import CDR_TECHS, get_mapping
+    from ..inventory.clic_requirements import applicable_roles
+
+    definitions = get_mapping(
+        CDR_TECHS, "ecoinvent_aliases", model=scenario.get("model")
+    )
+    return bool(applicable_roles("cdr", definitions, scenario))
+
+
 def _result(
     rule_id: str,
     *,
@@ -253,8 +264,18 @@ def validate_sector_contract(
             ),
         )
     else:
+        # CDR support activities may still change without an active IAM role.
+        # Only relax mapped target coverage, not the transformation's scope.
+        coverage_applicable = (
+            sector != "cdr" or bool(targets) or _has_active_cdr_roles(scenario)
+        )
         coverage_issues = []
-        if database is not None and not targets and sector != "emissions":
+        if (
+            coverage_applicable
+            and database is not None
+            and not targets
+            and sector != "emissions"
+        ):
             coverage_issues.append(
                 ValidationIssue(
                     rule_id=f"METHOD.{prefix}.TARGET_COVERAGE",
@@ -267,11 +288,15 @@ def validate_sector_contract(
         results_list = [
             _result(
                 f"METHOD.{prefix}.TARGET_COVERAGE",
-                applicability="applicable",
+                applicability="applicable" if coverage_applicable else "not_applicable",
                 checked=len(targets),
                 issues=coverage_issues,
-                expected=">= 1 target",
-                actual=len(targets),
+                expected=">= 1 target" if coverage_applicable else None,
+                actual=(
+                    len(targets)
+                    if coverage_applicable
+                    else "no active mapped CDR roles for the scenario year"
+                ),
             )
         ]
 

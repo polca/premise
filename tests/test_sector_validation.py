@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+import xarray as xr
 
 from premise.mining import load_tailings_config
 from premise.inventory_store import IndexedInventoryList
@@ -102,6 +103,67 @@ def test_applicable_sector_with_no_targets_is_rejected_explicitly():
     assert result.expected == ">= 1 target"
     assert result.actual == 0
     assert result.checked_object_count == 0
+
+
+CDR_ROLE = "biomass power generation, with CCS"
+
+
+def cdr_scenario(mix_value, production_value):
+    def iam_array(value):
+        return xr.DataArray(
+            [[value, 1], [1, 1]],
+            dims=("variables", "year"),
+            coords={
+                "variables": [CDR_ROLE, "unmapped technology"],
+                "year": [2050, 2070],
+            },
+        )
+
+    return {
+        "model": "image",
+        "year": 2050,
+        "iam data": SimpleNamespace(
+            cdr_technology_mix=iam_array(mix_value),
+            production_volumes=iam_array(production_value),
+        ),
+        "mapping": {"cdr": {CDR_ROLE: []}},
+        "_inventory_working_copy": [],
+    }
+
+
+def test_cdr_with_no_active_mapped_roles_for_the_year_does_not_require_targets():
+    scenario = cdr_scenario(0, 0)
+    support = market(name="CDR support activity")
+    scenario["cache"] = {"__premise_validation_added_targets_v1__": {0: support}}
+
+    phase = validate_sector_contract(scenario, "cdr")
+
+    assert phase.valid
+    assert phase.rule_results[0].applicability == "not_applicable"
+    assert ["CDR support activity", "product", "CH"] in scenario["_validation_intents"][
+        "cdr"
+    ]["allowed_added_keys"]
+
+
+@pytest.mark.parametrize(("mix_value", "production_value"), [(1, 0), (0, 1)])
+def test_cdr_with_active_mapped_roles_still_requires_targets(
+    mix_value, production_value
+):
+    scenario = cdr_scenario(mix_value, production_value)
+
+    phase = validate_sector_contract(scenario, "cdr")
+
+    assert issues(phase, "METHOD.CDR.TARGET_COVERAGE")
+
+
+def test_cdr_with_no_active_roles_still_validates_existing_targets():
+    scenario = cdr_scenario(0, 0)
+    scenario["mapping"]["cdr"][CDR_ROLE] = [market(amount=float("nan"))]
+
+    phase = validate_sector_contract(scenario, "cdr")
+
+    assert not issues(phase, "METHOD.CDR.TARGET_COVERAGE")
+    assert issues(phase, "METHOD.CDR.PHYSICAL_BOUNDS")
 
 
 def test_unavailable_sector_data_is_reported_as_not_applicable():
