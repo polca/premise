@@ -71,9 +71,10 @@ Data and access
 
 Prepare an ecoinvent database and matching biosphere in a Brightway project,
 or use ecospold files as described in :doc:`/user_guide/source-databases`.
-Encrypted IAM files require an access key passed through ``key=``. Examples
-read that key from the ``PREMISE_KEY`` environment variable and pass it to
-the constructor. The constructor does not read this variable automatically.
+Encrypted IAM files require an access key passed through ``key=``. The first
+scenario examples prompt you privately for the key, or use ``PREMISE_KEY`` if
+it is already set in the environment. The constructor does not read that
+variable automatically.
 
 See :doc:`/reference/compatibility` for ecoinvent system-model support and
 :doc:`first-scenario` for the complete workflow.

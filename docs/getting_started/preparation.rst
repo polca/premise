@@ -1,77 +1,57 @@
 Prepare and check your inputs
-===============================
+=============================
 
-This walkthrough uses an existing ecoinvent 3.12 cut-off import in modern
-Brightway. Obtain ecoinvent separately and retain its matching biosphere.
-For the standard encrypted IAM scenarios, request the key from
-`the Premise developers <mailto:romain.sacchi@psi.ch>`_. The key gives access
-to all standard scenarios in the Premise catalogue.
+This walkthrough uses an existing ecoinvent 3.12 cut-off database and its
+matching biosphere in modern Brightway. Installing Premise does not import
+ecoinvent. If you have not imported it yet, see :doc:`/user_guide/source-databases`.
+For the standard encrypted IAM scenarios, request a key from
+`the Premise developers <mailto:romain.sacchi@psi.ch>`_.
 
-Identify your local names
----------------------------
+Open the quickstart notebook
+----------------------------
 
-A **Python environment** (for example, a conda environment) contains installed
-packages. A **Brightway project** contains databases, including ecoinvent and
-its biosphere database.
+If you don't use Jupyter, follow the :ref:`standalone script instructions
+<first-scenario-python-script>` instead.
 
-With your Python environment activated, list the available Brightway projects,
-select the project containing your ecoinvent database, and list its databases:
+1. Activate the Python environment where you installed ``premise[bw25]``.
+   If you don't have JupyterLab in that environment, run
+   ``python -m pip install jupyterlab`` there.
+2. :download:`Download the quickstart notebook <../../examples/01_quickstart_brightway.ipynb>`.
+   Run ``python -m jupyterlab`` in the same terminal and open the notebook.
+   Use the Python kernel from that environment.
+3. Run the setup cells from top to bottom. The first lists your Brightway
+   projects. After you enter a project name, the next cell lists its databases.
+   Enter the source, biosphere and output names in the notebook. There are no
+   shell variables to set and no separate preflight script to run.
 
-.. code-block:: python
+A **Python environment** contains installed packages. A **Brightway project**
+contains databases. Your environment, project and ecoinvent database can all
+have different names.
 
-   import bw2data as bd
-   print([project.name for project in bd.projects])
-   # Replace this with one of the names just printed.
-   bd.projects.set_current("ecoinvent-3.12-cutoff")
-   print(list(bd.databases))
+Use the names from your own installation
+------------------------------------------
 
-Choose an existing Brightway project. Brightway can create a new empty project when
-given an unfamiliar name. Database names are local identifiers: copying a
-name from an example does not import ecoinvent.
+``PROJECT``
+   The name of the existing Brightway project where you imported ecoinvent.
+``SOURCE_DATABASE``
+   The exact name of the imported ecoinvent 3.12 cut-off database in that project.
+``BIOSPHERE_DATABASE``
+   The exact name of the matching biosphere database in the same project.
+``OUTPUT_DATABASE``
+   A new name of your choice. It must not already exist in the project.
 
-Set the configuration
------------------------
+The setup cells check these names before building anything. If the project or
+its databases do not appear, check that you are using the same Brightway
+installation as when you imported ecoinvent. Copying a name from the example
+does not create or import a database.
 
-In a macOS/Linux terminal, before starting Python:
+Enter the IAM key when prompted
+--------------------------------
 
-.. code-block:: console
+The build step prompts for the key. Paste only the key itself, without
+``key=`` or quotation marks. Keep any ``=`` at the end of the key. Press
+Enter after pasting. The input is hidden, so it may look blank. Do not put the
+key in a notebook cell or script. If ``PREMISE_KEY`` is already set in your
+Python session's environment, the example uses it and skips the prompt.
 
-   export PREMISE_BW_PROJECT="ecoinvent-3.12-cutoff"
-   export PREMISE_SOURCE_DB="ecoinvent-3.12-cutoff"
-   export PREMISE_BIOSPHERE="ecoinvent-3.12-biosphere"
-   export PREMISE_OUTPUT_DB="docs-example-remind-SSP2-NPi-2025"
-   read -rs PREMISE_KEY
-   export PREMISE_KEY
-
-Paste the key when ``read`` waits for input, then press Enter. It is not
-displayed. For PowerShell, use:
-
-.. code-block:: powershell
-
-   $env:PREMISE_BW_PROJECT = "ecoinvent-3.12-cutoff"
-   $env:PREMISE_SOURCE_DB = "ecoinvent-3.12-cutoff"
-   $env:PREMISE_BIOSPHERE = "ecoinvent-3.12-biosphere"
-   $env:PREMISE_OUTPUT_DB = "docs-example-remind-SSP2-NPi-2025"
-   $secret = Read-Host "IAM key" -AsSecureString
-   $env:PREMISE_KEY = [System.Net.NetworkCredential]::new("", $secret).Password
-
-These variables configure the examples; the constructor does not automatically
-read them. Optionally set ``PREMISE_IAM_DIR`` to the directory containing your
-scenario files. Restart notebook kernels from this terminal to inherit its
-environment variables, or set those variables in the notebook's launch configuration.
-
-Run the preflight
--------------------
-
-Download :download:`preflight.py </examples/preflight.py>` and run
-``python preflight.py``. The script checks names and required configuration,
-restores the previously selected project and writes no inventory database.
-It does not prove that the key decrypts the selected scenario or that every
-supplier can be linked.
-
-.. literalinclude:: /examples/preflight.py
-   :language: python
-
-Successful output includes ``Names and configuration checked`` and
-``No database built``. Continue to :doc:`first-scenario`. If a check fails,
-correct the named setting before starting the full build.
+Continue to :doc:`first-scenario` to build and find your result.

@@ -10,9 +10,12 @@ variables instead of relying on state created by another notebook.
   legacy Brightway stack.
 - Import a licensed ecoinvent database and its matching biosphere when the notebook
   uses Brightway.
-- Export the IAM decryption key as `PREMISE_KEY`; notebooks never store it.
-- Review the configuration cell before running a notebook. Database names are
-  examples and must match the active Brightway project exactly.
+- Start with the [Brightway quickstart](01_quickstart_brightway.ipynb). It lists
+  your Brightway projects and databases, lets you enter their names in the
+  notebook, and prompts for the IAM key without displaying it. No shell setup
+  is needed. Some later examples read the key from `PREMISE_KEY` instead.
+- Review each notebook's configuration before running it. Database names are
+  examples and must match your Brightway installation exactly.
 
 ## Learning path
 
@@ -37,7 +40,8 @@ is a separate diagnostic for consequential marginal-mix equations and argument f
 ## Execution conventions
 
 - Run notebooks top-to-bottom in a fresh kernel.
-- Keep credentials and licensed-data paths in environment variables.
+- Enter credentials at a hidden prompt or supply them through the environment.
+  Never put them in notebook cells.
 - Treat output database names as durable analysis inputs; avoid relying on generated
   defaults.
 - Full Premise builds are intentionally not executed in ordinary CI because they need

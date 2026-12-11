@@ -21,8 +21,17 @@
   },
   "first_scenario.py": {
     "classification": "licensed executable",
-    "execution": "Passed: full update, validation, Brightway export and automatic scenario/change reports; 42754 activities",
-    "review_date": "2026-09-07",
-    "output_database": "docs-review-remind-SSP2-NPi-2025-20260907"
+    "execution": "Passed synthetic checks for project and database names, IAM key input, validation and registration with a stubbed build",
+    "review_date": "2026-12-11",
+    "previous_licensed_run": {
+      "date": "2026-09-07",
+      "execution": "Passed full update, validation, Brightway export and automatic scenario/change reports; 42754 activities",
+      "output_database": "docs-review-remind-SSP2-NPi-2025-20260907"
+    }
+  },
+  "01_quickstart_brightway.ipynb": {
+    "classification": "licensed executable",
+    "execution": "Passed synthetic checks for project and database names, IAM key input, validation and registration with a stubbed build",
+    "review_date": "2026-12-11"
   }
 }

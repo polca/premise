@@ -1,33 +1,56 @@
-Build, validate and export your first scenario
-================================================
+Build, validate and write your first scenario
+=============================================
 
 This example builds REMIND SSP2-NPi for 2025 with ecoinvent 3.12 cut-off.
 It applies all default updates and writes a separate Brightway database.
 
-Before running
-----------------
+Run the build
+-------------
 
-Complete :doc:`preparation` first, including the preflight checks.
-This is an executable example requiring licensed inputs. ``NewDatabase`` always
-uses compact storage and selects CLIC inventories for the requested updates.
+Complete :doc:`preparation`, then continue with the remaining cells of the
+quickstart notebook. The build prompts for your IAM key, applies the scenario,
+checks the result and writes it to the selected Brightway project.
+Expect a full build to require substantial memory and several minutes or more,
+depending on your computer and cached data.
 
-Install :doc:`installation`. Prepare a Brightway project containing the
-source database and its biosphere. Obtain the encrypted IAM file and its key.
-Set the ``PREMISE_KEY`` environment variable without storing the key in the script.
-The project, source database and biosphere names below must match your local
-installation. Set ``PREMISE_IAM_DIR`` if the scenario file is stored outside
-the default scenario directory.
+.. _first-scenario-python-script:
 
-Complete example
-------------------
+Prefer a Python script?
+-----------------------
+
+In the activated environment, run the following in Python to find your names
+(replace the project name with one that was printed):
+
+.. code-block:: python
+
+   import bw2data as bd
+
+   print([project.name for project in bd.projects])
+   bd.projects.set_current("your existing project name")
+   print(list(bd.databases))
+
+Download :download:`first_scenario.py </examples/first_scenario.py>` and edit
+the four names at the top. Then run ``python first_scenario.py`` in the
+activated environment. The script checks the names before prompting for the
+key. Paste just the key itself, without ``key=`` or quotes. Choose a fresh
+output name each time you want to write another database.
+If you previously set the ``PREMISE_BW_PROJECT``, ``PREMISE_SOURCE_DB``,
+``PREMISE_BIOSPHERE`` or ``PREMISE_OUTPUT_DB`` environment variables for this
+script, those values still take precedence over the names in the file.
 
 .. literalinclude:: /examples/first_scenario.py
    :language: python
 
-The output name includes ``docs-example`` to distinguish it from the source.
-The script refuses to overwrite an existing output database. Rename the output
-when repeating a run. Expect a full database build to require substantial
-memory and several minutes or more, depending on your computer and cached data.
+Find the database
+-----------------
+
+The result is registered inside the **existing Brightway project**, not in a
+new project or a standalone file in the notebook or script folder. The example
+prints the database name and the project directory. To find it again later,
+select the same Brightway project and run ``list(bd.databases)``.
+``bd.projects.dir`` shows where Brightway stores the current project on disk.
+To produce a standalone file instead, choose one of the
+:doc:`/user_guide/export/index` formats.
 
 Understanding the result
 --------------------------

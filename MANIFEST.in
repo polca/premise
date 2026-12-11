@@ -2,6 +2,7 @@ include CHANGELOG.md
 include CITATION.cff
 include LICENSE
 include README.md
+include examples/01_quickstart_brightway.ipynb
 include docs/Makefile docs/make.bat
 recursive-include docs *.csv *.inc *.md *.png *.rst *.svg *.py *.css *.html *.ico *.json *.yaml *.txt
 include docs/_tools/check_documentation*.py
