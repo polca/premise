@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [2.7.4] - 2026-12-11
+
+### Fixed
+
+- Do not fail CDR target coverage when no mapped carbon dioxide removal role
+  is active for the scenario year, including IMAGE SSP1-M in 2050 and 2070
+  ([#324](https://github.com/polca/premise/issues/324)). Missing IAM export
+  diagnostics and target checks for active CDR roles remain in place.
+
 ## [2.7.3] - 2026-12-02
 
 ### Fixed
