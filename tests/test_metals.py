@@ -591,13 +591,7 @@ def test_transport_lookup_preserves_all_modes_and_frame_metadata():
         },
         index=[10, 20, 30],
     )
-    metals = object.__new__(Metals)
-    metals.metals_transport = dataframe
-    metals.transport_lookup = build_transport_lookup(dataframe)
-    metals.alt_names = {"copper": "Copper"}
-
-    result = metals.get_weighted_average_distance("CH", "copper")
-
+    result = dataframe.iloc[build_transport_lookup(dataframe)[("CH", "Copper")]]
     pd.testing.assert_frame_equal(result, dataframe.iloc[[0, 1]])
 
 
@@ -976,7 +970,7 @@ def test_create_market_uses_secondary_share_from_existing_market():
     metals.create_region_specific_markets = lambda df: [
         technosphere_exchange("primary copper production", "copper", "GLO", 1.0)
     ]
-    metals.add_transport_to_market = lambda dataset, metal: []
+    metals.source_market_freight = lambda *_: ("copper", "GLO", [])
     metals.remove_from_index = lambda dataset: None
     metals.is_in_index = lambda dataset: False
 
@@ -1028,7 +1022,7 @@ def test_create_market_preserves_existing_marginal_market_for_consequential():
     metals.create_region_specific_markets = lambda df: [
         technosphere_exchange("primary copper production", "copper", "GLO", 1.0)
     ]
-    metals.add_transport_to_market = lambda dataset, metal: []
+    metals.source_market_freight = lambda *_: ("copper", "GLO", [])
     metals.remove_from_index = lambda dataset: None
     metals.is_in_index = lambda dataset: False
 
@@ -2455,32 +2449,57 @@ def test_resource_search_traverses_markets_and_treats_missing_links_as_unknown()
     assert metals.get_missing_target_resource_dataset_ids({id(refinery)}) == set()
 
 
-def test_transport_sums_all_modes_and_routes_with_one_primary_weight():
+def test_source_freight_preserves_providers_and_merges_only_identical_services():
     metals = object.__new__(Metals)
-    metals.alt_names = {"copper": "Copper"}
-    metals.metals_transport = pd.DataFrame(
-        {
-            "country": ["CL"] * 4,
-            "Metal": ["Copper"] * 4,
-            "TransportMode Label": ["Air", "Sea", "Road", "Railway"],
-            "Weighted Distance (km)": [100, 500, 200, 200],
-        }
-    )
-    metals.transport_lookup = build_transport_lookup(metals.metals_transport)
-    metals.metals_transport_activities = {
-        mode.lower(): {"name": mode, "reference product": mode, "unit": "ton kilometer"}
-        for mode in ["Air", "Sea", "Road", "Railway"]
-    }
-    dataset = {
-        "exchanges": [
-            technosphere_exchange("mine A", "copper", "CL", 0.3),
-            technosphere_exchange("mine B", "copper", "CL", 0.45),
+    freight = [
+        technosphere_exchange(mode, mode, loc, amount, "ton kilometer")
+        for mode, loc, amount in [
+            ("bulk", "GLO", 0.4),
+            ("bulk", "GLO", 0.1),
+            ("train", "CH", 0.3),
+            ("train", "RoW", 0.2),
         ]
+    ]
+    freight[0].update(input=("old", "code"), scale=42)
+    before = deepcopy(freight)
+    metals.database = [
+        market_dataset("market for copper", "copper", "RoW", freight[:1]),
+        market_dataset("market for copper", "copper", "GLO", freight),
+        *[
+            {
+                **market_dataset(e["name"], e["product"], e["location"], []),
+                "unit": "ton kilometer",
+            }
+            for e in freight[1:]
+        ],
+    ]
+    metals.build_db_indexes()
+    frame = pd.DataFrame({"Reference product": ["{'equals': 'copper'}"]})
+    _, location, exchanges = metals.source_market_freight("copper", frame)
+    assert location == "GLO"
+    assert {(e["name"], e["location"]): e["amount"] for e in exchanges} == {
+        ("bulk", "GLO"): 0.5,
+        ("train", "CH"): 0.3,
+        ("train", "RoW"): 0.2,
     }
-    exchanges = metals.add_transport_to_market(dataset, "copper")
-    assert len(exchanges) == 4
-    assert sum(e["amount"] for e in exchanges) == pytest.approx(0.75)
-    assert {e["name"]: e["amount"] for e in exchanges}["Sea"] == pytest.approx(0.375)
+    assert all("input" not in e and "scale" not in e for e in exchanges)
+    assert freight == before
+
+
+@pytest.mark.parametrize("invalid", [-0.2, np.nan, np.inf])
+def test_source_freight_rejects_invalid_amount(invalid):
+    metals = object.__new__(Metals)
+    metals.database = [
+        market_dataset(
+            "market for copper",
+            "copper",
+            "RoW",
+            [technosphere_exchange("lorry", "lorry", "GLO", invalid, "ton kilometer")],
+        )
+    ]
+    frame = pd.DataFrame({"Reference product": ["{'equals': 'copper'}"]})
+    with pytest.raises(MetalsConfigError, match="Invalid freight"):
+        metals.source_market_freight("copper", frame)
 
 
 def test_mining_shares_keep_small_producers_and_sum_duplicate_country_routes():
@@ -2505,10 +2524,9 @@ def test_create_market_holds_last_mining_shares_after_support():
     metals.country_codes = {"Chile": "CL", "Peru": "PE"}
     provider = market_dataset("primary copper production", "copper", "CL", [])
     metals.database = [provider]
-    metals.get_weighted_average_distance = lambda *_: pd.DataFrame({"distance": [1]})
     metals.get_datasets_matching_filters = lambda *_: [provider]
     metals.build_secondary_market_exchanges_from_existing_market = lambda _: []
-    metals.add_transport_to_market = lambda *_: []
+    metals.source_market_freight = lambda *_: ("copper", "GLO", [])
     metals.activity_exists = lambda _: True
     metals.remove_from_index = lambda _: None
     metals.is_in_index = lambda _: False
@@ -2637,28 +2655,22 @@ def test_market_transport_uses_primary_fraction_once():
     metals.build_secondary_market_exchanges_from_existing_market = lambda _: [
         technosphere_exchange("recycling", "copper", "GLO", 0.25)
     ]
-    observed = []
-
-    def transport(dataset, _):
-        observed.extend(deepcopy(dataset["exchanges"][1:]))
-        return [
-            {
-                **technosphere_exchange(
-                    "transport", "transport", "GLO", sum(e["amount"] for e in observed)
-                ),
-                "unit": "ton kilometer",
-            }
-        ]
-
-    metals.add_transport_to_market = transport
+    source = technosphere_exchange("train", "train", "CH", 2, "ton kilometer")
+    metals.source_market_freight = lambda *_: ("copper", "RoW", [source])
     metals.activity_exists = lambda _: True
     market = metals.create_market(
         "copper", pd.DataFrame(columns=["Process", "Reference product"])
     )
-    assert sum(e["amount"] for e in observed) == pytest.approx(0.75)
-    assert next(
+    assert source["amount"] == 2
+    assert metals.applied_market_shares["copper"]["freight source"] == "RoW"
+    assert [
         e["amount"] for e in market["exchanges"] if e["unit"] == "ton kilometer"
-    ) == pytest.approx(0.75)
+    ] == [1.5]
+    assert [
+        e["amount"]
+        for e in market["exchanges"]
+        if e["type"] == "technosphere" and e["unit"] == "kilogram"
+    ] == [0.75, 0.25]
 
 
 def test_validation_uses_applied_suppliers_and_catches_even_small_share_loss():
@@ -3177,23 +3189,49 @@ def test_market_gaps_preserve_source_before_mutating_proxies(year, reason):
     metals.system_model = "cutoff"
     metals.year = year
     metals.country_codes = {"Chile": "CL", "Peru": "PE"}
-    metals.get_weighted_average_distance = lambda country, _: (
-        pd.DataFrame({"distance": [2]}) if country == "CL" else pd.DataFrame()
-    )
+    metals.database = [market_dataset("mine", "copper", "CL", [])]
     metals.create_region_specific_markets = lambda _: pytest.fail(
         "modified supplier before coverage check"
     )
     frame = pd.DataFrame(
-        {"Country": ["Chile", "Peru"], "2020": [0.75, 0.25], "2030": [0.75, 0.25]}
+        {
+            "Country": ["Chile", "Peru"],
+            "2020": [0.75, 0.25],
+            "2030": [0.75, 0.25],
+            "Process": ["{'equals': 'mine'}"] * 2,
+            "Reference product": ["{'equals': 'copper'}"] * 2,
+        }
     )
     before = frame.copy(deep=True)
     assert metals.create_market("copper", frame) is None
     pd.testing.assert_frame_equal(frame, before)
     diagnostic = metals.market_diagnostics[0]
     assert diagnostic["reason"] == "market_preserved_" + reason
-    if year == 2020:
-        assert diagnostic["missing_primary_fraction"] == 0.25
-        assert diagnostic["missing_origins"] == {"PE": 0.25}
+
+
+def test_freight_requires_exact_product_and_complete_service_coverage():
+    metals = object.__new__(Metals)
+    source = market_dataset(
+        "market for salt",
+        "salt",
+        "RoW",
+        [
+            technosphere_exchange("train", "train", "GLO", 1, "ton kilometer"),
+            technosphere_exchange("lorry", "lorry", "GLO", 2, "ton kilometer"),
+        ],
+    )
+    metals.database = [source]
+    frame = pd.DataFrame({"Reference product": ["{'equals': 'salt'}"]})
+    metals.activity_exists = lambda e: e["name"] == "train"
+    assert metals.source_market_freight("salt", frame) is None
+    metals.activity_exists = lambda _: True
+    assert metals.source_market_freight("another grade", frame) is None
+    source["exchanges"].append({"type": "production", "product": "salt", "amount": 2})
+    _, location, freight = metals.source_market_freight("salt", frame)
+    assert location == "RoW"
+    assert [e["amount"] for e in freight] == [0.5, 1.0]
+    metals.database.append(deepcopy(source))
+    assert metals.source_market_freight("salt", frame) is None
 
 
 def test_zero_freight_distance_is_coverage_and_invalid_distances_fail(

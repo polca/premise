@@ -8,6 +8,8 @@ All notable changes to this project are documented in this file.
 
 - Preserve Namibia’s `NA` country code and match six lowercase ecoinvent product
   names in metal freight lookups.
+- Use matching source-market freight for metal markets, retaining production
+  shares and scaling freight once for primary supply.
 
 ## [2.7.2] - 2026-12-02
 

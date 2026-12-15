@@ -270,16 +270,18 @@ Regional proxies retain existing suppliers and use a recorded geographical
 fallback when needed. Unresolved or duplicate final suppliers raise an error.
 
 All positive producer shares are retained, including shares below one percent.
-Transport includes all available modes and sums production routes within each
-country. All providers must be freight services in tonne-kilometres; aircraft
-manufacturing markets measured in aircraft units are explicitly excluded.
-A primary input of 0.75 kg travelling 1000 weighted km contributes
-0.75 tonne-km. Before creating proxies or relinking a market, all positive
-primary origins must have transport observations. Otherwise the source market
-is preserved, with the missing origins and their fraction of primary supply
-recorded. A recorded zero distance is distinguished from absent data. Negative,
-non-finite distances and unknown modes are rejected. The market validator checks the applied supplier
-shares and retained secondary fraction, not the unused split YAML assumptions.
+Freight comes from the matching kilogram market in the source inventory.
+The transformation prefers GLO and uses RoW if there is no GLO market.
+It retains the freight services, their locations and their tonne-kilometres
+per kilogram of reference output. It scales these amounts once by the
+primary fraction. For example, a profile with 2 tonne-km per kg contributes
+1.5 tonne-km when primary suppliers provide 0.75 kg. A change in production
+geography alone leaves these freight intensities unchanged.
+
+The market and its freight providers must resolve unambiguously. If the
+profile is absent or incomplete, the original market is preserved before
+creating proxies. Negative or non-finite freight inputs are invalid.
+The market comment and applied shares identify the freight source.
 
 Mining and refining markets creation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -306,12 +308,6 @@ routes do not require a production provider.
 The global supply markets for mined and refined metals use the configured
 mining and refining production-share series. The linked CLIC records below
 describe their supplying process inventories.
-
-Additionally, global metal supply markets modeled account for the average transport
-distances and modes of transport for the different metals from producer
-to consumer. These data are retrieved from `UNCTAD <https://unctad.org/system/files/official-document/ser-rp-2022d5_en.pdf>`_.
-
-Average transport distance and modes of transport for each producer can be found under: `transport_markets_data <https://github.com/polca/premise/blob/76dbf845ef73bb765024dda1143960a24964a5fe/premise/data/metals/transport_markets_data.csv>`_.
 
 Assumptions and limitations
 -----------------------------
@@ -415,7 +411,7 @@ PEM iridium supply
 **CLIC dataset pages:** `iridium production, economic allocation, proxy <https://clic.psi.ch/datasets/iridium-production-economic-allocation-proxy/>`__.
 
 The ``pemel-iridium-iridium`` rule requests ``market for iridium``. Market
-creation can be skipped because PGM freight observations are absent or the
+creation can be skipped because a matching freight profile is absent or the
 mining-share series does not cover the requested year. A supported
 material-intensity series can still be applied through the fallback below.
 

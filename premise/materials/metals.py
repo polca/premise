@@ -356,7 +356,7 @@ def load_metals_alternative_names():
 
 def load_metals_transport():
     """
-    Load dataframe with metals transport
+    Read the diagnostic trade table. Market creation uses source-market freight.
     """
 
     filepath = DATA_DIR / "metals" / "transport_markets_data.csv"
@@ -1372,14 +1372,6 @@ class Metals(BaseTransformation):
             inv.generate_metals_activities_map()
         )
 
-        self.metals_transport = load_metals_transport()
-        self.alt_names = load_metals_alternative_names()
-
-        self.metals_transport_activities = {
-            mode: select_transport_provider(self.database, mode)
-            for mode in ("air", "sea", "railway", "road")
-        }
-
         self.build_db_indexes()
         self.material_update_diagnostics: List[dict] = []
         self.material_decisions: List[dict] = []
@@ -1392,8 +1384,6 @@ class Metals(BaseTransformation):
             "executed pairs": 0,
             "provider index lookups": 0,
         }
-
-        self.transport_lookup = build_transport_lookup(self.metals_transport)
 
     def update_metals_use_in_database(self):
         """Apply every compiled material rule to its target exactly once."""
@@ -3027,20 +3017,6 @@ class Metals(BaseTransformation):
                     "market_preserved_zero_supply", metal=metal
                 )
                 return None
-            missing = {}
-            for country, share in shares.groupby(df["Country"]).sum().items():
-                location = self.country_codes[country]
-                if self.get_weighted_average_distance(location, metal).empty:
-                    missing[location] = missing.get(location, 0) + float(share / total)
-            if missing:
-                self._record_market_diagnostic(
-                    "market_preserved_transport_missing",
-                    metal=metal,
-                    missing_primary_fraction=sum(missing.values()),
-                    missing_origins=missing,
-                )
-                return None
-
         # Preserve the entire source market if any positive primary route is
         # unavailable. Renormalizing only the available routes hides lost supply.
         for _, row in df.drop_duplicates(["Process", "Reference product"]).iterrows():
@@ -3055,6 +3031,11 @@ class Metals(BaseTransformation):
                     product=row["Reference product"],
                 )
                 return None
+        # Resolve the entire freight profile before creating any mining proxies.
+        source = self.source_market_freight(metal, df)
+        if source is None:
+            return None
+        freight_product, freight_location, freight = source
         primary_exchanges = self.create_region_specific_markets(df)
 
         if not primary_exchanges:
@@ -3097,18 +3078,20 @@ class Metals(BaseTransformation):
             s_share = 0.0
             secondary_exchanges = []
 
-        # add mining exchanges
-        # dataset["exchanges"].extend(self.create_region_specific_markets(df))
         for exc in primary_exchanges:
             exc["amount"] *= p_share
         dataset["exchanges"].extend(primary_exchanges)
 
-        # add transport exchanges
-        # Primary exchanges already include the primary fraction. Secondary
-        # transport is embodied in the retained recycling supply chains.
-        trspt_exc = self.add_transport_to_market(dataset, metal)
-        if len(trspt_exc) > 0:
-            dataset["exchanges"].extend(trspt_exc)
+        # Secondary transport is embodied in the retained recycling chains.
+        # The source profile is per kg. Apply the primary fraction exactly once.
+        if p_share > 0:
+            for exc in freight:
+                dataset["exchanges"].append({**exc, "amount": exc["amount"] * p_share})
+        dataset[
+            "comment"
+        ] += (
+            f". Primary freight from market for {freight_product} ({freight_location})."
+        )
         dataset["exchanges"].extend(secondary_exchanges)
 
         unresolved = [
@@ -3121,6 +3104,8 @@ class Metals(BaseTransformation):
         if not hasattr(self, "applied_market_shares"):
             self.applied_market_shares = {}
         self.applied_market_shares[metal] = {
+            "freight source": freight_location,
+            "freight product": freight_product,
             "primary share": p_share,
             "secondary share": s_share,
             "primary suppliers": [dict(exc) for exc in primary_exchanges],
@@ -3172,7 +3157,9 @@ class Metals(BaseTransformation):
             )
         )
 
-        return len(activities) == 1
+        return len(activities) == 1 and activities[0].get("unit") == exchange.get(
+            "unit"
+        )
 
     def substitute_old_markets(self, new_dataset: dict, df_metal: pd.DataFrame) -> None:
         """
@@ -3285,68 +3272,76 @@ class Metals(BaseTransformation):
             unlist=False,
         )
 
-    def add_transport_to_market(self, dataset, metal) -> list:
-        origin_shares = defaultdict(float)
-        for exc in dataset["exchanges"]:
-            if exc["type"] == "technosphere" and exc.get("unit") == "kilogram":
-                origin_shares[exc["location"]] += exc["amount"]
+    def source_market_freight(self, metal, df):
+        """Take a complete, product-specific freight mix from one kg of source supply."""
 
-        exc_map = defaultdict(float)
+        def preserve(explanation):
+            self._record_market_diagnostic(
+                "market_preserved_transport_missing",
+                metal=metal,
+                explanation=explanation,
+            )
+            return None
 
-        for c, share in origin_shares.items():
-            if share <= 0:
-                continue
-            trspt_data = self.get_weighted_average_distance(c, metal)
-            if trspt_data.empty:
-                self._record_market_diagnostic(
-                    "transport_missing", metal=metal, country=c, share=share
-                )
-            if metal in self.alt_names:
-                for _, row in trspt_data.iterrows():
-                    provider = self.metals_transport_activities[
-                        row["TransportMode Label"].lower()
-                    ]
-                    if provider.get("unit") != "ton kilometer":
-                        raise MetalsConfigError(
-                            f"Freight provider must use ton kilometer: {provider.get('name')!r}."
-                        )
-                    key = (
-                        self.metals_transport_activities[
-                            row["TransportMode Label"].lower()
-                        ]["name"],
-                        self.metals_transport_activities[
-                            row["TransportMode Label"].lower()
-                        ]["reference product"],
-                        "GLO",  # fixed location
-                        self.metals_transport_activities[
-                            row["TransportMode Label"].lower()
-                        ]["unit"],
-                    )
-                    exc_map[key] += (row["Weighted Distance (km)"] / 1000) * share
-
-        excs = [
-            {
-                "name": k[0],
-                "product": k[1],
-                "location": k[2],
-                "unit": k[3],
-                "type": "technosphere",
-                "amount": v,
-            }
-            for k, v in exc_map.items()
+        candidates = [
+            market
+            for market in self.get_existing_metal_markets(df)
+            if market["reference product"] == metal and market.get("unit") == "kilogram"
         ]
-
-        return excs
-
-    def get_weighted_average_distance(self, country, metal):
-        alt_metal = self.alt_names.get(metal)
-        if not alt_metal:
-            return pd.DataFrame()  # fallback
-
-        row_positions = self.transport_lookup.get((country, alt_metal))
-        if row_positions is None:
-            return pd.DataFrame()
-        return self.metals_transport.iloc[row_positions]
+        if not candidates:
+            return preserve("No matching source market in kilograms.")
+        # get_existing_metal_markets orders GLO before RoW. Never combine the two.
+        market = candidates[0]
+        location = market["location"]
+        if sum(m["location"] == location for m in candidates) != 1:
+            return preserve(f"Ambiguous source market in {location}.")
+        production = [
+            exc
+            for exc in market.get("exchanges", [])
+            if exc.get("type") == "production"
+            and exc.get("product") == market["reference product"]
+        ]
+        if len(production) > 1:
+            return preserve(f"Ambiguous reference output in {location}.")
+        output = float(
+            production[0]["amount"]
+            if production
+            else market.get("production amount", 1)
+        )
+        if not np.isfinite(output) or output <= 0:
+            return preserve(f"Invalid reference output in {location}.")
+        amounts = defaultdict(float)
+        for exc in market.get("exchanges", []):
+            if exc.get("type") != "technosphere" or exc.get("unit") != "ton kilometer":
+                continue
+            amount = float(exc["amount"])
+            if not np.isfinite(amount) or amount < 0:
+                raise MetalsConfigError(f"Invalid freight amount for {metal}: {amount}")
+            if amount == 0:
+                continue
+            if not self.activity_exists(exc):
+                return preserve(
+                    f"Unresolved freight provider in {location}: {exc.get('name')}."
+                )
+            amounts[exc["name"], exc["product"], exc["location"]] += amount / output
+        if not amounts:
+            return preserve(f"No positive freight inputs in {location}.")
+        # Do not copy database identifiers or uncertainty for the unscaled amount.
+        return (
+            market["reference product"],
+            location,
+            [
+                {
+                    "name": name,
+                    "product": product,
+                    "location": loc,
+                    "amount": amount,
+                    "type": "technosphere",
+                    "unit": "ton kilometer",
+                }
+                for (name, product, loc), amount in amounts.items()
+            ],
+        )
 
     def _record_market_diagnostic(self, reason, **values):
         if not hasattr(self, "market_diagnostics"):
@@ -3365,6 +3360,7 @@ class Metals(BaseTransformation):
             "consequential supply": "preserve source marginal markets and substitution resource flows",
             "attributional resource correction": "declared attribution convention; not a physical recovery model",
             "recycling": "source-market shares; no dynamic scrap-stock model",
+            "freight": "source market (GLO, then RoW), scaled by primary share",
             "mining constraints": "not modelled; no ore-grade, capacity or depletion projection",
             "market decisions": dict(
                 Counter(d["reason"] for d in self.market_diagnostics)
