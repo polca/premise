@@ -3288,6 +3288,24 @@ class Metals(BaseTransformation):
             for market in self.get_existing_metal_markets(df)
             if market["reference product"] == metal and market.get("unit") == "kilogram"
         ]
+        # Ge concentrate is a co-product of zinc mining. Borrow only transport
+        # when the source has no Ge market, never the zinc suppliers or shares.
+        if (
+            not candidates
+            and metal == "germanium, concentrate"
+            and all(
+                parse_mining_filter(proc) == {"equals": "zinc mine operation"}
+                for proc in df["Process"].unique()
+            )
+        ):
+            candidates = [
+                market
+                for market in self.get_datasets_matching_filters(
+                    {"equals": "market for zinc concentrate"},
+                    {"equals": "zinc concentrate"},
+                )
+                if market.get("location") == "GLO" and market.get("unit") == "kilogram"
+            ]
         if not candidates:
             return preserve("No matching source market in kilograms.")
         # get_existing_metal_markets orders GLO before RoW. Never combine the two.
@@ -3360,7 +3378,7 @@ class Metals(BaseTransformation):
             "consequential supply": "preserve source marginal markets and substitution resource flows",
             "attributional resource correction": "declared attribution convention; not a physical recovery model",
             "recycling": "source-market shares; no dynamic scrap-stock model",
-            "freight": "source market (GLO, then RoW), scaled by primary share",
+            "freight": "source market (GLO, then RoW), scaled by primary share; zinc freight proxy for Ge concentrate if absent",
             "mining constraints": "not modelled; no ore-grade, capacity or depletion projection",
             "market decisions": dict(
                 Counter(d["reason"] for d in self.market_diagnostics)

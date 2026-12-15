@@ -280,7 +280,11 @@ geography alone leaves these freight intensities unchanged.
 
 The market and its freight providers must resolve unambiguously. If the
 profile is absent or incomplete, the original market is preserved before
-creating proxies. Negative or non-finite freight inputs are invalid.
+creating proxies. Negative or non-finite freight inputs are invalid. For
+germanium concentrate supplied by zinc mine operation, a missing source
+market permits the GLO zinc concentrate freight profile as a co-product
+proxy. This exception transfers only freight. Germanium retains its own
+production geography. A matching germanium market always takes priority.
 The market comment and applied shares identify the freight source.
 
 Mining and refining markets creation

@@ -3234,6 +3234,38 @@ def test_freight_requires_exact_product_and_complete_service_coverage():
     assert metals.source_market_freight("salt", frame) is None
 
 
+def test_germanium_uses_only_zinc_freight_when_its_own_market_is_absent():
+    metals = object.__new__(Metals)
+    product = "germanium, concentrate"
+    frame = pd.DataFrame(
+        {
+            "Reference product": ["{'equals': 'germanium, concentrate'}"],
+            "Process": ["{'equals': 'zinc mine operation'}"],
+        }
+    )
+    bulk = technosphere_exchange("bulk", "bulk", "GLO", 4.31, "ton kilometer")
+    zinc = market_dataset(
+        "market for zinc concentrate",
+        "zinc concentrate",
+        "GLO",
+        [technosphere_exchange("mine", "zinc concentrate", "GLO", 1), bulk],
+    )
+    metals.database = [zinc]
+    metals.activity_exists = lambda _: True
+    assert metals.source_market_freight(product, frame) == (
+        "zinc concentrate",
+        "GLO",
+        [bulk],
+    )
+    other = frame.assign(Process="{'equals': 'different process'}")
+    assert metals.source_market_freight(product, other) is None
+    rail = technosphere_exchange("train", "train", "CH", 0.1, "ton kilometer")
+    metals.database.append(
+        market_dataset("market for " + product, product, "RoW", [rail])
+    )
+    assert metals.source_market_freight(product, frame) == (product, "RoW", [rail])
+
+
 def test_zero_freight_distance_is_coverage_and_invalid_distances_fail(
     tmp_path, monkeypatch
 ):
