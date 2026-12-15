@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Preserve Namibia’s `NA` country code and match six lowercase ecoinvent product
+  names in metal freight lookups.
+
 ## [2.7.2] - 2026-12-02
 
 ### Changed

@@ -3,6 +3,7 @@ stibnite:
 
 bauxite:
   - Bauxite
+  - bauxite
 
 chromite:
   - chromite ore concentrate
@@ -111,6 +112,7 @@ reo_scandium_yttrium: ## I left out the rare earth carbonate to avoid double cou
 
 selenium:
   - Selenium
+  - selenium
 
 sulfur:
   - sulfur
@@ -144,6 +146,7 @@ antimony:
 
 aluminium:
   - Aluminium, primary, liquid
+  - aluminium, primary, liquid
   - aluminium, primary, ingot
 
 aluminium_cast_alloy:
@@ -161,6 +164,7 @@ boron_tellurium:
 
 cadmium:
   - Cadmium
+  - cadmium
 
 chromium:
   - chromium
@@ -182,9 +186,11 @@ ga_ge_hf_in_nb_rh_va:
   - indium
 #  - indium rich leaching residues, from zinc production
   - Rhenium
+  - rhenium
 
 gold:
   - Gold
+  - gold
 
 graphite:
   - graphite

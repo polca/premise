@@ -3204,16 +3204,29 @@ def test_zero_freight_distance_is_coverage_and_invalid_distances_fail(
     path = directory / "transport_markets_data.csv"
     data = pd.DataFrame(
         {
-            "Country": ["CL"],
-            "Metal": ["Copper"],
-            "TransportMode Label": ["Road"],
-            "Weighted Distance (km)": [0],
+            "Country": ["NA", "NA"],
+            "Metal": ["Copper", "Copper"],
+            "TransportMode Label": ["Road", "Sea"],
+            "Weighted Distance (km)": [0, None],
         }
     )
     data.to_csv(path, index=False)
     monkeypatch.setattr(metals_module, "DATA_DIR", tmp_path)
-    assert len(metals_module.load_metals_transport()) == 1
+    assert metals_module.load_metals_transport()["country"].tolist() == ["NA"]
     data["Weighted Distance (km)"] = -1
     data.to_csv(path, index=False)
     with pytest.raises(MetalsConfigError, match="nonnegative"):
         metals_module.load_metals_transport()
+
+
+def test_metal_freight_aliases_cover_ei312_spelling():
+    aliases = metals_module.load_metals_alternative_names()
+    for name in (
+        "Bauxite",
+        "Cadmium",
+        "Gold",
+        "Rhenium",
+        "Selenium",
+        "Aluminium, primary, liquid",
+    ):
+        assert aliases[name.lower()] == aliases[name]

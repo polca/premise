@@ -360,7 +360,8 @@ def load_metals_transport():
     """
 
     filepath = DATA_DIR / "metals" / "transport_markets_data.csv"
-    df = pd.read_csv(filepath, sep=",")
+    # Namibia's ISO code is NA. Keep default missing-value parsing for distances.
+    df = pd.read_csv(filepath, converters={"Country": str})
 
     # remove rows without values under Weighted Average Distance
     df = df.loc[~df["Weighted Distance (km)"].isnull()]
