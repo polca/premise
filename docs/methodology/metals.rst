@@ -313,6 +313,24 @@ The global supply markets for mined and refined metals use the configured
 mining and refining production-share series. The linked CLIC records below
 describe their supplying process inventories.
 
+Trade data for diagnostic comparisons
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The notebook in ``premise/data/metals`` rebuilds ``transport_markets_data.csv``
+from the `UNCTAD trade and transport data <https://unctadstat.unctad.org/datacentre/dataviewer/US.TransportCosts>`_.
+For each reporting economy, HS heading and year, the calculation uses the
+World destination once. Regional groups overlap the individual destinations.
+The denominator is the four-mode subtotal, which already accounts for goods
+using multiple modes. The numerator is the pooled transport work of each
+mode. Years of observation are reported separately. The coverage column gives
+the fraction of total export mass represented by the subtotal. Individual
+mode fractions can sum to more than one. Multiple labels for a single heading
+represent alternative proxies and must not be added together.
+
+Export routes omit domestic supply, some modes have little coverage and even
+bilateral observations can imply implausible distances. This table is for
+diagnostics only. Market creation does not read it.
+
 Assumptions and limitations
 -----------------------------
 

@@ -11,6 +11,8 @@ All notable changes to this project are documented in this file.
 - Use matching source-market freight for metal markets, retaining production
   shares and scaling freight once for primary supply. Use zinc concentrate
   freight for zinc-derived germanium concentrate if its own market is absent.
+- Remove overlapping destinations and account for multimodal shipments in
+  the separate UNCTAD export freight diagnostic.
 
 ## [2.7.2] - 2026-12-02
 

@@ -3300,3 +3300,26 @@ def test_metal_freight_aliases_cover_ei312_spelling():
         "Aluminium, primary, liquid",
     ):
         assert aliases[name.lower()] == aliases[name]
+
+
+def test_trade_diagnostic_uses_one_adjusted_denominator_per_origin_and_heading():
+    data = metals_module.load_metals_transport()
+    assert not data.duplicated(["country", "Metal", "TransportMode Label"]).any()
+    assert (data.overall_kg > 0).all()
+    assert data.coverage.between(0, 1).all()
+    np.testing.assert_allclose(data.coverage, data.overall_kg / data.export_kg)
+    np.testing.assert_allclose(
+        data["Weighted Distance (km)"],
+        1000 * data.total_work_in_ton_km / data.overall_kg,
+    )
+    # Independent headings can be proxies for more than one product.
+    alumina = data[data.Product == 2818]
+    assert {"aluminium_hydroxide", "aluminium_oxide"} <= set(alumina.Metal)
+    assert {"NA", "CH-LI"} <= set(data.country)
+    # Chilean HS 7402 air tonnes from a single World destination per year.
+    air = data.loc[
+        (data.country == "CL")
+        & (data.Product == 7402)
+        & (data["TransportMode Label"] == "Air")
+    ]
+    assert air.total_kg.item() == pytest.approx(466.1293e6, rel=1e-6)
