@@ -7,39 +7,53 @@ metadata:
 cases:
   ecoinvent-3.12-cutoff-image-SSP2-M-2050:
     review:
-      date: '2026-12-08'
-      source_commit: 0f5c2750864302d74c7cc87bf8e9e7862837a080
+      date: '2026-12-18'
+      source_commit: 31b84901b4c67b89f41548bcb2706fdf343b5c57
       iam_zenodo_record: 22227290
       image_ssp2_m_encrypted_sha256: 10596a3e552e480ee7319e0eedd3d09941360bfe2e04d7416f6e8e68f7042e4d
       clic_zenodo_record: 24278693
       method: >-
         Full compact-backend no-write update of ecoinvent 3.12 cutoff,
-        encrypted IMAGE SSP2-M, 2050, PYTHONHASHSEED=0. The ruleset-17
-        certificate contained zero errors and 587 unsuppressed warnings.
-        Counts are from the final certificate, after deduplicating and
-        superseding interim checks.
+        encrypted IMAGE SSP2-M, 2050, PYTHONHASHSEED=0, reproduced
+        locally against the CI nightly profile with identical rule
+        counts. The ruleset-17 certificate contained zero errors and
+        742 unsuppressed warnings. Counts are from the final
+        certificate, after deduplicating and superseding interim
+        checks. Changes since the previous review: CLIC records are
+        deduplicated at load time with plain names (native datasets win
+        identity collisions, latest published version wins duplicates),
+        lithium mapping filters match the CLIC dataset names, graphite
+        inventories load from the CLIC archive for 3.12, and markets
+        without a source market are created without modeled freight
+        (vanadium pentoxide, graphite ore mined).
       limitations: >-
         The 347 electricity carbon warnings include 292 cases with invalid
         or incomplete measurements preventing comparison, 54 without a source
         counterpart, and one unchanged inherited discrepancy. The 64
         efficiency warnings include 52 without a source counterpart, 11
         inherited but improved cases, and one inherited unchanged case. These
-        warnings do not establish a physical balance. The 52 preserved metal
-        markets lack complete transport links; the 37 resource-boundary
+        warnings do not establish a physical balance. The 10 preserved metal
+        markets lack complete transport links; the 200 resource-boundary
         warnings preserve amounts where content, attribution or upstream
-        evidence is incomplete. One vanadium-bearing magnetite route uses a
-        geographic proxy. Transport warning counts are unchanged, and
-        combined versus hot-only emissions remains a heuristic comparison.
-        This is a case-specific warning gate, not permission to suppress
-        warnings or increase thresholds in other cases.
+        evidence is incomplete. The 33 geographic proxy fallbacks use RoW or
+        GLO templates (32 bauxite mining countries and one vanadium pentoxide
+        China route), and 2 markets (vanadium pentoxide, graphite ore mined)
+        are created without modeled freight because no source market exists.
+        No supplier-missing warnings remain. Transport warning counts are
+        unchanged, and combined versus hot-only emissions remains a heuristic
+        comparison. This is a case-specific warning gate, not permission to
+        suppress warnings or increase thresholds in other cases.
     warning_rule_counts:
       LEGACY.CO2_EMISSIONS_POSSIBLY_INCORRECT: 347
       LEGACY.ELECTRICITY_EFFICIENCY_POSSIBLY_INCORRECT: 64
       LEGACY.METALS_MATERIAL_RULE_COMPONENT_SCOPE_UNVERIFIED: 1
       LEGACY.METALS_MATERIAL_RULE_YEAR_OUTSIDE_SUPPORT: 1
-      LEGACY.METAL_MARKET_PRESERVED_TRANSPORT_MISSING: 52
-      LEGACY.METAL_PROXY_FALLBACK: 1
-      LEGACY.METAL_RESOURCE_CORRECTION_PRESERVED: 37
+      LEGACY.METAL_MARKET_CREATED_WITHOUT_SOURCE_FREIGHT: 2
+      # Keep the reviewed zero so unresolved metal suppliers cannot return.
+      LEGACY.METAL_MARKET_PRESERVED_SUPPLIER_MISSING: 0
+      LEGACY.METAL_MARKET_PRESERVED_TRANSPORT_MISSING: 10
+      LEGACY.METAL_PROXY_FALLBACK: 33
+      LEGACY.METAL_RESOURCE_CORRECTION_PRESERVED: 200
       LEGACY.TRANSPORT_EMISSION_SCOPE_UNAVAILABLE: 1
       LEGACY.TRANSPORT_HOT_EMISSION_DIAGNOSTIC: 83
       # Keep the reviewed zero so unresolved vehicle fuel carbon cannot return.
