@@ -212,6 +212,13 @@ RESOURCE_FLOW_ALIASES = {
     "metamorphous rock graphite containing": "graphite",
 }
 
+# Metals with no existing source market in kilograms (neither ecoinvent nor
+# CLIC provides one), so no freight profile can be copied. Their markets are
+# created without modeled transport exchanges instead of being preserved;
+# the accepted loss stays visible via the market_created_without_source_freight
+# diagnostic.
+NO_SOURCE_FREIGHT_METALS = frozenset({"vanadium pentoxide", "graphite ore, mined"})
+
 ATOMIC_MASSES = _RESOURCE_POLICY["calculation_parameters"]["ATOMIC_MASSES"]
 
 
@@ -3087,11 +3094,16 @@ class Metals(BaseTransformation):
         if p_share > 0:
             for exc in freight:
                 dataset["exchanges"].append({**exc, "amount": exc["amount"] * p_share})
-        dataset[
-            "comment"
-        ] += (
-            f". Primary freight from market for {freight_product} ({freight_location})."
-        )
+        if freight:
+            dataset[
+                "comment"
+            ] += f". Primary freight from market for {freight_product} ({freight_location})."
+        else:
+            dataset[
+                "comment"
+            ] += (
+                ". No source market freight available; transport exchanges not modeled."
+            )
         dataset["exchanges"].extend(secondary_exchanges)
 
         unresolved = [
@@ -3306,6 +3318,20 @@ class Metals(BaseTransformation):
                 )
                 if market.get("location") == "GLO" and market.get("unit") == "kilogram"
             ]
+        if not candidates and metal in NO_SOURCE_FREIGHT_METALS:
+            # No ecoinvent or CLIC market exists for these metals, so no
+            # freight profile can be copied. Create the market without modeled
+            # transport rather than preserving it (accepted loss, kept in
+            # provenance via the diagnostic below).
+            self._record_market_diagnostic(
+                "market_created_without_source_freight",
+                metal=metal,
+                explanation=(
+                    "No source market in kilograms; market created without "
+                    "modeled freight exchanges."
+                ),
+            )
+            return metal, "GLO", []
         if not candidates:
             return preserve("No matching source market in kilograms.")
         # get_existing_metal_markets orders GLO before RoW. Never combine the two.
