@@ -196,7 +196,7 @@
    * - Natural and synthetic graphite
      - `natural graphite production, coated (CN) <https://clic.psi.ch/datasets/natural-graphite-production-coated/>`__; `synthetic graphite production (CN) <https://clic.psi.ch/datasets/synthetic-graphite-production/>`__
      - 3.8
-     - 3.8 cutoff; 3.8 consequential; 3.9 cutoff; 3.9 consequential; 3.9.1 cutoff; 3.9.1 consequential; 3.10 cutoff; 3.10 consequential; 3.10.1 cutoff; 3.10.1 consequential
+     - 3.8 cutoff; 3.8 consequential; 3.9 cutoff; 3.9 consequential; 3.9.1 cutoff; 3.9.1 consequential; 3.10 cutoff; 3.10 consequential; 3.10.1 cutoff; 3.10.1 consequential; 3.12 cutoff; 3.12 consequential; 3.12 EN15804
    * - High-temperature heat pumps
      - `heat production, water-water heat pump, industrial, 100kW (RER) <https://clic.psi.ch/datasets/heat-production-water-water-heat-pump-industrial-100kw/>`__; `steam heat production, water-water heat pump, industrial, 100kW (RER) <https://clic.psi.ch/datasets/steam-heat-production-water-water-heat-pump-industrial-100kw/>`__
      - 3.11
