@@ -78,20 +78,60 @@ def test_all_links_use_real_destination_keys_without_changing_amounts():
     assert not diagnostics
 
 
-def test_namespaced_collision_preserves_both_inventories_and_internal_links():
+def test_native_identity_wins_and_references_are_rewired():
     data = prepared()
     records, diagnostics = prepare(
         data, [background(), background("component", code="existing-component")]
     )
-    component = records[1]
-    assert component["name"] == "component [CLIC dataset-2]"
-    assert records[0]["exchanges"][1]["name"] == component["name"]
-    assert records[0]["exchanges"][1]["input"] == (
-        component["database"],
-        component["code"],
+    # The CLIC record colliding with the native dataset is not loaded.
+    assert [r["name"] for r in records] == ["root"]
+    assert all("[CLIC " not in r["name"] for r in records)
+    codes = {d["code"] for d in diagnostics}
+    assert "clic.native_identity_wins" in codes
+    assert "clic.reference_rewired_to_winner" in codes
+    # The root's purchase of the skipped record now links to the native winner.
+    edge = next(
+        e
+        for e in records[0]["exchanges"]
+        if e["type"] == "technosphere" and e["name"] == "component"
     )
-    assert component["exchanges"][0]["name"] == component["name"]
-    assert diagnostics[0]["code"] == "clic.namespaced_identity"
+    assert edge["input"] == ("ecoinvent-test", "existing-component")
+
+
+def test_duplicate_identities_load_only_the_latest_version():
+    def record(code, semantic, version_id):
+        return {
+            "code": code,
+            "name": "component",
+            "reference product": "component",
+            "location": "GLO",
+            "unit": "kilogram",
+            "exchanges": [
+                {
+                    "name": "component",
+                    "reference product": "component",
+                    "location": "GLO",
+                    "unit": "kilogram",
+                    "amount": 1,
+                    "type": "production",
+                }
+            ],
+            "clic provenance": {
+                "role": "upstream",
+                "slug": f"slug-{code}",
+                "semantic_version": semantic,
+                "version_id": version_id,
+            },
+        }
+
+    data = SimpleNamespace(
+        activities=[record("clic-old", "1.0.0", 1), record("clic-new", "2.0.0", 2)]
+    )
+    records, diagnostics = prepare(data, [background()])
+    assert [r["code"] for r in records] == ["clic-new"]
+    assert records[0]["name"] == "component"
+    codes = {d["code"] for d in diagnostics}
+    assert "clic.duplicate_identity_latest_wins" in codes
 
 
 @pytest.mark.parametrize(

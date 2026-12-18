@@ -12,6 +12,8 @@ import json
 import math
 from collections import defaultdict
 
+from packaging.version import InvalidVersion, Version
+
 from .clic_archive import ClicInventoryError, activity_identity
 
 
@@ -21,6 +23,17 @@ def _folded(identity):
         value.casefold() if index in (0, 1) and isinstance(value, str) else value
         for index, value in enumerate(identity)
     )
+
+
+def _latest_version_key(activity):
+    """Sort key for load-time deduplication: the latest published version wins."""
+    provenance = activity.get("clic provenance", {})
+    semantic = provenance.get("semantic_version")
+    try:
+        version = Version(str(semantic)) if semantic else Version("0")
+    except InvalidVersion:
+        version = Version("0")
+    return (version, str(provenance.get("version_id") or ""))
 
 
 def _adapt_consequential(records, version, diagnostics):
@@ -174,7 +187,6 @@ def prepare_clic_for_premise(
     system_model="cutoff",
     biosphere_codes=None,
     classifications=None,
-    namespace_identities=(),
     background_aliases=(),
 ):
     """Return owned, fully linked foregrounds without changing the source graph."""
@@ -200,18 +212,62 @@ def prepare_clic_for_premise(
     original_identities = {
         activity["code"]: activity_identity(activity) for activity in records
     }
-    helpers = defaultdict(list)
-    for activity in records:
-        if activity.get("clic provenance", {}).get("role") == "generated helper":
-            helpers[activity_identity(activity)].append(activity)
     exact, folded = defaultdict(list), defaultdict(list)
     for native in database:
         key = activity_identity(native)
         exact[key].append(native)
         folded[_folded(key)].append(native)
-    foreground_identities = defaultdict(list)
+
+    # Load-time deduplication policy: plain names everywhere. A native dataset
+    # wins an identity collision (the CLIC record is not loaded); among CLIC
+    # records sharing an identity the latest published version wins. References
+    # to skipped records are rewired to the winning dataset.
+    redirect = {}
+    kept = []
     for activity in records:
-        foreground_identities[activity_identity(activity)].append(activity)
+        key = original_identities[activity["code"]]
+        if key in exact or _folded(key) in folded:
+            redirect[activity["code"]] = ("native", key)
+            diagnostics.append(
+                {
+                    "code": "clic.native_identity_wins",
+                    "activity_code": activity["code"],
+                    "identity": list(key),
+                    "message": (
+                        "A native dataset with the same identity takes precedence; "
+                        "the CLIC record was not loaded."
+                    ),
+                }
+            )
+            continue
+        kept.append(activity)
+
+    by_identity = defaultdict(list)
+    for activity in kept:
+        by_identity[original_identities[activity["code"]]].append(activity)
+    records = []
+    for key, members in by_identity.items():
+        winner = (
+            members[0] if len(members) == 1 else max(members, key=_latest_version_key)
+        )
+        for loser in members:
+            if loser is winner:
+                continue
+            redirect[loser["code"]] = ("clic", winner["code"])
+            diagnostics.append(
+                {
+                    "code": "clic.duplicate_identity_latest_wins",
+                    "activity_code": loser["code"],
+                    "identity": list(key),
+                    "winner_code": winner["code"],
+                    "message": (
+                        "Several CLIC records share this identity; the latest "
+                        "published version was loaded and the others skipped."
+                    ),
+                }
+            )
+        records.append(winner)
+
     if system_model == "EN15804":
         from ..iam.system_models import adapt_en15804_scrap_exchanges
 
@@ -227,31 +283,11 @@ def prepare_clic_for_premise(
             diagnostics.append(
                 {"code": "clic.en15804_native_scrap_adapted", "exchange_count": count}
             )
-    namespace_identities = set(namespace_identities)
-    for key, members in foreground_identities.items():
-        if (
-            len(members) > 1
-            or key in exact
-            or _folded(key) in folded
-            or key in namespace_identities
-            or any(
-                a.get("clic provenance", {}).get("role") == "generated helper"
-                for a in members
-            )
-        ):
-            for activity in members:
-                provenance = activity.get("clic provenance", {})
-                label = provenance.get("slug", activity["code"])
-                original_name = activity["name"]
-                activity["name"] = f"{original_name} [CLIC {label}]"
-                diagnostics.append(
-                    {
-                        "code": "clic.namespaced_identity",
-                        "activity_code": activity["code"],
-                        "original_name": original_name,
-                        "name": activity["name"],
-                    }
-                )
+
+    helpers = defaultdict(list)
+    for activity in records:
+        if activity.get("clic provenance", {}).get("role") == "generated helper":
+            helpers[activity_identity(activity)].append(activity)
     by_code = {a["code"]: a for a in records}
     if len(by_code) != len(records):
         raise ClicInventoryError("CLIC foreground activity codes are not unique.")
@@ -282,11 +318,35 @@ def prepare_clic_for_premise(
                     and len(reference) == 2
                     and reference[0] == "__clic__"
                 ):
-                    if reference[1] not in by_code:
+                    if reference[1] in by_code:
+                        provider = by_code[reference[1]]
+                    elif reference[1] in redirect:
+                        target_kind, target = redirect[reference[1]]
+                        if target_kind == "clic":
+                            provider = by_code[target]
+                        else:
+                            candidates = exact.get(target) or folded.get(
+                                _folded(target)
+                            )
+                            if len(candidates) != 1:
+                                raise ClicInventoryError(
+                                    f"Expected one native winner for {target!r}; "
+                                    f"found {len(candidates)}."
+                                )
+                            provider = candidates[0]
+                        diagnostics.append(
+                            {
+                                "code": "clic.reference_rewired_to_winner",
+                                "activity_code": activity["code"],
+                                "exchange_index": index,
+                                "skipped_code": reference[1],
+                                "winner_identity": list(activity_identity(provider)),
+                            }
+                        )
+                    else:
                         raise ClicInventoryError(
                             f"Missing internal CLIC supplier {reference[1]!r}."
                         )
-                    provider = by_code[reference[1]]
                 else:
                     key = activity_identity(edge)
                     candidates = helpers.get(key) or exact.get(key, ())

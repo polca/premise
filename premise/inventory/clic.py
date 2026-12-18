@@ -347,7 +347,6 @@ class ClicInventoryProvider:
             keep_uncertainty=keep_uncertainty,
             biosphere_codes=biosphere_codes,
             classifications=classifications,
-            namespace_identities=collisions,
             background_aliases=(
                 replacement_report["background_aliases"]
                 if system_model == "consequential" and replacement_report is not None
