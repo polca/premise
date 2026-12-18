@@ -2557,8 +2557,7 @@
     {
       "source": "FILEPATH_GRAPHITE",
       "versions": [
-        "3.11",
-        "3.12"
+        "3.11"
       ],
       "omit": true
     },
